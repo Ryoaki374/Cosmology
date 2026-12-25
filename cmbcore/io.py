@@ -49,20 +49,6 @@ def read_spectrum(name: str, engine: str = "cmbcore") -> dict:
     return {**dict(zip(names, data)), "meta": meta}
 
 
-def save_cls(path, ells, cls, dls=None) -> None:
-    """Cache a computed spectrum to an ``.npz`` file."""
-    data = {"ells": np.asarray(ells), "cls": np.asarray(cls)}
-    if dls is not None:
-        data["dls"] = np.asarray(dls)
-    np.savez(path, **data)
-
-
-def load_cls(path):
-    """Load a cached spectrum; returns a dict of arrays."""
-    d = np.load(path)
-    return {k: d[k] for k in d.files}
-
-
 def dump_values(path, values: dict) -> None:
     """Write the ``values.json`` registry (sorted keys, 6 sig figs)."""
     def _round(v):

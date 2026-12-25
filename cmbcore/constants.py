@@ -14,7 +14,6 @@ import math
 c = 2.99792458e8            # speed of light            [m/s]
 G = 6.67430e-11             # gravitational constant     [m^3 kg^-1 s^-2]
 hbar = 1.054571817e-34      # reduced Planck constant    [J s]
-h_planck = 2 * math.pi * hbar
 k_B = 1.380649e-23          # Boltzmann constant         [J/K]
 
 m_e = 9.1093837015e-31      # electron mass              [kg]

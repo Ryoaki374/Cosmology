@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 class = ["classy"]
-dev = ["pytest>=7", "pyyaml", "nbformat", "nbconvert", "ipykernel"]
+dev = ["pytest>=7", "sympy", "pyyaml", "nbformat", "nbconvert", "ipykernel"]
 
 [tool.setuptools]
 packages = ["cmbcore"]
