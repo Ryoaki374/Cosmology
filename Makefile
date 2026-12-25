@@ -1,9 +1,9 @@
-.PHONY: all test spectra values figures nbgen notebooks book clean
+.PHONY: all test spectra values figures nbgen notebooks audit book clean
 
 PY ?= python3
 
 # Figures, numbers and notebooks from the tracked spectrum caches (minutes).
-all: test values figures notebooks
+all: test values figures notebooks audit
 
 test:
 	$(PY) -m pytest -q
@@ -29,11 +29,16 @@ nbgen:
 notebooks: nbgen
 	jupyter nbconvert --to notebook --execute --inplace notebooks/NB*.ipynb
 
-book: values figures
+# Contracts, references, figures, literal numbers and exercises of the book
+audit:
+	$(PY) scripts/audit_textbook.py
+
+book: values figures audit
 	cd textbook && lualatex -interaction=nonstopmode main.tex >/dev/null \
 	  && makeindex -q main \
 	  && lualatex -interaction=nonstopmode main.tex >/dev/null \
 	  && lualatex -interaction=nonstopmode main.tex >/dev/null \
+	  && ! grep -E "undefined|multiply defined" main.log \
 	  && echo "built textbook/main.pdf"
 
 clean:

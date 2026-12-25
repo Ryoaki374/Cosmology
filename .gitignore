@@ -13,3 +13,6 @@ textbook/*.toc
 textbook/*.pdf
 textbook/*.fls
 textbook/*.fdb_latexmk
+textbook/*.idx
+textbook/*.ilg
+textbook/*.ind

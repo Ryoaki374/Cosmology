@@ -148,7 +148,7 @@ for ax, (title, runs) in zip(axes, panels):
         worst[name] = np.abs(d).max()
         print(f"{name:20s} {worst[name]:.2e}   {ell[np.abs(d).argmax()]:6.0f}")
     ax.set_title(title, loc="left")
-    ax.legend(loc="lower left", ncol=3)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.98), ncol=3)
     ax.ticklabel_format(axis="y", style="sci", scilimits=(-2, 2))
     ax.set_ylabel("change [%]")
 axes[-1].set_xlabel(r"$\ell$")

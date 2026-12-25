@@ -76,7 +76,7 @@ def main() -> None:
         if k in seen:
             raise SystemExit(f"key collision after renaming: {key}")
         seen.add(k)
-        lines.append(rf"\expandafter\def\csname val@{k}\endcsname{{{number(v, DECIMALS.get(key))}}}")
+        lines.append(rf"\expandafter\def\csname val@{k}\endcsname{{{number(v, DECIMALS.get(key, 3 if key.startswith('dln_') else None))}}}")
         if isinstance(v, float) and abs(v) < 2:
             lines.append(rf"\expandafter\def\csname pct@{k}\endcsname{{{percent(v)}}}")
     out = ROOT / "textbook" / "values.tex"

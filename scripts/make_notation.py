@@ -20,9 +20,9 @@ HEAD = r"""% AUTO-GENERATED from textbook/notation.yaml by scripts/make_notation
 \noindent
 添字 0 は今日、$*$ は最終散乱の時刻の値を表す。$'$ は $x=\ln a$ による微分、$\dot{}$ は共形時間 $\eta$ による微分である
 （第\ref{ch:background}・\ref{ch:thermal}章の $\dot a,\dot\rho$ だけは宇宙時間 $t$ による微分）。Fourier 変換は $\e^{+\iu\vk\cdot\vx}$。
-\begin{center}
-\small
-\begin{longtable}{lp{0.40\linewidth}lll}
+\begingroup
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{l>{\raggedright\arraybackslash}p{0.33\linewidth}lll}
 \toprule
 記号 & 意味 & 単位 & コード & 定義 \\
 \midrule
@@ -50,7 +50,7 @@ def main() -> int:
             rows.append(rf"${it['tex']}$ & {it['mean']} & {it['unit']} & {code} "
                         rf"& {kind}{{{it['ref']}}} \\")
     (BOOK / "notation.tex").write_text(
-        HEAD + "\n".join(rows) + "\n\\end{longtable}\n\\end{center}\n", encoding="utf-8")
+        HEAD + "\n".join(rows) + "\n\\end{longtable}\n\\endgroup\n", encoding="utf-8")
     for e in errors:
         print(e, file=sys.stderr)
     print(f"wrote textbook/notation.tex ({sum(len(g['items']) for g in groups)} symbols)")

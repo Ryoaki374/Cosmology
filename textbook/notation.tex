@@ -2,9 +2,9 @@
 \noindent
 添字 0 は今日、$*$ は最終散乱の時刻の値を表す。$'$ は $x=\ln a$ による微分、$\dot{}$ は共形時間 $\eta$ による微分である
 （第\ref{ch:background}・\ref{ch:thermal}章の $\dot a,\dot\rho$ だけは宇宙時間 $t$ による微分）。Fourier 変換は $\e^{+\iu\vk\cdot\vx}$。
-\begin{center}
-\small
-\begin{longtable}{lp{0.40\linewidth}lll}
+\begingroup
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{l>{\raggedright\arraybackslash}p{0.33\linewidth}lll}
 \toprule
 記号 & 意味 & 単位 & コード & 定義 \\
 \midrule
@@ -46,4 +46,4 @@ $\ell_A=\pi/\theta_*$ & 音響スケールの多重極 & -- & \code{analytic.aco
 $\phi_m$ & 山の位置のずれ & -- & \code{analytic.peak_shifts} & \eqref{eq:doran} \\
 $k_D,\ \ell_D$ & Silk 減衰の波数と $k_D\chi_*$ & 1/m, -- & \code{analytic.damping_wavenumber} & \eqref{eq:kD} \\
 \end{longtable}
-\end{center}
+\endgroup

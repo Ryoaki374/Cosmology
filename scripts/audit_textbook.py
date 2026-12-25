@@ -9,8 +9,8 @@ Checks
    is used (exceptions: ``UNUSED_OK``);
 4. bare numbers: each decimal number or percentage written by hand must be listed
    with a reason in ``textbook/literal_numbers.yaml``;
-5. each chapter has the input/output paragraph, a summary, 3-6 exercises, and as
-   many answers in appendix G;
+5. each chapter has the input/output paragraph, a box, a summary, 3-6 exercises
+   with as many answers in appendix G, and no phrase that skips a derivation;
 6. captions of slide reproductions carry the prescribed sentence.
 """
 
@@ -101,6 +101,11 @@ def main() -> int:
             errors.append(f"{name}: no input/output paragraph")
         if "まとめ" not in tex:
             errors.append(f"{name}: no summary")
+        if not re.search(r"\\begin\{(intuition|numreality|advanced)\}", tex):
+            errors.append(f"{name}: no box")
+        for phrase in ("よく知られているように", "示せる", "容易に分かる", "明らかに"):
+            if phrase in tex:
+                errors.append(f"{name}: derivation gap phrase 「{phrase}」")
         body = tex.split("\\paragraph{演習}")[-1]
         n = body.count("\\item")
         if not 3 <= n <= 6:

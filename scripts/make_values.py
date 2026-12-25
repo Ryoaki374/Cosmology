@@ -3,11 +3,13 @@
 
 Every computed number in the prose comes from here through the macros of
 ``textbook/values.tex`` (``04`` §5). Spectra are read from the tracked caches of
-``scripts/make_spectra.py``; everything else is computed on the spot.
+``scripts/make_spectra.py``; everything else is computed on the spot. ``--check`` compares with the committed
+file instead of writing it.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +19,7 @@ from scipy.special import spherical_jn, zeta
 from cmbcore import (BackgroundCosmology, Params, PerturbationSolver,
                      Recombination, analytic)
 from cmbcore import constants as const
-from cmbcore.io import dump_values, read_spectrum
+from cmbcore.io import dump_values, load_values, read_spectrum
 from cmbcore.recombination import tau_instantaneous, z_reio_for_tau
 
 OUT = Path(__file__).resolve().parent.parent / "figures" / "values.json"
@@ -388,6 +390,16 @@ def exercises(p, bg, rec) -> dict:
     return out
 
 
+def check(values) -> int:
+    """Compare with the committed registry; differences beyond rounding noise fail."""
+    old = load_values(OUT)
+    bad = [f"{k}: only in one of the two" for k in sorted(set(old) ^ set(values))]
+    bad += [f"{k}: committed {old[k]}, computed {v:.6g}" for k, v in values.items()
+            if k in old and abs(v - old[k]) > 1e-4 + 2e-3 * abs(old[k])]
+    print("\n".join(bad) or f"{len(values)} values agree with {OUT.name}")
+    return 1 if bad else 0
+
+
 def main() -> None:
     p = Params.fiducial()
     bg, rec = setup(p)
@@ -395,6 +407,8 @@ def main() -> None:
               **responses(), **neutrinos(), **analytic_checks(p, bg, rec),
               **exercises(p, bg, rec)}
     values = {k: v if isinstance(v, int) else float(v) for k, v in values.items()}
+    if "--check" in sys.argv:
+        sys.exit(check(values))
     dump_values(OUT, values)
     print(f"wrote {OUT} ({len(values)} values)")
 
