@@ -52,10 +52,11 @@ class BesselBank:
 _WORKER = {}
 
 
-def _init_worker(params, lmax, lmax_nu, x_los):
+def _init_worker(params, lmax, lmax_nu, x_los, rtol, atol):
     bg = BackgroundCosmology(params)
     rec = Recombination(bg, params)
-    solver = PerturbationSolver(bg, rec, params, lmax=lmax, lmax_nu=lmax_nu)
+    solver = PerturbationSolver(bg, rec, params, lmax=lmax, lmax_nu=lmax_nu,
+                                rtol=rtol, atol=atol)
     _WORKER.update(dict(params=params, bg=bg, rec=rec, solver=solver,
                         x_los=x_los))
 
@@ -79,6 +80,16 @@ def _sources_TE_one_k(k):
     S_T = ps._source(res, k, x_los) / norm
     S_E = ps._source_E(res, k, x_los) / norm
     return np.stack([S_T, S_E])
+
+
+SOURCE_TERMS = ("sw", "doppler", "isw", "pol")
+
+
+def _source_terms_one_k(k):
+    """The four temperature-source terms, shape (4, n_x), for one wavenumber."""
+    ps = _worker_ps()
+    terms = ps._source_terms(ps.solver.solve(k), k, _WORKER["x_los"])
+    return np.stack([terms[n] for n in SOURCE_TERMS]) / ps._R_ini(k)
 
 
 def _source_one_k(k):
@@ -138,12 +149,14 @@ class PowerSpectrum:
     def __init__(self, params: Params,
                  bg: BackgroundCosmology | None = None,
                  rec: Recombination | None = None,
-                 lmax: int = 8, lmax_nu: int = 10) -> None:
+                 lmax: int = 8, lmax_nu: int = 10,
+                 rtol: float = 1e-8, atol: float = 1e-10) -> None:
         self.p = params
         self.bg = bg or BackgroundCosmology(params)
         self.rec = rec or Recombination(self.bg, params)
         self.solver = PerturbationSolver(self.bg, self.rec, params,
-                                         lmax=lmax, lmax_nu=lmax_nu)
+                                         lmax=lmax, lmax_nu=lmax_nu,
+                                         rtol=rtol, atol=atol)
         self.lmax = lmax
 
     # --- primordial spectrum ---------------------------------------------------
@@ -171,10 +184,13 @@ class PowerSpectrum:
         return 1.0
 
     # --- source function (§4.1) ------------------------------------------------
-    def _source(self, res, k_si, x):
-        """Line-of-sight source :math:`\\tilde S(k,x)` on grid ``x``.
+    def _source_terms(self, res, k_si, x):
+        """The four parts of the line-of-sight source on grid ``x`` (§4.1).
 
-        Returns the total source (sum of the four terms).
+        ``sw``: :math:`\\tilde g(\\Theta_0+\\Psi+\\Pi/4)`, ``doppler``:
+        :math:`-(\\mathcal H\\tilde gv_b)'/ck`, ``isw``:
+        :math:`e^{-\\tau}(\\Psi'-\\Phi')`, ``pol``:
+        :math:`\\frac{3}{4c^2k^2}[\\mathcal H(\\mathcal H\\tilde g\\Pi)']'`.
         """
         bg, rec = self.bg, self.rec
         Hp = bg.Hp(x)
@@ -191,22 +207,19 @@ class PowerSpectrum:
 
         ck = const.c * k_si
 
-        # Term 1: g (Theta0 + Psi + Pi/4)  [polarization enters via Pi].
-        T1 = g * (Th0 + Psi + 0.25 * Pi)
-        # Term 2: e^{-tau} (Psi' - Phi').
-        T2 = etau * (Psip - Phip)
-        # Term 3: -(1/ck) d/dx (Hp g v_b).
-        Hgv = Hp * g * v_b
-        Hgv_sp = CubicSpline(x, Hgv)
-        T3 = -(1.0 / ck) * Hgv_sp(x, 1)
-        # Term 4: (3/4 c^2 k^2) d/dx [ Hp d/dx (Hp g Pi) ].
-        HgT2 = Hp * g * Pi
-        HgT2_sp = CubicSpline(x, HgT2)
-        inner = Hp * HgT2_sp(x, 1)
-        inner_sp = CubicSpline(x, inner)
-        T4 = (3.0 / (4.0 * const.c ** 2 * k_si ** 2)) * inner_sp(x, 1)
+        # Doppler: (Hp g v_b)' ; polarization: [Hp (Hp g Pi)']'.
+        dHgv = CubicSpline(x, Hp * g * v_b)(x, 1)
+        inner = Hp * CubicSpline(x, Hp * g * Pi)(x, 1)
+        return {
+            "sw": g * (Th0 + Psi + 0.25 * Pi),
+            "doppler": -dHgv / ck,
+            "isw": etau * (Psip - Phip),
+            "pol": 3.0 / (4.0 * ck ** 2) * CubicSpline(x, inner)(x, 1),
+        }
 
-        return T1 + T2 + T3 + T4
+    def _source(self, res, k_si, x):
+        """Total temperature source :math:`\\tilde S(k,x)` (sum of the terms)."""
+        return sum(self._source_terms(res, k_si, x).values())
 
     def _source_E(self, res, k_si, x):
         """E-mode polarization source (§ appendix E / Callin).
@@ -264,13 +277,31 @@ class PowerSpectrum:
                     print(f"  source k {ik+1}/{nk}")
             return ks_si, x_los, S
 
-        init_args = (self.p, self.solver.lmax, self.solver.lmax_nu, x_los)
+        init_args = self._worker_args(x_los)
         with Pool(processes=nproc, initializer=_init_worker,
                   initargs=init_args) as pool:
             # High-k modes cost several times more than low-k ones, so hand the
             # modes out one at a time to keep the workers evenly loaded.
             results = pool.map(_source_one_k, list(ks_si), chunksize=1)
         return ks_si, x_los, np.array(results)
+
+    def source_terms(self, ks_si, x_los=None, nproc=None):
+        """Like :meth:`sources`, split into :data:`SOURCE_TERMS`.
+
+        Returns ``(ks_si, x_los, S)`` with ``S`` of shape ``(nk, 4, n_x)``.
+        """
+        if x_los is None:
+            x_los = self._default_x_los()
+        ks_si = np.asarray(ks_si)
+        with Pool(processes=nproc or os.cpu_count() or 1,
+                  initializer=_init_worker,
+                  initargs=self._worker_args(x_los)) as pool:
+            S = pool.map(_source_terms_one_k, list(ks_si), chunksize=1)
+        return ks_si, x_los, np.array(S)
+
+    def _worker_args(self, x_los):
+        s = self.solver
+        return (self.p, s.lmax, s.lmax_nu, x_los, s.rtol, s.atol)
 
     def sources_TE(self, ks_si, x_los=None, verbose=False, nproc=None):
         """Temperature and E-mode sources from one solve per k.
@@ -295,7 +326,7 @@ class PowerSpectrum:
                 S_E[ik] = self._source_E(res, k, x_los) / norm
             return ks_si, x_los, S_T, S_E
 
-        init_args = (self.p, self.solver.lmax, self.solver.lmax_nu, x_los)
+        init_args = self._worker_args(x_los)
         with Pool(processes=nproc, initializer=_init_worker,
                   initargs=init_args) as pool:
             res = pool.map(_sources_TE_one_k, list(ks_si), chunksize=1)
@@ -303,7 +334,7 @@ class PowerSpectrum:
         return ks_si, x_los, res[:, 0, :], res[:, 1, :]
 
     def los_integral(self, ells, ks_si, x_los, S, k_fine=None, nproc=None,
-                     dz=2.0 * np.pi / 20.0):
+                     dz=2.0 * np.pi / 20.0, x_obs=0.0):
         """Line-of-sight Bessel integral on a fine k-grid (§4.2).
 
         :math:`\\Theta_\\ell(k)=\\int S(k,x)\\,j_\\ell[k(\\eta_0-\\eta)]\\,dx`.
@@ -315,9 +346,18 @@ class PowerSpectrum:
         The per-ell work (the ``spherical_jn`` table build, which dominates at
         high ell, plus the x-integral) is parallelized over ``ells``.
         Returns ``(k_fine, Theta)`` with ``Theta`` shape ``(len(ells), len(k_fine))``.
+
+        ``x_obs < 0`` gives the sky of an observer at :math:`a=e^{x_{\\rm obs}}`
+        (NB5 F5.5): distances are measured from :math:`\\eta(x_{\\rm obs})`, the
+        integral stops there, and the optical depth is counted from there.
         """
         ells = np.asarray(ells)
-        eta0 = self.bg.eta0
+        eta0 = float(self.bg.eta(x_obs)) if x_obs < 0.0 else self.bg.eta0
+        if x_obs < 0.0:
+            S = CubicSpline(x_los, S, axis=1)
+            x_los = np.append(x_los[x_los < x_obs - 1e-6], x_obs)
+            # g~ and e^{-tau} both carry e^{-tau(x)}, with tau counted from today.
+            S = S(x_los) * np.exp(float(self.rec.tau(x_obs)))
         if k_fine is None:
             k_fine = self._fine_k_grid(ks_si)
         # Long before recombination the source vanishes like e^{-tau}; dropping

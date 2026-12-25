@@ -202,6 +202,10 @@ class Recombination:
     def z_star(self) -> float:
         return float(np.exp(-self.x_star()) - 1.0)
 
+    def tau_reionization(self, z_max: float = 30.0) -> float:
+        """Optical depth accumulated since ``z_max`` (after recombination ends)."""
+        return float(self.tau(-np.log(1.0 + z_max)))
+
     def _Rs(self, x):
         """Baryon-photon ratio :math:`R_s=3\\Omega_{b0}/(4\\Omega_{\\gamma0})\\,a`."""
         return 3.0 * self.p.Omega_b / (4.0 * self.p.Omega_gamma) * np.exp(x)
@@ -231,3 +235,30 @@ class Recombination:
     def r_s(self, x):
         """Comoving sound horizon :math:`r_s(x)` [m]."""
         return self.rs_spline(np.asarray(x, dtype=float))
+
+
+def tau_instantaneous(params: Params, z_re) -> np.ndarray:
+    """Closed form :math:`\\tau(z_{\\rm re})` for instantaneous reionization (S13.3).
+
+    :math:`\\tau=\\dfrac{2c\\sigma_Tn_{H,0}}{3H_0\\Omega_m}
+    \\left[\\sqrt{\\Omega_m(1+z)^3+\\Omega_\\Lambda}-\\sqrt{\\Omega_m+\\Omega_\\Lambda}\\right]`,
+    neglecting radiation.
+    """
+    p = params
+    n_H0 = (1.0 - p.Yp) * p.Omega_b * 3.0 * p.H0 ** 2 \
+        / (8.0 * np.pi * const.G * const.m_H)
+    pref = 2.0 * const.c * const.sigma_T * n_H0 / (3.0 * p.H0 * p.Omega_m)
+    z_re = np.asarray(z_re, dtype=float)
+    return pref * (np.sqrt(p.Omega_m * (1.0 + z_re) ** 3 + p.Omega_Lambda)
+                   - np.sqrt(p.Omega_m + p.Omega_Lambda))
+
+
+def z_reio_for_tau(tau: float, **kwargs) -> float:
+    """Reionization redshift that yields the optical depth ``tau``.
+
+    ``kwargs`` are the :meth:`Params.physical` arguments of the cosmology.
+    """
+    def excess(z):
+        p = Params.physical(tau_reio=1.0, z_reio=z, **kwargs)
+        return Recombination(BackgroundCosmology(p), p).tau_reionization() - tau
+    return float(brentq(excess, 1.0, 25.0, xtol=1e-4))
