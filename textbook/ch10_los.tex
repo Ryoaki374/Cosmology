@@ -1,111 +1,168 @@
 % 第10章 自由伝播と視線積分
-\section{自由伝播と視線積分}
-\label{ch:ch10_los}
+\chapter{自由伝播と視線積分}
+\label{ch:los}
 
-\paragraph{この章で導くこと（入力→出力）}
-ボルツマン方程式（入力）の形式解＝視線（line-of-sight）積分を導き、ソース関数を
-SW・ISW・Doppler・四重極補正の4項に分解する（出力 S10.1--S10.3）。これにより
-「最終散乱面のスナップショット＋道中の積分効果」という描像が数式になり、
-第\ref{ch:ch11_cl}章の $C_\ell$ 公式の被積分核 $\Theta_\ell(k)$ が定まる。
+\paragraph{この章の入力と出力}
+入力は光子の方程式 \eqref{eq:Theta_x}（多重極に展開する前の形）である。出力は、今日の多重極 $\Theta_\ell(k)$ を、
+低い多重極だけで書いた源関数 $\tilde S$ の積分で表す式 \eqref{eq:los} である。源の各項の意味も決める。
 
-\subsection{形式解（導出契約 S10.1）}
-第\ref{ch:ch06_boltzmann}章の光子方程式は、$\mu=\hat k\cdot\hat p$ として
+\section{形式解}
+\contract{S10.1}
+\eqref{eq:collision} を代入し、$\Theta$ に比例する散乱の項を左辺に移すと、共形時間で
 \begin{equation}
-  \Theta'+\frac{ck\mu}{\mathcal H}\Theta
-  =-\Phi'-\frac{ck\mu}{\mathcal H}\Psi-\tau'\big[\Theta_0-\Theta+\mu v_b-\tfrac12 P_2(\mu)\Theta_2\big],
+  \dot\Theta+(\iu k\mu-\dot\tau)\,\Theta=\hat S,\qquad
+  \hat S\equiv-\dot\Phi-\iu k\mu\Psi-\dot\tau\left[\Theta_0+\iu\mu v_b-\tfrac12P_2(\mu)\Pi\right].
 \end{equation}
-と書ける。左辺を積分因子 $e^{ik\mu(\eta-\eta_0)-\tau}$ でまとめると厳密解
+左辺に $\e^{\iu k\mu\eta-\tau}$ を掛けると全微分になる。$\eta=0$ から $\eta_0$ まで積分すると、下端は $\e^{-\tau}\to0$ で消え、
+$\tau(\eta_0)=0$ なので
 \begin{equation}
-  \Theta(\eta_0,k,\mu)=\int_{-\infty}^{0}\tilde S(k,x)\,e^{ik\mu(\eta(x)-\eta_0)}\,dx,
+  \Theta(\eta_0,k,\mu)=\int_0^{\eta_0}\hat S\,\e^{-\tau}\,\e^{\iu k\mu(\eta-\eta_0)}\,\dd\eta .
+  \label{eq:formal}
 \end{equation}
-を得る（$\tilde S$ は下記）。観測されるのは $\mu$ 方向の多重極だから、次に $\mu$ 依存を
-ベッセル関数に変換する。
+\textbf{今日見える光は、過去の各時刻で生まれた光に、そこから散乱されずに届く確率 $\e^{-\tau}$ を掛けて、視線に沿って足したもの}である。
+厳密な式で、近似はない。
 
-\subsection{$\mu$ の部分積分と $j_\ell$ の出現（導出契約 S10.2）}
-多重極は $\Theta_\ell=\frac{1}{(-i)^\ell}\frac{1}{2}\int_{-1}^1 P_\ell(\mu)\Theta\,d\mu$
-（$\S$\ref{ch:ch04_gauge}の規約）。ソースに含まれる $\mu$ の冪は、$\Delta\eta\equiv\eta-\eta_0$
-として恒等式
+\cmbfig[0.75]{SCH_10_light_cone}{視線積分の幾何。観測者から過去へ延ばした光円錐の上で、最終散乱面（厚み $\sim\sigma_\eta$）の寄与が大半を占め、
+途中の重力の変化（ISW）と再電離での散乱が加わる。平面波を斜めに切ると、天球の上では波長が長く見える。}
+
+\section{$\mu$ の消去と球ベッセル関数}
+\subsection{部分積分}
+
+\contract{S10.2}
+$\hat S$ に残る $\mu$ は、指数関数の微分に置き換えられる。
 \begin{equation}
-  \mu\,e^{ik\mu\Delta\eta}=\frac{1}{ik}\frac{d}{d\Delta\eta}e^{ik\mu\Delta\eta}
+  \iu k\mu\,\e^{\iu k\mu(\eta-\eta_0)}=\frac{\partial}{\partial\eta}\e^{\iu k\mu(\eta-\eta_0)} .
 \end{equation}
-で $\Delta\eta$ 微分に置換できる（$\mu^2$ なら2回）。例えば Doppler 項の $\mu v_b$ は
-$\frac{1}{ik}\frac{d}{d\Delta\eta}(\ldots)$ となり、$\Delta\eta$ 積分で部分積分すると
-微分がソース側へ移る——これが式\eqref{eq:source} の Doppler 項・四重極項に現れる
-$\frac{d}{dx}$ の起源である。$\mu$ 依存をすべて指数関数に集めた後、Rayleigh 展開
+$g\equiv-\dot\tau\e^{-\tau}$（共形時間あたりの可視度関数）として、$\mu$ を含む3つの項を順に部分積分する。
+\begin{align}
+  -\iu k\mu\Psi\,\e^{-\tau}\;&\to\;\frac{\partial}{\partial\eta}\left(\Psi\e^{-\tau}\right)=\e^{-\tau}\dot\Psi+g\Psi,\\
+  g\,\iu\mu v_b\;&\to\;-\frac1k\frac{\partial}{\partial\eta}(g\,v_b),\\
+  -\tfrac12g\,\Pi\,P_2(\mu)=\tfrac14g\Pi-\tfrac34g\Pi\,\mu^2\;&\to\;\tfrac14g\Pi+\frac{3}{4k^2}\frac{\partial^2}{\partial\eta^2}(g\Pi).
+\end{align}
+3つ目では $\mu^2\e^{\iu k\mu(\eta-\eta_0)}=-\frac{1}{k^2}\partial_\eta^2\e^{\iu k\mu(\eta-\eta_0)}$ を使って2回部分積分した。
+端の値は、$\eta=0$ では $\e^{-\tau}=0$ で消える。$\eta=\eta_0$ に残る $-\Psi(\eta_0)$ は、自分のいる場所のポテンシャルによる一様なずれで、
+$\ell=0$ にしか入らない。まとめると
 \begin{equation}
-  e^{ik\mu\Delta\eta}=\sum_{\ell}(2\ell+1)\,i^\ell P_\ell(\mu)\,j_\ell(k|\Delta\eta|),
+  \Theta(\eta_0,k,\mu)=\int_0^{\eta_0}S\,\e^{\iu k\mu(\eta-\eta_0)}\dd\eta,\quad
+  S=g\left[\Theta_0+\Psi+\tfrac14\Pi\right]+\e^{-\tau}(\dot\Psi-\dot\Phi)-\frac1k(gv_b)\dot{}+\frac{3}{4k^2}(g\Pi)\ddot{} .
+  \label{eq:S_eta}
 \end{equation}
-を代入し、Legendre 直交性
-$\frac12\int_{-1}^1P_\ell P_{\ell'}d\mu=\frac{\delta_{\ell\ell'}}{2\ell+1}$ で $\mu$ 積分を
-実行すると（$i^\ell$ と $(-i)^\ell$ が相殺して実数化）、温度多重極
+$S$ はもう $\mu$ を含まない。
+
+\subsection{多重極への射影}
+平面波の展開（付録\ref{app:special}）$\e^{-\iu k\mu\chi}=\sum_L(-\iu)^L(2L+1)P_L(\mu)\,j_L(k\chi)$、$\chi=\eta_0-\eta$ を入れ、
+\eqref{eq:multipole} と $\frac12\int P_\ell P_L\dd\mu=\delta_{\ell L}/(2\ell+1)$ を使うと、$\iu^\ell(-\iu)^\ell=1$ となって
 \begin{equation}
-  \boxed{\ \Theta_\ell(\eta_0,k)=\int_{-\infty}^{0}\tilde S(k,x)\,
-  j_\ell\big[k(\eta_0-\eta(x))\big]\,dx\ }
+  \Theta_\ell(\eta_0,k)=\int_{-\infty}^0\tilde S(k,x)\,j_\ell\big[k(\eta_0-\eta(x))\big]\,\dd x .
   \label{eq:los}
 \end{equation}
-を得る。$j_\ell[k(\eta_0-\eta)]$ は「波数 $k$ の擾乱を角度スケール $\ell$ へ射影する核」
-であり、$\ell\approx k(\eta_0-\eta_*)=k\chi_*$ のとき最大の寄与を与える。
-
-\subsection{ソース関数の物理}
-4項に分解された温度ソース関数は（$\Pi=\Theta_2+\Theta^P_0+\Theta^P_2$, 第\ref{ch:ch06_boltzmann}章）
-\begin{align}
-  \tilde S(k,x)=&\ \underbrace{\tilde g\Big[\Theta_0+\Psi+\tfrac14\Pi\Big]}_{\text{SW（実効温度）}}
-  +\underbrace{e^{-\tau}\big[\Psi'-\Phi'\big]}_{\text{ISW}} \notag\\
-  &-\underbrace{\frac{1}{ck}\frac{d}{dx}\big(\mathcal H\tilde g\,v_b\big)}_{\text{Doppler}}
-  +\underbrace{\frac{3}{4c^2k^2}\frac{d}{dx}\!\Big[\mathcal H\frac{d}{dx}\big(\mathcal H\tilde g\,\Pi\big)\Big]}_{\text{四重極補正}}.
-  \label{eq:source}
-\end{align}
-\begin{itemize}
-  \item \textbf{SW項}: $\tilde g$ が最終散乱面に重みを与え、そこでの\emph{実効温度}
-  $\Theta_0+\Psi$ を射影する。$\Psi$ はポテンシャル井戸からの脱出赤方偏移。
-  \item \textbf{ISW項}: $e^{-\tau}$（再結合後はほぼ1）と $\Psi'-\Phi'$ の積。道中で
-  ポテンシャルが時間変化すると光子が正味のエネルギーを得る（第\ref{ch:ch12_peaks}章）。
-  \item \textbf{Doppler項}: バリオン速度 $v_b$ の視線方向成分（部分積分で $\Theta_1$ から
-  $\mathcal H\tilde g\,v_b$ の $x$ 微分に移した）。
-  \item \textbf{四重極補正}: 散乱四重極 $\Pi$ の寄与。偏光込みの $\Pi$ を使うことで
-  減衰尾が正しくなる（付録E）。
-\end{itemize}
-
-\subsection{E モード偏光のソースと転送関数}
-偏光輝度 $\Theta^P$ にも同じ視線積分が成り立ち、E モードの転送関数は
+$x$ の積分に直した源 $\tilde S=S\,\dd\eta/\dd x$ は、$g\,\dd\eta=\gvis\,\dd x$ と $\partial_\eta=(\Hc/c)\,\dd/\dd x$ から
 \begin{equation}
-  \Theta^E_\ell(k)=\sqrt{\frac{(\ell+2)!}{(\ell-2)!}}
-  \int_{-\infty}^{0}\tilde S_E(k,x)\,j_\ell\big[k(\eta_0-\eta)\big]\,dx,
-  \qquad
-  \tilde S_E(k,x)=\frac{3\,\tilde g(x)\,\Pi(x)}{4\,\big[k(\eta_0-\eta)\big]^2},
+  \tilde S=\underbrace{\gvis\left[\Theta_0+\Psi+\tfrac14\Pi\right]}_{\text{SW}}
+  +\underbrace{\e^{-\tau}\left[\Psi'-\Phi'\right]}_{\text{ISW}}
+  -\underbrace{\frac{1}{ck}\frac{\dd}{\dd x}\left(\Hc\gvis v_b\right)}_{\text{ドップラー}}
+  +\underbrace{\frac{3}{4c^2k^2}\frac{\dd}{\dd x}\left[\Hc\frac{\dd}{\dd x}\left(\Hc\gvis\Pi\right)\right]}_{\text{四重極}} .
+  \label{eq:source}
+\end{equation}
+
+\begin{intuition}
+\eqref{eq:los} の利点は計算量にある。階層 \eqref{eq:P3} をそのまま今日まで解くには、$\ell=1500$ まで見たければ 1500 本以上の式が要る。
+\eqref{eq:source} に必要なのは $\Theta_0,\Theta_1,\Pi$ と重力だけで、$\ell_{\max}=8$ の階層で十分正確に求まる。
+高い多重極は、幾何学（$j_\ell$）が作ってくれる。
+\end{intuition}
+
+\section{源の各項の意味}
+\begin{description}
+\item[SW項] 最終散乱面での\textbf{実効温度} $\Theta_0+\Psi$。\index{しつこうおんと@実効温度}
+井戸の底（$\Psi<0$）から出てきた光は、坂を登る間に赤方偏移して $\Psi$ だけ冷える。$\frac14\Pi$ は散乱の角度依存による小さな補正である。
+Sachs--Wolfe 項\index{Sachs--Wolfeこうか@Sachs--Wolfe効果}とも呼ぶ。
+\item[ISW項] 光が旅する間にポテンシャルが浅くなると、入るときに得たエネルギーより出るときに失うエネルギーが少なく、
+差の分だけ温まる（積分 Sachs--Wolfe 効果\index{ISWこうか@ISW効果}）。$\Psi'-\Phi'\simeq2\Psi'$ で、時間の遅れと空間の曲がりが同じだけ効く。
+放射がまだ残る再結合直後（早期 ISW）と、$\Lambda$ が効く最近（後期 ISW）に現れる。
+\item[ドップラー項] 散乱した電子の運動による温度の変化。速度は密度と $1/4$ 周期ずれるので、SW 項が 0 になる所で大きい。
+\item[四重極項] 散乱の角度依存と偏光による補正。温度への影響は小さい。
+\end{description}
+
+\cmbfig{NB4_01_source_terms}{源関数の4項。上段は $k=0.01\Mpci$、下段は $0.06\Mpci$、左列は再結合の前後、右列は今日まで。
+SW 項とドップラー項は最終散乱面の厚みの中だけにある。ドップラー項は山が高く見えるが、正負が隣り合うので積分では大きく打ち消し合う。
+ISW 項は再結合の直後（早期 ISW）と今日の近く（後期 ISW）に尾を引き、$k$ が大きいほど小さい。}
+
+\section{Eモード偏光}
+\label{sec:Emode}
+偏光の方程式 \eqref{eq:ThetaP_mu} にも同じ形式解を使う。源は散乱だけで、
+\begin{equation}
+  \ThP(\eta_0,k,\mu)=\int g\,\tfrac34(1-\mu^2)\,\Pi\,\e^{\iu k\mu(\eta-\eta_0)}\,\dd\eta
+  \label{eq:ThetaP_los}
+\end{equation}
+（$\frac12(1-P_2)=\frac34(1-\mu^2)$）。偏光は向きを持つ量なので、回転によらない $E$ モードに直してから $C_\ell$ を作る。
+この変換（付録\ref{app:pol}）を行うと
+\begin{equation}
+  \Theta^E_\ell(k)=\sqrt{\frac{(\ell+2)!}{(\ell-2)!}}\int_{-\infty}^0\tilde S_E(k,x)\,j_\ell\big[k(\eta_0-\eta)\big]\dd x,\qquad
+  \tilde S_E=\frac{3\,\gvis\,\Pi}{4\left[k(\eta_0-\eta)\right]^2} .
   \label{eq:los_E}
 \end{equation}
-で与えられる（幾何因子 $\sqrt{(\ell+2)!/(\ell-2)!}=\sqrt{(\ell+2)(\ell+1)\ell(\ell-1)}$ は
-スピン2場の射影に由来し、$\ell\ge2$ でのみ非零）。これと温度転送 $\Theta_\ell$ から
-$C_\ell^{EE}, C_\ell^{TE}$ を構成する（第\ref{ch:ch11_cl}章, \texttt{spectrum.cls\_all}）。
+
+\section{射影の核 $j_\ell(k\chi)$}
+\label{sec:kernel}
+$j_\ell(y)$ は $y\lesssim\ell$ でほとんど 0、$y\simeq\ell+\frac12$ で最初の大きな山を持ち、その先は $1/y$ で減りながら振動する。
+最終散乱面の波数 $k$ のゆらぎは、主に
+\begin{equation}
+  \ell\simeq k\chi_*
+  \label{eq:lk}
+\end{equation}
+に写る。$y>\ell$ の尾が残るのは、波面を斜めに切った方向では、天球の上の波長が $2\pi/k$ より長く見えるからである。
+このため1つの $\ell$ には $k\ge\ell/\chi_*$ のすべての波数が少しずつ混ざり、音波の鋭い山と谷は天球の上で鈍くなる。
+
+\cmbfig{NB4_02_bessel}{射影の核 $j_\ell(k\chi_*)$。$k=\ell/\chi_*$ までは 0 で、そこで急に立ち上がり、その後は振動しながら減る。}
+
+\cmbfig{NB4_03_integrand}{$\ell=220$ での \eqref{eq:los} の被積分関数（上）と、過去から足していった積分（下）。
+左は寄与が最大になる $k\simeq\ell/\chi_*$、右はその約10倍の $k$。左では $j_\ell$ が殻の中でほとんど変わらず、積分がそのまま残る。
+右では $j_\ell$ が殻の厚みの中で振動し、正と負が消し合う。}
+
+\cmbfig[0.75]{NB4_04_theta_l}{転送関数 $\Theta_\ell(k)$（\eqref{eq:los} の結果）。縦線は $k=(\ell+\frac12)/\chi_*$。ここから立ち上がり、
+周期 $2\pi/\chi_*$ で細かく振動しながら減る。振動が細かいので、$C_\ell$ の積分では $k$ を密に取る必要がある（第\ref{ch:numerics}章）。}
+
+\section{瞬間再結合とSachs--Wolfeの式}
+\label{sec:sw}
+\contract{S10.3}
+可視度関数を幅のない $\delta(x-x_*)$ とみなし、地平線より長い波長（$ck\ll\Hc_*$、ドップラー項は $v_b\propto ck/\Hc$ で小さい）を考える。
+\eqref{eq:los} は
+\begin{equation}
+  \Theta_\ell\simeq\left[\Theta_0+\Psi\right](x_*)\,j_\ell(k\chi_*)
+\end{equation}
+となる。$\Theta_0+\Psi$ は次のように決まる。\eqref{eq:sh_eqs} から $\Theta_0+\Phi$ は地平線の外で一定で、初期値は
+\eqref{eq:ic}, \eqref{eq:R_ini} から
+\begin{equation}
+  \Theta_0+\Phi=-\tfrac12\Psi_i+\Phi_i=\cR .
+\end{equation}
+再結合が物質優勢の時代なら $\Phi=-\Psi=\frac35\cR$（\eqref{eq:phi_md}）なので、
+$\Theta_0=\cR-\frac35\cR=\frac25\cR=-\frac23\Psi$、したがって
+\begin{equation}
+  \Theta_0+\Psi=\tfrac13\Psi=-\tfrac15\cR .
+  \label{eq:sw}
+\end{equation}
+これが \textbf{Sachs--Wolfeの式}である。井戸では $\Theta_0$ が高い（圧縮されて熱い）が、登るときに失うエネルギーのほうが大きく、
+$\frac13\Psi<0$、つまり\emph{重力井戸は冷たく見える}。
 
 \begin{numreality}
-式\eqref{eq:source} は \texttt{cmbcore.spectrum.\_source} に4項個別に実装され、
-微分はスプライン経由で評価される。式\eqref{eq:los} の数値積分には注意が必要で、
-$\Theta_\ell(k)$ は $k$ について周期 $\sim2\pi/\chi_*$ で急速振動する。そこで
-\textbf{ソース $\tilde S(k,x)$ を粗い $k$ で解いて $k$ 方向にスプライン補間し、
-細かい $k$ グリッドで式\eqref{eq:los} を実行}する（CLASS/CAMB と同じ手法、
-第\ref{ch:ch14_numerics}章）。
+NB4 では、放射をほとんどなくした物質だけの宇宙で \eqref{eq:sw} を確かめた。$\Theta_0+\Psi=\frac13\Psi$ は $0.1\%$ で成り立ち、
+$\Theta_2(k)$ の合計も 2\% で合う。現実の宇宙では $z_*$ で放射がまだ全体の4分の1ほど残っているため、$\Theta_0+\Psi$ は $\frac13\Psi$ より
+\pct{sw-boost-excess}\% 大きい。一方で、放射が薄まる間に $\Psi$ が浅くなる早期 ISW が逆向きに2割ほど効き、合計は $\frac13\Psi(x_*)$ に
+ほぼ戻る。合計が合っていても、中身は理想化した式とは違う。
 \end{numreality}
 
-\subsection{瞬間再結合極限と Sachs-Wolfe（導出契約 S10.3）}
-$\tilde g\to\delta(x-x_*)$ の極限で SW 項は
-$\Theta_\ell\simeq[\Theta_0+\Psi](x_*)\,j_\ell(k\chi_*)$ となる。超地平線・物質優勢では
-第\ref{ch:ch07_initial}章の初期条件と組み合わせて
-\begin{equation}
-  \Theta_0+\Psi=\tfrac13\Psi,
-\end{equation}
-すなわち「温度ゆらぎはポテンシャルの $1/3$」という有名な Sachs-Wolfe 公式を得る。
-これが低 $\ell$ プラトーの解析的基礎（第\ref{ch:ch12_peaks}章）になる。
-
-\paragraph{まとめ・チェックリスト}
+\paragraph{まとめ}
 \begin{itemize}
-  \item 形式解→部分積分で式\eqref{eq:los}（$\Theta_\ell=\int\tilde S\,j_\ell\,dx$）を導いた。
-  \item ソースを SW/ISW/Doppler/四重極の4項に分解した\eqref{eq:source}。
-  \item 数値核 $\Theta_\ell(k)$ の急速 $k$ 振動と、その解像法を明示した。
+\item 今日の多重極は $\Theta_\ell=\int\tilde S\,j_\ell\,\dd x$ で、源は最終散乱面の実効温度、ISW、ドップラー、四重極の4項からなる。
+\item 波数 $k$ は主に $\ell\simeq k\chi_*$ に写るが、低い $\ell$ にも漏れる。
+\item 長い波長では $\Theta_0+\Psi=\frac13\Psi$ となる。
 \end{itemize}
 
+\FloatBarrier
 \paragraph{演習}
-(1) Rayleigh 展開から式\eqref{eq:los} を $\ell=2$ について書き下せ。
-(2) NB4 でソース4項を分解し、各項が効く $x$ 領域を読み取れ。
-(3) SW 極限 $\Theta_0+\Psi=\Psi/3$ を初期条件から確認せよ。
+\begin{enumerate}
+\item 視線積分の $x$ の点を NB4 で減らし、$\Theta_{1000}(k)$ がどこから崩れるか調べよ。必要な刻みを $k\chi_*$ の振動から見積もれ。
+\item 平面波の展開から、\eqref{eq:los} の $\ell=0$ と $\ell=1$ の式を直接導け。
+\item NB4 でドップラー項を除いた $\Theta_{220}(k)$ を描き、全体と比べよ。$C_\ell$ の谷が 0 にならない理由を説明せよ。
+\item $\ell=2$ で $k\gg2/\chi_*$ の寄与が残るのはどの項か。項ごとの $\Theta_2(k)$ を描いて確かめ、\S\ref{sec:kernel} の幾何と結びつけよ。
+\end{enumerate}

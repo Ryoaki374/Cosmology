@@ -1,90 +1,231 @@
-% 第2章 熱平衡宇宙の熱史（仕様 01_textbook_spec.md §第2章）
-\section{熱平衡宇宙の熱史}
-\label{ch:ch02_thermal}
+% 第2章 熱平衡宇宙の熱史
+\chapter{熱平衡宇宙の熱史}
+\label{ch:thermal}
 
-\paragraph{この章で導くこと（入力→出力）}
-平衡統計力学を膨張宇宙に適用し、$T\propto1/a$ の黒体放射、ニュートリノ脱結合と
-$T_\nu/T_\gamma=(4/11)^{1/3}$（契約 S2.1）、相互作用率 vs 膨張率による脱結合基準を
-確立する。CMB が黒体である理由をここで完結させる。
+\paragraph{この章の入力と出力}
+入力は平衡統計力学と、第\ref{ch:background}章の膨張則 $p\propto1/a$ である。出力は次の4つ。
+(1) 光子・ニュートリノの密度パラメータ、(2) $T_\nu/T_\gamma=(4/11)^{1/3}$、
+(3) CMB が冷えても黒体のままでいる理由、(4) 再結合期の散乱がエネルギーを変えず方向だけを変えること。
 
-\subsection{分布関数と熱力学量}
-平衡分布 $f(\mathbf p)=[\exp((E-\mu)/k_BT)\mp1]^{-1}$（上：Bose、下：Fermi）から、
-内部自由度 $g$ の粒子の数密度・エネルギー密度を
+\section{分布関数と熱力学量}
+\subsection{定義}
+位相空間の体積 $(2\pi\hbar)^3$ に1つの量子状態がある。平均占有数を\textbf{分布関数}
+（distribution function）\index{ふんふかんすう@分布関数}$f$ と呼び、熱平衡では
 \begin{equation}
-  n=\frac{g}{(2\pi\hbar)^3}\!\int\! f\,d^3p,\qquad
-  \rho=\frac{g}{(2\pi\hbar)^3}\!\int\! E(p)\,f\,d^3p,
+  f(p)=\frac{1}{\e^{(E-\mu)/\kB T}\mp1},\qquad E=\sqrt{p^2c^2+m^2c^4}
+  \qquad(\text{上: Bose},\ \text{下: Fermi})
+  \label{eq:f_eq}
 \end{equation}
-で得る。相対論的極限 $E=pc$、$\mu=0$ では $\int_0^\infty\frac{p^3dp}{e^{pc/k_BT}\mp1}$ を
-無次元化（$u=pc/k_BT$）して $\int u^3/(e^u\mp1)du$ を使うと
+である。内部自由度（スピンなど）を $g$ とすると、数密度、エネルギー密度、圧力は
 \begin{equation}
-  \rho_{\rm boson}=\frac{\pi^2}{30}\frac{(k_BT)^4}{(\hbar c)^3}\,g,\qquad
-  \rho_{\rm fermion}=\frac{7}{8}\,\rho_{\rm boson}\big|_{g\to g},
+  n=\frac{g}{(2\pi\hbar)^3}\int f\,\dd^3p,\quad
+  \varepsilon=\rho c^2=\frac{g}{(2\pi\hbar)^3}\int Ef\,\dd^3p,\quad
+  P=\frac{g}{(2\pi\hbar)^3}\int\frac{p^2c^2}{3E}f\,\dd^3p .
+  \label{eq:thermo_int}
+\end{equation}
+圧力の式は、速度 $v_z=p_zc^2/E$ の粒子が運動量 $p_z$ を運ぶ流れ $\langle p_zv_z\rangle$ を
+方向平均（$\langle p_z^2\rangle=p^2/3$）したものである。
+
+\subsection{相対論的な極限}
+$\kB T\gg mc^2,\mu$ とすると $E=pc$ である。$u=pc/\kB T$ とおけば
+\begin{equation}
+  n=\frac{g}{2\pi^2}\left(\frac{\kB T}{\hbar c}\right)^3\int_0^\infty\frac{u^2\dd u}{\e^u\mp1},\qquad
+  \varepsilon=\frac{g}{2\pi^2}\frac{(\kB T)^4}{(\hbar c)^3}\int_0^\infty\frac{u^3\dd u}{\e^u\mp1}.
+\end{equation}
+Bose の積分は $1/(\e^u-1)=\sum_{n\ge1}\e^{-nu}$ と展開し、項ごとに積分する。
+\begin{equation}
+  \int_0^\infty\frac{u^3\dd u}{\e^u-1}=\sum_{n=1}^\infty\frac{3!}{n^4}=6\,\zeta(4)=\frac{\pi^4}{15},\qquad
+  \int_0^\infty\frac{u^2\dd u}{\e^u-1}=2\,\zeta(3).
+  \label{eq:bose_int}
+\end{equation}
+Fermi の積分は恒等式
+$\dfrac{1}{\e^u+1}=\dfrac{1}{\e^u-1}-\dfrac{2}{\e^{2u}-1}$ で Bose の積分に戻る。第2項で $2u\to u$ と
+置き換えると、$u^3$ の積分は $1-2/2^4=7/8$ 倍、$u^2$ の積分は $1-2/2^3=3/4$ 倍になる。したがって
+\begin{equation}
+  \varepsilon=\frac{\pi^2}{30}\,g\,\frac{(\kB T)^4}{(\hbar c)^3}\times\begin{cases}1&\text{Bose}\\ 7/8&\text{Fermi}\end{cases},
+  \qquad P=\frac{\varepsilon}{3}.
   \label{eq:rho_rel}
 \end{equation}
-を得る（Fermi の $7/8$ は $\int u^3/(e^u+1)=\tfrac78\int u^3/(e^u-1)$ から）。これらを
-$\rho=\tfrac{\pi^2}{30}g_*(k_BT)^4/(\hbar c)^3$ とまとめ $g_*$ を有効自由度と呼ぶ。
-非相対論極限では $\rho\propto(k_BT)^{3/2}e^{-mc^2/k_BT}$ と Boltzmann 抑制される。
 
-\subsection{膨張宇宙での平衡維持条件}
-相互作用率 $\Gamma=n\langle\sigma v\rangle$ と膨張率 $H$ の比較で脱結合を判定する。
-$\Gamma\gtrsim H$ で平衡、$\Gamma\lesssim H$ で脱結合（フリーズアウト）。
+\subsection{非相対論的な極限}
+$\kB T\ll mc^2$ では $E\simeq mc^2+p^2/2m$ で、$\mp1$ は無視できる。ガウス積分
+$\int\e^{-p^2/2m\kB T}\dd^3p=(2\pi m\kB T)^{3/2}$ から
+\begin{equation}
+  n=g\left(\frac{m\kB T}{2\pi\hbar^2}\right)^{3/2}\exp\frac{\mu-mc^2}{\kB T},\qquad P=n\kB T\ll\varepsilon .
+  \label{eq:n_nr}
+\end{equation}
+指数因子のため、平衡にある重い粒子は急に数を減らす。この式は次章で Saha の式の出発点になる。
+
+\subsection{有効自由度}
+相対論的な粒子をまとめて
+\begin{equation}
+  \varepsilon=\frac{\pi^2}{30}g_*(T)\frac{(\kB T)^4}{(\hbar c)^3},\qquad
+  g_*=\sum_{\rm Bose}g_i\left(\frac{T_i}{T}\right)^4+\frac78\sum_{\rm Fermi}g_i\left(\frac{T_i}{T}\right)^4
+\end{equation}
+と書き、$g_*$ を\textbf{有効自由度}\index{ゆうこうしゆうと@有効自由度}と呼ぶ。
+
+\cmbfig{NB0_02_gstar}{標準模型の有効自由度 $g_*(T)$。左が高温である。温度が粒子の質量を下回るたびに、その粒子が
+対消滅して段が下がる。QCD 転移（図では $T=150$ MeV の階段とした）でクォークとグルーオンが
+ハドロンに閉じ込められ、最後に $T\sim0.5$ MeV で電子と陽電子が消える。CMB にとって大事なのは、この最後の段である。}
+
+\section{平衡が保たれる条件}
+反応率（1粒子が単位時間に反応する回数）を $\Gamma=n\langle\sigma v\rangle$ とする。膨張の時間は $1/H$ なので、
+\begin{equation}
+  \Gamma\gtrsim H:\ \text{平衡},\qquad \Gamma\lesssim H:\ \text{脱結合（decoupling）}\index{たつけつこう@脱結合}
+\end{equation}
+が目安になる。放射優勢期には $H^2=8\pi G\rho/3$ から $H\propto\sqrt{g_*}\,T^2$ である。
+弱い相互作用は $\sigma\sim G_F^2T^2$、$n\sim T^3$ なので $\Gamma\sim G_F^2T^5$（自然単位）となり、
+\begin{equation}
+  \frac{\Gamma}{H}\simeq\left(\frac{T}{1\text{--}2\ \mathrm{MeV}}\right)^3 .
+\end{equation}
+宇宙が約 1 MeV まで冷えると、ニュートリノは他の粒子とほとんど反応しなくなる。
+
+\cmbfig{NB0_03_rates}{反応率と膨張率の比 $\Gamma/H$。横線が 1。左: 弱い相互作用は温度の3乗で弱くなり、
+$1$〜$2$ MeV で脱結合する。右: 光子から見たトムソン散乱の率は、膨張による希釈で緩やかに減ったあと、
+$a\simeq10^{-3}$ で急落する。落ちるのは電子が水素に捕まって $n_e$ そのものが減るからで、これが次章の再結合である。}
 
 \begin{intuition}
-「反応が1膨張時間に1回以上起きるか」が平衡維持の目安である。膨張が反応に
-追いつくと粒子は相互作用を失い、共動数密度が凍結する。
+「膨張で環境が変わる前に、少なくとも1回は反応できるか」が平衡の条件である。間に合わなくなった粒子は、
+そのときの分布を抱えたまま、あとは膨張で薄まり赤方偏移するだけになる。
 \end{intuition}
 
-\subsection{エントロピー保存と $T(a)$}
-共動エントロピー $s\,a^3=$ const から $g_{*s}T^3a^3=$ const。$g_{*s}$ が一定の間は
-$T\propto1/a$。
-
-\subsection{ニュートリノ脱結合（導出契約 S2.1）}
-ニュートリノは $T\sim1$~MeV で脱結合し、以後 $T_\nu\propto a^{-1}$ で独立に冷える。
-その直後 $T\sim m_ec^2$ で $e^+e^-$ が消滅し、そのエントロピーは\emph{光子のみ}を加熱
-する。エントロピー自由度 $g_{*s}$ は、消滅前は光子($2$)＋$e^\pm$($\tfrac78\times4$)で
-$g_{*s}^{\rm before}=2+\tfrac72=\tfrac{11}{2}$、消滅後は光子のみで $g_{*s}^{\rm after}=2$。
-光子側のエントロピー保存 $g_{*s}T_\gamma^3a^3=$ const より
+\section{エントロピー保存と温度}
+$\mu=0$ のとき \eqref{eq:f_eq} は $E/T$ だけの関数なので、\eqref{eq:thermo_int} の圧力を $T$ で微分し
+部分積分すると
 \begin{equation}
-  \Big(\frac{T_\gamma}{T_\nu}\Big)^3=\frac{g_{*s}^{\rm before}}{g_{*s}^{\rm after}}
-  =\frac{11/2}{2}=\frac{11}{4}
-  \;\Longrightarrow\;
-  \frac{T_\nu}{T_\gamma}=\left(\frac{4}{11}\right)^{1/3}\approx0.714.
+  \frac{\dd P}{\dd T}=\frac{\varepsilon+P}{T}
+  \label{eq:dPdT}
+\end{equation}
+が出る（$\partial f/\partial T=-(E/T)\,\partial f/\partial E$、$\partial/\partial E=(E/pc^2)\,\partial/\partial p$ を使う）。
+\textbf{エントロピー密度}を $s\equiv(\varepsilon+P)/T$ とすると、
+\begin{equation}
+  \dd(sa^3)=\frac{\dd(\varepsilon a^3)+P\,\dd(a^3)}{T}+\frac{a^3}{T}\left[\dd P-\frac{\varepsilon+P}{T}\dd T\right]=0 .
+\end{equation}
+第1項は連続の式 \eqref{eq:continuity} により、第2項は \eqref{eq:dPdT} により消える。
+相対論的な粒子では $s=4\varepsilon/3T$ だから
+\begin{equation}
+  g_{*s}\,T^3a^3=\text{一定},\qquad
+  g_{*s}=\sum_{\rm Bose}g_i\left(\frac{T_i}{T}\right)^3+\frac78\sum_{\rm Fermi}g_i\left(\frac{T_i}{T}\right)^3 .
+  \label{eq:entropy}
+\end{equation}
+粒子の種類が変わらない間は $T\propto1/a$ である。
+
+\section{ニュートリノの脱結合と電子・陽電子の消滅}
+\contract{S2.1}
+ニュートリノは $T\sim1$ MeV で脱結合し、その後は $T_\nu\propto1/a$ で冷える。直後に温度が電子の質量
+$0.511$ MeV を下回り、$\e^+\e^-\to\gamma\gamma$ で生じたエントロピーが光子だけに渡る。
+光子と電子の系について、消滅前後の $g_{*s}$ は
+\begin{equation}
+  g_{*s}^{\rm before}=\underbrace{2}_{\gamma}+\frac78\times\underbrace{4}_{\e^\pm}=\frac{11}{2},\qquad
+  g_{*s}^{\rm after}=2 .
+\end{equation}
+消滅前は $T_\gamma=T_\nu$ である。\eqref{eq:entropy} をこの系に使い、$T_\nu a$ が一定であることと組み合わせると
+\begin{equation}
+  \frac{11}{2}(T_\nu a)^3=2\,(T_\gamma a)^3
+  \quad\Longrightarrow\quad
+  \frac{T_\nu}{T_\gamma}=\left(\frac{4}{11}\right)^{1/3}\simeq0.714 .
   \label{eq:Tnu}
 \end{equation}
-（$T_\nu$ は $e^\pm$ 加熱を受けないので比が生じる。）相対論的1種あたりのエネルギー密度は
-式\eqref{eq:rho_rel} の $7/8$ と $(T_\nu/T_\gamma)^4=(4/11)^{4/3}$ から
+
+ニュートリノ1種（粒子と反粒子、スピンは片方のみ）は $g=2$ で、光子の $g=2$ と同じである。
+\eqref{eq:rho_rel} の $7/8$ と温度比の4乗から、質量が無視できるとき
 \begin{equation}
-  \Omega_{\nu0}=N_{\rm eff}\,\frac{7}{8}\left(\frac{4}{11}\right)^{4/3}\Omega_{\gamma0}
+  \Omega_{\nu0}=N_{\rm eff}\,\frac78\left(\frac{4}{11}\right)^{4/3}\Omega_{\gamma0}
+  \label{eq:Omega_nu}
 \end{equation}
-（質量ゼロ）。これが背景\eqref{eq:Hp} の放射項と第\ref{ch:ch07_initial}章の $f_\nu$ に入る。
+となる。放射全体に占める割合は
+$f_\nu\equiv\Omega_{\nu0}/(\Omega_{\gamma0}+\Omega_{\nu0})=\val{f-nu}$ で、第\ref{ch:initial}章の初期条件に入る。
 
 \begin{advanced}
-$N_{\rm eff}=3.046$ の $0.046$ は、脱結合が瞬間的でなく $e^+e^-$ 消滅と一部
-重なるための補正である。本書の主筋では質量ゼロ・$N_{\rm eff}=3.046$ を用いる。
+$N_{\rm eff}$ が 3 でなく $3.046$ なのは、脱結合が一瞬ではなく、$\e^\pm$ の消滅の一部がニュートリノも温めるためである。
+高エネルギーのニュートリノほど遅くまで反応するので、分布もわずかに歪む。量子電磁気学の補正を合わせた結果を、
+「同じエネルギー密度を持つ瞬間脱結合ニュートリノの種類数」で表したものが $N_{\rm eff}$ である。
 \end{advanced}
 
-\subsection{黒体性の維持（導出契約 S2.3）}
-Liouville 方程式により、無衝突自由膨張下で位相空間分布 $f(p)$ は不変に保たれる。
-プランク分布は $f=[\exp(pc/k_BT)-1]^{-1}$ の形を $T\propto1/a$ のもとで保つため、
-CMB は冷えても黒体であり続ける（FIRAS の観測と整合）。
+\section{光子の密度}
+\contract{S2.2}
+光子は $g=2$ の Bose 粒子なので、\eqref{eq:rho_rel} から
+\begin{equation}
+  \varepsilon_\gamma=a_{\rm rad}T^4,\qquad a_{\rm rad}=\frac{\pi^2\kB^4}{15\,\hbar^3c^3}=7.566\times10^{-16}\ \mathrm{J\,m^{-3}\,K^{-4}} .
+\end{equation}
+今日の臨界密度は $\rho_{\rm cr,0}=1.878\times10^{-26}\,h^2\ \mathrm{kg\,m^{-3}}$ だから、
+\begin{equation}
+  \Omega_{\gamma0}h^2=\frac{a_{\rm rad}T_{\rm CMB}^4}{c^2\rho_{\rm cr,0}}h^2
+  =\frac{7.566\times10^{-16}\times(2.7255)^4}{(2.998\times10^8)^2\times1.878\times10^{-26}}
+  =\val{Omega-gamma-h2} .
+  \label{eq:Omega_gamma}
+\end{equation}
+温度だけで決まり、$h$ にはよらない。
+
+\section{黒体のまま冷えること}
+\contract{S2.3}
+衝突がなければ、位相空間の粒子数は粒子の軌道に沿って保存する（Liouville の定理）。
+一様等方な背景では $f$ は $p$ と $t$ だけの関数で、$\dot p=-Hp$（第\ref{ch:background}章）だから
+\begin{equation}
+  \frac{\dd f}{\dd t}=\frac{\partial f}{\partial t}-Hp\frac{\partial f}{\partial p}=0 .
+  \label{eq:liouville_bg}
+\end{equation}
+特性曲線は $pa=$ 一定なので、解は $f(p,t)=F(pa)$ という形に限られる。ある時刻 $a_1$ にプランク分布
+$[\e^{pc/\kB T_1}-1]^{-1}$ だったとすると、$F(q)=[\e^{qc/(\kB T_1a_1)}-1]^{-1}$ であり、
+\begin{equation}
+  f(p,t)=\frac{1}{\e^{pc/\kB T(t)}-1},\qquad T(t)=T_1\frac{a_1}{a(t)} .
+\end{equation}
+形は黒体のままで、温度だけが $1/a$ で下がる。熱平衡である必要はない。質量のある粒子では
+$E$ が $p$ に比例しないため、この性質は成り立たない（\S\ref{sec:mnu} で効く）。
+
+\cmbfig{NB0_01_blackbody}{COBE/FIRAS が測った CMB のスペクトル（点）と、$2.725$~K のプランク関数（線）。
+上段の誤差棒は線より細い。下段の残差は、重み付き平均でピーク強度の $5\times10^{-5}$ しかない。
+黒体形は、光子の数を変える反応（二重コンプトン散乱、制動放射）が膨張より速かった $z\gtrsim2\times10^6$ に作られ、
+その後の膨張は \eqref{eq:liouville_bg} の通り、形を変えずに冷やしてきた。}
+
+\section{トムソン散乱とコンプトン散乱}
+静止した自由電子に光が当たると、電子が揺すられて同じ振動数の光を出す。偏光していない光の微分断面積は
+\begin{equation}
+  \frac{\dd\sigma_T}{\dd\Omega}=\frac{3\sigma_T}{16\pi}(1+\cos^2\theta),\qquad
+  \int\frac{\dd\sigma_T}{\dd\Omega}\dd\Omega=\frac{3\sigma_T}{16\pi}\,2\pi\left(2+\frac23\right)=\sigma_T
+  \label{eq:thomson}
+\end{equation}
+で、$\sigma_T=6.652\times10^{-29}\ \mathrm{m^2}$ である。\index{とむそんさんらん@トムソン散乱}
+
+電子の反跳を考えたコンプトン散乱では、光子のエネルギーは $1/E'-1/E=(1-\cos\theta)/m_ec^2$ に従って変わる。
+変化の割合は $\Delta E/E\simeq-(E/m_ec^2)(1-\cos\theta)$ である。再結合のころの温度は
+$T_*=(1+z_*)T_{\rm CMB}=\val{T-star-K}$~K、すなわち $\kB T_*=\val{kT-star-eV}$~eV で、光子の平均エネルギー
+$2.7\,\kB T_*$ と $m_ec^2=511$~keV の比は $10^{-6}$ 程度しかない。つまりこの時代の散乱は、
+光子のエネルギーを変えず、\emph{方向だけを変える}（トムソン極限）。第\ref{ch:boltzmann}章の衝突項はこの事実に基づく。
+
+\section{光子・電子・バリオンの熱平衡}
+1回の散乱で渡るエネルギーは小さいが、散乱の回数は多い。電子の熱運動（速度 $v\sim\sqrt{\kB T_b/m_e}$）による
+2次の効果まで入れると、バリオンの温度は
+\begin{equation}
+  \dot T_b=-2HT_b+\Gamma_C\,(T_\gamma-T_b),\qquad
+  \Gamma_C=\frac{8\sigma_Ta_{\rm rad}T_\gamma^4}{3m_ec}\,\frac{X_e}{1+X_e}
+  \label{eq:Tb}
+\end{equation}
+に従う。第1項は非相対論的気体の断熱冷却（$T_b\propto p^2\propto a^{-2}$）、第2項は光子との熱のやり取りで、
+分母の $1+X_e$ は、電子1個が受けた熱を、クーロン散乱を通じて水素核とも分け合うことを表す。
+$z_*$ では $\Gamma_C/H=\val{compton-ratio}$ と大きく、$T_b=T_\gamma$ が高い精度で成り立つ。
+\code{cmbcore} もこの近似を使う。残留電離度が低い今でも、両者の温度が離れるのは $z\simeq150$ より後である。
+
+これで登場人物がそろった。計量（重力）、光子、ニュートリノ、バリオン（陽子と電子。クーロン力で一体に動く）、
+CDM、$\Lambda$ である。光子とバリオンはトムソン散乱で直接つながり、残りは重力を通じてのみ影響し合う。
+この関係は第\ref{ch:boltzmann}章の \figref{SCH_06_network} にまとめる。
 
 \begin{numreality}
-光子のエネルギー密度から $\Omega_{\gamma0}=\dfrac{a_{\rm rad}T_{\rm CMB}^4/c^2}{\rho_{\rm crit,0}}$、
-$a_{\rm rad}=\pi^2k_B^4/(15\hbar^3c^3)$。$T_{\rm CMB}=2.7255$~K を入れると
-$\Omega_{\gamma0}h^2\approx2.47\times10^{-5}$（契約 S2.2、\texttt{cmbcore.params} と一致）。
+$a_{\rm rad}$, $\Omega_{\gamma0}$, $\Omega_{\nu0}$ は \code{cmbcore.params.Params} が \eqref{eq:Omega_gamma},
+\eqref{eq:Omega_nu} から計算する。$\Omega_{\Lambda0}$ は $1-\sum\Omega_{i0}$ で決めるので、
+$T_{\rm CMB}$ や $N_{\rm eff}$ を変えると自動的に変わる。
 \end{numreality}
 
-\subsection{トムソン散乱とコンプトン散乱}
-微分断面積 $\frac{d\sigma_T}{d\Omega}=\frac{3\sigma_T}{16\pi}(1+\cos^2\theta)$。
-再結合期では $h\nu\sim k_BT_*\sim0.3$~eV $\ll m_ec^2=511$~keV ゆえエネルギー移行は
-$O(h\nu/m_ec^2)\sim10^{-6}$ に抑制され、散乱は光子の\emph{方向のみ}を変える。これが
-第\ref{ch:ch06_boltzmann}章のボルツマン衝突項（Thomson 項）の物理的基礎となる。
-
 \paragraph{まとめ}
-熱史の登場人物（計量・光子・ニュートリノ・バリオン・CDM・$\Lambda$）が確定し、
-光子は黒体、再結合期の散乱は方向変化のみ、という第II部への前提が揃った。
+光子は黒体のまま $T\propto1/a$ で冷え、ニュートリノは $(4/11)^{1/3}$ 倍の温度で並走する。
+再結合期の散乱は方向だけを変える。次章では、散乱相手の電子がいつ、どう消えるかを計算する。
 
+\FloatBarrier
 \paragraph{演習}
-(1) $\Omega_{\gamma0}h^2$ を $T_{\rm CMB}$ から数値導出せよ（契約 S2.2）。
-(2) $T_\nu/T_\gamma$ をエントロピー保存から導け。
-(3) トムソン極限の妥当性を再結合期の典型光子エネルギーで数値確認せよ。
+\begin{enumerate}
+\item $T_{\rm CMB}$ を $3$~K としたとき、$\Omega_{\gamma0}h^2$ と $z_{\rm eq}$ はそれぞれ何倍になるか。
+\item 消滅で生じたエントロピーがニュートリノにも均等に渡ったとすると、$T_\nu/T_\gamma$ と $\Omega_{\nu0}$ はいくらになるか。
+\item \eqref{eq:dPdT} を部分積分で示せ。
+\item 再結合期の光子が電子に1回散乱されたときのエネルギー変化の割合を求め、$z_*$ までに受ける散乱回数
+（$\Gamma_T/H$ の値を \figref{NB0_03_rates} から読む）を掛けて、無視してよいか判断せよ。
+\end{enumerate}

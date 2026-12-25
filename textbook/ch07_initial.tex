@@ -1,93 +1,213 @@
 % 第7章 初期条件と原始ゆらぎ
-\section{初期条件と原始ゆらぎ}
-\label{ch:ch07_initial}
+\chapter{初期条件と原始ゆらぎ}
+\label{ch:initial}
 
-\paragraph{この章で導くこと（入力→出力）}
-超地平線極限で階層方程式系を整合的に解き、断熱初期条件一式を導く（出力 S7.1）。
-$\mathcal R$ の超地平線保存（S7.2）と規格化の論理を確立し、インフレーションを
-「$\mathcal P_\mathcal R(k)$ を与える機構」として最小限導入して $A_s,n_s$ の意味を確定する。
+\paragraph{この章の入力と出力}
+入力は第\ref{ch:einstein}・\ref{ch:boltzmann}章の方程式系である。出力は、すべてのモードが地平線の外にある時期の解
+（数値積分の初期値）、曲率ゆらぎ $\cR$ が保存することの証明、原始スペクトル $\cP_\cR(k)=A_s(k/k_{\rm p})^{n_s-1}$ の意味である。
 
-\subsection{超地平線極限}
-$ck/\mathcal H\to0$ では第\ref{ch:ch06_boltzmann}章の階層が大きく縮約し、各種ゆらぎが
-共通の振幅で結びつく。放射優勢期の超地平線解を求めると、断熱モード（全成分の
-エントロピーゆらぎがゼロ）が成長解として選ばれる。
-
-\subsection{断熱初期条件（導出契約 S7.1）}
-ニュートリノ分率 $f_\nu=\Omega_{\nu0}/(\Omega_{\gamma0}+\Omega_{\nu0})$ として、
-超地平線断熱解は（`03` §3.2）
-\begin{align}
-  \Psi &= -\frac{1}{\tfrac32+\tfrac25 f_\nu}, &
-  \Phi &= -\Big(1+\tfrac25 f_\nu\Big)\Psi, \\
-  \delta_c=\delta_b &= -\tfrac32\Psi, &
-  v_c=v_b &= -\frac{ck}{2\mathcal H}\Psi, \\
-  \Theta_0=\mathcal N_0 &= -\tfrac12\Psi, &
-  \Theta_1=\mathcal N_1 &= \frac{ck}{6\mathcal H}\Psi,
-\end{align}
-光子四重極は強結合閉包（偏光込み, 第\ref{ch:ch08_acoustic}章 式\eqref{eq:tc8_15}）
-$\Theta_2=-\dfrac{8ck}{15\mathcal H\tau'}\Theta_1$、ニュートリノ四重極は
-$\mathcal N_2=-\dfrac{c^2k^2e^{2x}(\Phi+\Psi)}{12H_0^2\Omega_{\nu0}}$、以降は漸化
-$\Theta_\ell=-\tfrac{\ell}{2\ell+1}\tfrac{ck}{\mathcal H\tau'}\Theta_{\ell-1}$
-（$\mathcal N_\ell$ も同形）で与える。E モード偏光の初期値は四重極源 $\Pi=\tfrac52\Theta_2$
-（第\ref{ch:ch08_acoustic}章）から
+\section{地平線の外での方程式}
+放射優勢期の初めには $ck/\Hc\to0$ である。\eqref{eq:P1}, \eqref{eq:N}, \eqref{eq:M12}, \eqref{eq:M34} で $ck/\Hc$ の項を落とすと
 \begin{equation}
-  \Theta^P_0=\tfrac54\Theta_2,\quad
-  \Theta^P_1=-\frac{ck}{4\mathcal H\tau'}\Theta_2,\quad
-  \Theta^P_2=\tfrac14\Theta_2,\quad
-  \Theta^P_\ell=-\tfrac{\ell}{2\ell+1}\tfrac{ck}{\mathcal H\tau'}\Theta^P_{\ell-1}.
-  \label{eq:ic_pol}
+  \Theta_0'=\cN_0'=-\Phi',\qquad \delta_c'=\delta_b'=-3\Phi' .
+  \label{eq:sh_eqs}
 \end{equation}
-ニュートリノ異方性応力（$f_\nu$）が $\Phi\ne-\Psi$ を生むことに注意。
+放射だけが重力源なので、\eqref{eq:G1} は $\Hc^2=H_0^2\Omega_{r0}\e^{-2x}$ を使って
+\begin{equation}
+  \Phi'=\Psi+2\left[(1-f_\nu)\Theta_0+f_\nu\cN_0\right],\qquad f_\nu=\frac{\Omega_{\nu0}}{\Omega_{\gamma0}+\Omega_{\nu0}} .
+  \label{eq:sh_phi}
+\end{equation}
+ニュートリノの異方性応力を無視して $\Psi=-\Phi$ とし、もう一度微分すると $\Phi''=-\Phi'-2\Phi'=-3\Phi'$ となる。解は
+\begin{equation}
+  \Phi=\text{一定}\quad\text{と}\quad\Phi\propto\e^{-3x}
+\end{equation}
+の2つで、後者はすぐに消える。よって $\Phi'=0$ の解だけを追えばよい。
+
+\section{断熱条件と初期値}
+\contract{S7.1}
+初期ゆらぎとして、どの成分も「同じ時計のずれ」から生じたものを考える。背景の密度 $\bar\rho_i(\eta)$ を、場所ごとに同じ $\delta\eta$ だけ
+ずらすと $\delta\rho_i=\dot{\bar\rho}_i\delta\eta$ となるので、$\dot{\bar\rho}_i=-3\Hh(1+w_i)\bar\rho_i$ から
+\begin{equation}
+  \frac{\delta_i}{1+w_i}\ \text{がすべての成分で等しい}
+  \quad\Longrightarrow\quad
+  \delta_c=\delta_b=\tfrac34\delta_\gamma=\tfrac34\delta_\nu=3\Theta_0=3\cN_0 .
+  \label{eq:adiabatic}
+\end{equation}
+これを\textbf{断熱ゆらぎ}（adiabatic perturbation）\index{たんねつゆらき@断熱ゆらぎ}と呼ぶ。粒子数の比（たとえば $n_b/n_\gamma$）が
+どこでも同じ、と言ってもよい。1つの場の量子ゆらぎから宇宙全体のゆらぎが生まれれば、この形になる。
+
+\paragraph{密度}
+$\Phi'=0$ と \eqref{eq:sh_phi}, \eqref{eq:adiabatic} から $\Theta_0=\cN_0=-\frac12\Psi$、$\delta_c=\delta_b=-\frac32\Psi$。
+
+\paragraph{速度}
+放射優勢では $ck/\Hc\propto\e^x$ なので、$v_c=A\,ck/\Hc$ とおくと \eqref{eq:M12} から $A=-A-\Psi$、つまり $A=-\Psi/2$。
+光子は $\Theta_1'=\frac{ck}{3\Hc}(\Theta_0+\Psi)=\frac{ck}{6\Hc}\Psi$ で、$\Theta_1'=\Theta_1$ より $\Theta_1=\frac{ck}{6\Hc}\Psi$。
+このとき $3\Theta_1+v_b=0$ なので、光子とバリオンの間に滑りはなく、散乱の項も自動的に 0 になる。
+
+\paragraph{ニュートリノの四重極と $\Phi/\Psi$}
+$\cN_2'=\frac{2ck}{5\Hc}\cN_1=\frac{1}{15}\left(\frac{ck}{\Hc}\right)^2\Psi$ で、右辺は $\e^{2x}$ に比例するから
+$\cN_2=\frac1{30}\left(\frac{ck}{\Hc}\right)^2\Psi$。これを \eqref{eq:G2} に入れると $k$ も $\Hc$ も消えて
+\begin{equation}
+  \Phi+\Psi=-12\,\frac{H_0^2\Omega_{r0}\e^{-2x}}{c^2k^2}f_\nu\cN_2=-12\left(\frac{\Hc}{ck}\right)^2f_\nu\cdot\frac{1}{30}\left(\frac{ck}{\Hc}\right)^2\Psi
+  =-\frac25f_\nu\Psi .
+\end{equation}
+したがって $\Phi=-\left(1+\frac25f_\nu\right)\Psi$。$\cN_2$ を消去して書いた
+$\cN_2=-\dfrac{c^2k^2\e^{2x}(\Phi+\Psi)}{12H_0^2\Omega_{\nu0}}$ がコードの形である。
+
+\paragraph{光子の四重極と偏光}
+散乱が速いので、\eqref{eq:P3}, \eqref{eq:Pol0}, \eqref{eq:Poll} の左辺を 0 とみなして解く（\S\ref{sec:tc_expansion} で導く）。
+\begin{equation}
+\begin{aligned}
+  \Theta_2&=-\frac{8}{15}\frac{ck}{\Hc\tau'}\Theta_1, &
+  \Theta_\ell&=-\frac{\ell}{2\ell+1}\frac{ck}{\Hc\tau'}\Theta_{\ell-1}\ (\ell\ge3),\\
+  \ThP_0&=\tfrac54\Theta_2,\quad \ThP_1=-\frac{ck}{4\Hc\tau'}\Theta_2,\quad \ThP_2=\tfrac14\Theta_2, &
+  \ThP_\ell&=-\frac{\ell}{2\ell+1}\frac{ck}{\Hc\tau'}\ThP_{\ell-1}\ (\ell\ge3).
+\end{aligned}
+\label{eq:ic_pol}
+\end{equation}
+
+\paragraph{一覧}
+\begin{equation}
+\begin{aligned}
+  \Psi&=-\frac{1}{\frac32+\frac25f_\nu}, & \Phi&=-\left(1+\tfrac25f_\nu\right)\Psi, &
+  \delta_c&=\delta_b=-\tfrac32\Psi, & v_c&=v_b=-\frac{ck}{2\Hc}\Psi,\\
+  \Theta_0&=\cN_0=-\tfrac12\Psi, & \Theta_1&=\cN_1=\frac{ck}{6\Hc}\Psi, &
+  \cN_2&=\frac1{30}\Big(\frac{ck}{\Hc}\Big)^2\Psi, & \cN_\ell&=\frac{ck}{(2\ell+1)\Hc}\cN_{\ell-1}\ (\ell\ge3).
+\end{aligned}
+\label{eq:ic}
+\end{equation}
+$\Psi$ の値は、次節で示すように $\cR=1$ となるように選んである。
 
 \begin{numreality}
-これらは \texttt{cmbcore.perturbations.\_initial\_conditions} に文字単位で実装。積分は
-$ck/\mathcal H<10^{-3}$ かつ $|\tau'|>10^3\,ck/\mathcal H$ を満たす $x_{\rm start}$ から開始する。
+\eqref{eq:ic}, \eqref{eq:ic_pol} は \code{perturbations.\_initial\_conditions} にそのまま入っている。
+開始は $x=-18$ で、最も大きい波数でも $ck/\Hc$ は $10^{-2}$ より小さい。
+Callin (2006) は $\Theta_0=\cN_0=\frac12\Phi$ と置いた。\eqref{eq:sh_phi} を満たすのは $-\frac12\Psi$ のほうで、
+ニュートリノがあると両者は $\frac25f_\nu\simeq16\%$ 違う。本書は $-\frac12\Psi$ を使う。
 \end{numreality}
 
-\subsection{$\mathcal R$ の保存と規格化（導出契約 S7.2）}
-断熱摂動について、共動曲率ゆらぎ $\mathcal R$ は超地平線で保存する。$\S7.2$ の初期条件は
-\begin{equation}
-  \Psi_{\rm ini}=-\frac{1}{\tfrac32+\tfrac25 f_\nu}
-  =-\frac{2}{3}\,\frac{\mathcal R}{1+\tfrac{4}{15}f_\nu}\quad(\mathcal R=1),
-\end{equation}
-すなわち\textbf{$\mathcal R=1$ に規格化された}初期条件である。よって「$\Psi$ を適当に
-取って解き最後に $\mathcal R$ あたりに換算する」手続きは、本書では換算係数
-$\mathcal R_{\rm ini}=1$ となり、転送関数をそのまま $C_\ell$ 公式
-（第\ref{ch:ch11_cl}章）に入れてよい。
+\section{$\cR$ の保存と規格化}
+\contract{S7.2}
+地平線の外で $\cR=\Phi+(\Hc/ck)v$（\eqref{eq:R}）が変化しないことを、成分の中身によらずに示す。
 
-\subsection{インフレーションの最小限}
-初期ゆらぎの起源はインフレーション——準 de Sitter 膨張（$H\simeq$const）でスカラー場の
-量子ゆらぎが生成され、波長が地平線 $c/H$ を超えると「凍結」して古典的な曲率ゆらぎ
-$\mathcal R$ になる、という機構である。各モードはホライズン交差 $k=aH$ で振幅が決まり、
-de Sitter では交差時の $H$ がほぼ一定なので、ほぼスケール不変なスペクトル
+\paragraph{$\cR$ を $\Phi,\Psi$ で書く}
+\eqref{eq:E0i} の右辺に \eqref{eq:bg_conformal} の第3式を使うと、$k(\dot\Phi-\Hh\Psi)=(\Hh^2-\dot{\Hh})v$。
+$\epsilon\equiv1-\Hc'/\Hc$ とすると $\Hh^2-\dot{\Hh}=\epsilon\Hh^2$ なので
 \begin{equation}
-  \mathcal P_\mathcal R(k)=A_s\Big(\frac{k}{k_{\rm pivot}}\Big)^{n_s-1},\qquad
-  k_{\rm pivot}=0.05~\mathrm{Mpc^{-1}},
+  \cR=\Phi+\frac{\Phi'-\Psi}{\epsilon} .
+  \label{eq:R_eps}
+\end{equation}
+
+\paragraph{方程式}
+$k\to0$ では \eqref{eq:E00} が $3\Hh^2(\Phi'-\Psi)=\frac{4\pi Ga^2}{c^2}\delta\rho$ となる。\eqref{eq:Eii} は
+$\ddot\Phi=\Hh^2[\Phi''+(1-\epsilon)\Phi']$、$2\dot{\Hh}+\Hh^2=(3-2\epsilon)\Hh^2$ を使って
+\begin{equation}
+  \Phi''+(3-\epsilon)\Phi'-\Psi'-(3-2\epsilon)\Psi=-\frac{4\pi Ga^2}{c^4\Hh^2}\delta P=-3c_a^2(\Phi'-\Psi) .
+  \label{eq:sh_Eii}
+\end{equation}
+最後の等号で断熱条件 $\delta P=c^2c_a^2\delta\rho$、$c_a^2\equiv\dot{\bar P}/(c^2\dot{\bar\rho})$ を使った
+（どの成分も同じ時計のずれから生じるので、全圧力と全密度のゆらぎの比は背景の変化の比に等しい）。
+
+\paragraph{$c_a^2$ を $\epsilon$ で書く}
+\eqref{eq:bg_conformal} から $\bar\rho+\bar P/c^2\propto\epsilon\Hh^2/a^2$ で、対数微分は $\epsilon'/\epsilon-2\epsilon$。
+一方 $\bar\rho'=-3(\bar\rho+\bar P/c^2)$ なので、同じ量は $-3(1+c_a^2)$ でもある。よって
+$3c_a^2=2\epsilon-3-\epsilon'/\epsilon$。
+
+\paragraph{結論}
+これを \eqref{eq:sh_Eii} に入れて整理すると $\Phi''-\Psi'=-\epsilon\Phi'+\frac{\epsilon'}{\epsilon}(\Phi'-\Psi)$。
+\eqref{eq:R_eps} の微分に代入すると
+\begin{equation}
+  \cR'=\Phi'+\frac{\Phi''-\Psi'}{\epsilon}-\frac{\epsilon'}{\epsilon^2}(\Phi'-\Psi)
+  =\Phi'-\Phi'+\frac{\epsilon'}{\epsilon^2}(\Phi'-\Psi)-\frac{\epsilon'}{\epsilon^2}(\Phi'-\Psi)=0 .
+\end{equation}
+放射優勢でも物質優勢でも、その途中でも、断熱ゆらぎの $\cR$ は地平線の外で一定である。
+
+\paragraph{規格化}
+放射優勢では $\epsilon=2$、$\Phi'=0$ なので、\eqref{eq:ic} の関係から
+\begin{equation}
+  \cR=\Phi-\tfrac12\Psi=-\left(\tfrac32+\tfrac25f_\nu\right)\Psi .
+  \label{eq:R_ini}
+\end{equation}
+\eqref{eq:ic} の $\Psi$ は、ちょうど $\cR=1$ に当たる。方程式は線形なので、本物の宇宙のゆらぎは「$\cR=1$ の解」に実際の
+$\cR(\vk)$ を掛ければよい。スライドや教科書で「規格化は後で合わせる」と言われる操作は、この掛け算である。
+
+物質優勢では $\epsilon=\frac32$、$\Psi=-\Phi$ なので $\cR=\frac53\Phi$、すなわち
+\begin{equation}
+  \Phi=-\Psi=\tfrac35\cR\qquad(\text{地平線の外・物質優勢}).
+  \label{eq:phi_md}
+\end{equation}
+放射優勢の $\Phi=\frac23\cR$（$f_\nu=0$）から $9/10$ 倍に下がる。
+
+\cmbfig{NB3_08_curvature}{曲率ゆらぎ $\cR$ の数値解。最も長い波長では、放射優勢から物質優勢を通っても $\cR=1$ のまま変わらない。
+短い波長のモードは、地平線に入る（縦線）と変化し始める。$\cR$ の保存は \code{cmbcore} の方程式系全体の検算にもなる。
+Callin (2006) 系の標準計算では、同じことが $k=10H_0/c$ の $\Theta_0$ がほぼ一定に保たれる様子として見える（\figref{NB3_04_scales}）。}
+
+\cmbfig{NB3_07_potentials}{ポテンシャル $\Phi$ と $-\Psi$ の進化（基準宇宙、$\cR=1$）。早い時期に両者がずれるのはニュートリノの異方性応力のためで、
+等密度を過ぎると差はなくなる。放射優勢期に地平線へ入る $k=1000H_0/c$ は急に減衰し、長い波長は $9/10$ 倍に下がるだけで済む。}
+
+\section{インフレーション}
+地平線の外のゆらぎは、そのままでは因果的に作れない。初期の宇宙が加速膨張（インフレーション）したとすると、
+$c/\Hc$ が縮むので、もとは地平線の中にあった短い波長が外へ押し出される。真空の量子ゆらぎが引き伸ばされて凍結し、
+ずっと後になって地平線の中へ戻ってくる。
+
+\cmbfig{SCH_07_horizon}{モードの地平線退出と再進入。横軸は $\ln a$、縦軸は共動の長さの対数。共動ハッブル長 $c/\Hc$ は
+インフレーション中に縮み、その後の放射・物質優勢期に伸びる。共動波長（水平線）は、インフレーション中に外へ出て、
+後で中へ戻る。外にいる間は $\cR$ が保存するので、途中の再加熱の詳細を知らなくても初期条件が決まる。}
+
+本書がインフレーションから使うのは次の3つの性質だけである。
+\begin{enumerate}
+\item \textbf{断熱的}である（\eqref{eq:adiabatic}）。
+\item \textbf{ほぼスケール不変}である。
+\item \textbf{ガウシアン}である。
+\end{enumerate}
+2番目は、対数波数あたりの分散を
+\begin{equation}
+  \cP_\cR(k)=A_s\left(\frac{k}{k_{\rm p}}\right)^{n_s-1},\qquad k_{\rm p}=0.05\Mpci
   \label{eq:PR}
 \end{equation}
-が得られる。$H$ がゆっくり減る（スローロール）ため $n_s$ はわずかに $1$ を下回り
-（$n_s\approx0.965$）、大スケールほどやや大きい。スローロールでは
-$\mathcal P_\mathcal R=\frac{1}{8\pi^2\epsilon}\big(\frac{H}{M_{\rm pl}}\big)^2$
-（$\epsilon$ はスローロールパラメータ）だが、本書はインフレーションの詳細導出を
-\textbf{発展}＋付録に委ね、「ほぼスケール不変・断熱・ガウシアン」の3性質を採用宣言として
-用いる。$A_s,n_s$ はこの式で定義され、第\ref{ch:ch13_params}章で $C_\ell$ への効きを調べる。
+と書いて表す。$A_s$ は振幅、$n_s$ は傾き（spectral index）\index{すへくとるしすう@スペクトル指数}で、$n_s=1$ がスケール不変である。
+観測値 $n_s=0.965$ は、長い波長のほうがわずかに強いことを意味する。
 
 \begin{advanced}
-モードが「凍結」するのは、超地平線で $\mathcal R$ の時間微分が $\propto(k/aH)^2\to0$ と
-なり、$\mathcal R$ が保存量になるからである（次小節）。観測される $C_\ell$ は再結合まで
-$\sim10^5$ 倍も膨張した後の像なので、原始スペクトルの「凍結値」がそのまま転送される。
+質量の無視できる場 $\varphi$ のゆらぎは、$H$ が一定の膨張の中で $u=a\,\delta\varphi$ とおくと
+$\ddot u+\left(k^2-\frac{2}{\eta^2}\right)u=0$（$\eta<0$、$a=-1/(H\eta)$、自然単位）に従う。過去に真空だった解は
+\begin{equation*}
+  u=\frac{\e^{-\iu k\eta}}{\sqrt{2k}}\left(1-\frac{\iu}{k\eta}\right)
+  \;\xrightarrow{\ k|\eta|\to0\ }\;|\delta\varphi|^2=\frac{H^2}{2k^3}
+  \;\Longrightarrow\;\cP_{\delta\varphi}=\frac{k^3}{2\pi^2}|\delta\varphi|^2=\left(\frac{H}{2\pi}\right)^2 .
+\end{equation*}
+波長が地平線を越えると振幅が一定になり、$k$ によらない。時計のずれ $\delta t=\delta\varphi/\dot\varphi$ が曲率
+$\cR=H\,\delta t$ になるので、$\dot\varphi^2=2\epsilon_HH^2M_{\rm pl}^2$（$\epsilon_H=-\dot H/H^2$）から
+\begin{equation*}
+  \cP_\cR=\frac{H^2}{8\pi^2\epsilon_HM_{\rm pl}^2}\bigg|_{k=aH}
+\end{equation*}
+となる。$H$ はインフレーション中にゆっくり下がるので、遅く地平線を出る短い波長ほど振幅が小さく、$n_s<1$ となる。
 \end{advanced}
 
-\subsection{ガウシアン確率場}
-原始ゆらぎはガウシアンで、$\langle\mathcal R(\mathbf k)\mathcal R^*(\mathbf k')\rangle
-=(2\pi)^3\delta^3(\mathbf k-\mathbf k')\frac{2\pi^2}{k^3}\mathcal P_\mathcal R(k)$ と規約を
-固定する。これが第\ref{ch:ch11_cl}章の $C_\ell$ 公式と cosmic variance の基礎になる。
+\section{ガウシアン確率場}
+\label{sec:gaussian}
+$\cR(\vk)$ の値そのものは予言できない。予言できるのは統計だけである。平均 0 のガウス分布に従い、波数ごとに独立で、
+分散が向きによらないとすると、
+\begin{equation}
+  \langle\cR(\vk)\cR^*(\vk')\rangle=(2\pi)^3\delta^3(\vk-\vk')\,\frac{2\pi^2}{k^3}\cP_\cR(k)
+  \label{eq:PR_def}
+\end{equation}
+だけで決まる。係数 $2\pi^2/k^3$ は、実空間の分散が
+$\langle\cR^2(\vx)\rangle=\int\frac{\dd^3k}{(2\pi)^3}\frac{2\pi^2}{k^3}\cP_\cR=\int\frac{\dd k}{k}\cP_\cR$ と、
+対数波数あたりの和になるように選んである。$A_s=2.1\times10^{-9}$ は、曲率ゆらぎの典型的な大きさが $\sqrt{A_s}\simeq5\times10^{-5}$ であることを表す。
+
+私たちが見る宇宙は、この確率分布から引いた1つの標本である。理論の予言（平均）と1回の標本との差は、
+観測の精度をいくら上げても残る（cosmic variance、第\ref{ch:cl}章）。
 
 \paragraph{まとめ}
-断熱初期条件一式を $f_\nu$ 込みで導き、$\mathcal R=1$ 規格化を確立、原始スペクトル
-$\mathcal P_\mathcal R$ の3性質を採用した。これで第I--II部（背景・摂動・初期条件）が
-完結し、第III部の音響振動へ接続する。
+断熱ゆらぎの初期値 \eqref{eq:ic} を導き、$\cR$ が地平線の外で保存することを示した。
+$\cR=1$ で解いて $\cP_\cR$ を掛ける、という手続きがこれで正当化された。
 
+\FloatBarrier
 \paragraph{演習}
-(1) 断熱条件から $\Theta_0=-\Psi/2$ を導け。
-(2) $f_\nu\to0$ で $\Phi=-\Psi$ となることを確認せよ。
-(3) $\Psi_{\rm ini}$ が $\mathcal R=1$ に対応することを示せ。
+\begin{enumerate}
+\item CDM だけにゆらぎがある場合（等曲率ゆらぎ）、放射優勢の初めに $\Phi$ はどうなるか。\eqref{eq:G1} の重みから答えよ。
+\item NB3 で $k=0.5H_0/c$ のモードの $\Phi$ を調べ、物質優勢と放射優勢の比が $\frac35\Big/\frac{1+\frac25f_\nu}{\frac32+\frac25f_\nu}$ に
+なることを確かめよ。
+\item $\Lambda$ 優勢では $\epsilon\to0$ となる。$\cR$ を一定に保ったまま、\eqref{eq:R_eps} から $\Phi$ がどうなるか述べよ。
+\item \eqref{eq:PR_def} から、$\cR(\vx)$ の2点相関関数を $\cP_\cR$ の積分で表せ。
+\end{enumerate}

@@ -1,66 +1,174 @@
 % 第5章 アインシュタイン方程式の線形化
-\section{アインシュタイン方程式の線形化}
-\label{ch:ch05_einstein}
+\chapter{アインシュタイン方程式の線形化}
+\label{ch:einstein}
 
-\paragraph{この章で導くこと（入力→出力）}
-Newtonian ゲージで $\delta G^\mu{}_\nu=\frac{8\pi G}{c^4}\delta T^\mu{}_\nu$ を成分計算し
-（入力）、数値実装に使う2本——$\Phi$ の発展方程式と $\Psi$ の代数式——に整理する
-（出力 S5.2）。これが \texttt{cmbcore} の重力ソース（G1, G2）になる。
+\paragraph{この章の入力と出力}
+入力は計量 \eqref{eq:metric} と Einstein 方程式である。出力は、数値計算で使う2本の式、
+$\Phi$ の発展方程式 \eqref{eq:G1} と $\Psi$ を決める代数式 \eqref{eq:G2} である。
+途中で得る残り2本の式は、第\ref{ch:initial}章と第\ref{ch:acoustic}章で使う。
 
-\subsection{摂動 Christoffel・Ricci}
-計量\eqref{eq:metric} から摂動 Christoffel 記号、Ricci テンソルを1次で計算する。
-代表成分のみ本文で示し、全成分表は付録A に置く。空間平坦・スカラー摂動では
-$\delta G^0{}_0,\ \delta G^0{}_i,\ \delta G^i{}_j$ の3種が独立に効く。
-
-\subsection{摂動エネルギー運動量テンソル}
-全成分（CDM・バリオン・光子・ニュートリノ）の和として、混合成分で
+\section{摂動のChristoffel記号とRicciテンソル}
+この章でも $\dot{}\equiv\partial/\partial\eta$、$\Hh\equiv\dot a/a=\Hc/c$ とする。計量は
+$g_{00}=-a^2(1+2\Psi)$、$g_{ij}=a^2(1+2\Phi)\delta_{ij}$、逆行列は1次で
+$g^{00}=-a^{-2}(1-2\Psi)$、$g^{ij}=a^{-2}(1-2\Phi)\delta_{ij}$ である。例として $\Gamma^0_{ij}$ を計算すると、
 \begin{equation}
-  \delta T^0{}_0=-\sum_i\bar\rho_i\delta_i,\quad
-  \delta T^0{}_i=\sum_i(\bar\rho_i+\bar p_i)v_i,\quad
-  \delta T^i{}_j=\delta p\,\delta^i_j+\Sigma^i{}_j,
+  \Gamma^0_{ij}=-\tfrac12g^{00}\,\partial_\eta g_{ij}
+  =\frac{1-2\Psi}{2a^2}\,\partial_\eta\!\left[a^2(1+2\Phi)\right]\delta_{ij}
+  =\left[\Hh+2\Hh(\Phi-\Psi)+\dot\Phi\right]\delta_{ij} .
 \end{equation}
-で、$\Sigma^i{}_j$（トレースレス）が異方性応力。輝度モーメントとの対応は、光子の
-エネルギー密度ゆらぎ $\delta\rho_\gamma/\bar\rho_\gamma=4\Theta_0$、速度
-$v_\gamma=-3\Theta_1$、異方性応力 $\sigma_\gamma\propto\Theta_2$（ニュートリノも
-$\mathcal N_\ell$ で同様）。係数 $4$ は $\rho_\gamma\propto T^4$ から（$\delta\rho/\rho=
-4\delta T/T=4\Theta_0$）。光子・ニュートリノの四重極 $\Theta_2,\mathcal N_2$ だけが
-異方性応力を持ち（CDM・バリオンは非相対論的で $\sigma\approx0$）、これが $\Phi$ と
-$\Psi$ を分離させる\emph{唯一}の源である（導出契約 S5.2）。
+同じようにして、0 でない成分は
+\begin{equation}
+\begin{aligned}
+  \Gamma^0_{00}&=\Hh+\dot\Psi, & \Gamma^0_{0i}&=\Gamma^i_{00}=\partial_i\Psi,\\
+  \Gamma^0_{ij}&=\left[\Hh+2\Hh(\Phi-\Psi)+\dot\Phi\right]\delta_{ij}, & \Gamma^i_{0j}&=(\Hh+\dot\Phi)\,\delta_{ij},\\
+  \Gamma^i_{jk}&=\delta_{ij}\partial_k\Phi+\delta_{ik}\partial_j\Phi-\delta_{jk}\partial_i\Phi . &&
+\end{aligned}
+\label{eq:christoffel}
+\end{equation}
+縮約した $\Gamma^\alpha_{0\alpha}=4\Hh+\dot\Psi+3\dot\Phi$、$\Gamma^\alpha_{j\alpha}=\partial_j(\Psi+3\Phi)$ を用意しておくと、
+\eqref{eq:ricci} の計算が短くなる。
 
-\subsection{独立な2本の選択}
-4本の方程式（00, 0i, ii, トレースレス ij）から、数値積分に最も適した独立2本を選ぶ。
-$\ln a=x$、$' =d/dx$、$\mathcal H=aH$ として（`03` §3.1, G1・G2）:
+\paragraph{$R_{00}$}
+4つの項は順に
+\begin{align*}
+  \partial_\alpha\Gamma^\alpha_{00}&=\dot{\Hh}+\ddot\Psi+\nabla^2\Psi, &
+  -\partial_0\Gamma^\alpha_{0\alpha}&=-4\dot{\Hh}-\ddot\Psi-3\ddot\Phi,\\
+  \Gamma^\alpha_{\alpha\beta}\Gamma^\beta_{00}&=4\Hh^2+5\Hh\dot\Psi+3\Hh\dot\Phi, &
+  -\Gamma^\alpha_{0\beta}\Gamma^\beta_{0\alpha}&=-4\Hh^2-2\Hh\dot\Psi-6\Hh\dot\Phi
+\end{align*}
+（2次の項は落とした）。足し合わせて
+\begin{equation}
+  R_{00}=-3\dot{\Hh}+\nabla^2\Psi-3\ddot\Phi+3\Hh(\dot\Psi-\dot\Phi).
+  \label{eq:R00}
+\end{equation}
+
+\paragraph{$R_{0i}$ と $R_{ij}$}
+同じ手順（付録\ref{app:gr}に全項を書いた）で
 \begin{align}
-  \Phi' &= \Psi-\frac{c^2k^2}{3\mathcal H^2}\Phi
-  +\frac{H_0^2}{2\mathcal H^2}\Big[\Omega_{c0}e^{-x}\delta_c+\Omega_{b0}e^{-x}\delta_b
-  +4\Omega_{\gamma0}e^{-2x}\Theta_0+4\Omega_{\nu0}e^{-2x}\mathcal N_0\Big], \label{eq:G1}\\
-  \Psi &= -\Phi-\frac{12H_0^2}{c^2k^2e^{2x}}\Big[\Omega_{\gamma0}\Theta_2
-  +\Omega_{\nu0}\mathcal N_2\Big]. \label{eq:G2}
+  R_{0i}&=-2\,\partial_i\left(\dot\Phi-\Hh\Psi\right),\label{eq:R0i}\\
+  R_{ij}&=\delta_{ij}\left[\dot{\Hh}+2\Hh^2+(2\dot{\Hh}+4\Hh^2)(\Phi-\Psi)+\ddot\Phi+5\Hh\dot\Phi-\Hh\dot\Psi-\nabla^2\Phi\right]
+  -\partial_i\partial_j(\Phi+\Psi).\label{eq:Rij}
 \end{align}
-式\eqref{eq:G1} は $\Phi$ の発展方程式（00 と 0i の組合せ）、式\eqref{eq:G2} は
-$\Psi$ を $\Phi$ と異方性応力から代数的に与える（トレースレス ij）。
+
+\section{Einsteinテンソルの摂動}
+混合成分にすると背景量の掛け算が減る。$R^0{}_0=g^{00}R_{00}$、$R^i{}_j=g^{ik}R_{kj}$ の1次の部分は
+\begin{align*}
+  a^2\delta R^0{}_0&=-\nabla^2\Psi+3\ddot\Phi-3\Hh(\dot\Psi-\dot\Phi)-6\dot{\Hh}\Psi,\\
+  a^2\delta R^i{}_i&=3\ddot\Phi+15\Hh\dot\Phi-3\Hh\dot\Psi-4\nabla^2\Phi-\nabla^2\Psi-(6\dot{\Hh}+12\Hh^2)\Psi .
+\end{align*}
+$G^0{}_0=R^0{}_0-\frac12(R^0{}_0+R^i{}_i)=\frac12(R^0{}_0-R^i{}_i)$ なので、$\ddot\Phi$ も $\dot\Psi$ も消えて
+\begin{equation}
+  \delta G^0{}_0=\frac{2}{a^2}\left[\nabla^2\Phi-3\Hh\left(\dot\Phi-\Hh\Psi\right)\right].
+  \label{eq:dG00}
+\end{equation}
+残りの成分は
+\begin{align}
+  \delta G^0{}_i&=g^{00}R_{0i}=\frac{2}{a^2}\,\partial_i\left(\dot\Phi-\Hh\Psi\right),\label{eq:dG0i}\\
+  \delta G^i{}_j\big|_{\text{トレースなし}}&=-\frac{1}{a^2}\left(\partial_i\partial_j-\tfrac13\delta_{ij}\nabla^2\right)(\Phi+\Psi),\label{eq:dGij}\\
+  \delta G^i{}_i&=-\frac{6}{a^2}\left[\ddot\Phi+2\Hh\dot\Phi-\Hh\dot\Psi-(2\dot{\Hh}+\Hh^2)\Psi-\tfrac13\nabla^2(\Phi+\Psi)\right].\label{eq:dGii}
+\end{align}
+
+\section{エネルギー運動量テンソルの摂動}
+\label{sec:dT}
+非相対論的な成分は $\delta T^0{}_0=-\bar\rho c^2\delta$、$\delta T^0{}_i=\bar\rho c^2\beta_i$ だけを持つ。
+放射は方向ごとの温度で表す。方向 $\hp$ へ進む光子の温度を $T(1+\Theta(\hp))$ とすると、方向ごとのエネルギー密度は
+$\bar\varepsilon_\gamma(1+4\Theta)/4\pi$ なので、
+\begin{equation}
+  T^\mu{}_\nu\text{ の空間成分}:\quad
+  T^i{}_j=\bar\varepsilon_\gamma\int\frac{\dd\Omega}{4\pi}\,\hat p_i\hat p_j\,(1+4\Theta).
+\end{equation}
+多重極展開\index{たしゆうきよく@多重極}
+\begin{equation}
+  \Theta(\mu)=\sum_\ell(-\iu)^\ell(2\ell+1)P_\ell(\mu)\,\Theta_\ell,\qquad
+  \Theta_\ell=\frac{\iu^\ell}{2}\int_{-1}^1P_\ell(\mu)\,\Theta(\mu)\,\dd\mu,\qquad \mu\equiv\hk\cdot\hp
+  \label{eq:multipole}
+\end{equation}
+を使うと、低い多重極が流体の量に対応する。
+\begin{itemize}
+\item $\ell=0$: $\delta_\gamma=4\Theta_0$（$\varepsilon\propto T^4$）。圧力のゆらぎは $\delta P_\gamma=\frac13\delta\varepsilon_\gamma$。
+\item $\ell=1$: 速度 $\boldsymbol\beta$ で動く流体は $\Theta=\hp\cdot\boldsymbol\beta=\iu\mu v_\gamma$ に見える。
+展開の $\ell=1$ 項 $-3\iu\mu\Theta_1$ と比べて $v_\gamma=-3\Theta_1$。
+\item $\ell=2$: 向きによって圧力が違う\textbf{異方性応力}（anisotropic stress）
+\index{いほうせいおうりよく@異方性応力}を表す。
+\end{itemize}
+
+\contract{S5.2}
+異方性応力を計算する。トレースのない部分 $\Sigma_{ij}=4\bar\varepsilon_\gamma\int\frac{\dd\Omega}{4\pi}(\hat p_i\hat p_j-\frac13\delta_{ij})\Theta$ を
+$\hat k_i\hat k_j$ で縮約し、$\mu^2-\frac13=\frac23P_2$ と $\frac12\int P_2\Theta\,\dd\mu=-\Theta_2$ を使うと
+\begin{equation}
+  \hat k_i\hat k_j\Sigma_{ij}=4\bar\varepsilon_\gamma\cdot\frac23\cdot(-\Theta_2)=-\frac83\,\bar\varepsilon_\gamma\Theta_2 .
+  \label{eq:sigma}
+\end{equation}
+質量のないニュートリノも $\Theta\to\cN$ と読み替えれば同じである。CDM とバリオンの異方性応力は
+$(v/c)^2$ で抑えられるので無視する。
+
+\section{4本の方程式}
+$\delta G^\mu{}_\nu=(8\pi G/c^4)\,\delta T^\mu{}_\nu$ を Fourier 空間（$\nabla^2\to-k^2$）で書く。
+\begin{align}
+  k^2\Phi+3\Hh\left(\dot\Phi-\Hh\Psi\right)&=\frac{4\pi Ga^2}{c^2}\,\delta\rho, \label{eq:E00}\\
+  k\left(\dot\Phi-\Hh\Psi\right)&=\frac{4\pi Ga^2}{c^2}\sum_i\Big(\bar\rho_i+\frac{\bar P_i}{c^2}\Big)v_i, \label{eq:E0i}\\
+  \ddot\Phi+2\Hh\dot\Phi-\Hh\dot\Psi-(2\dot{\Hh}+\Hh^2)\Psi+\frac{k^2}{3}(\Phi+\Psi)&=-\frac{4\pi Ga^2}{c^4}\,\delta P, \label{eq:Eii}\\
+  k^2(\Phi+\Psi)&=-\frac{32\pi Ga^2}{c^4}\left(\bar\varepsilon_\gamma\Theta_2+\bar\varepsilon_\nu\cN_2\right). \label{eq:Eij}
+\end{align}
+2本目は \eqref{eq:dG0i} で $\partial_i\to\iu k_i$、$\beta_i=\iu\hat k_iv$ とした。4本目は \eqref{eq:dGij} を $\hat k_i\hat k_j$ で縮約し
+（左辺は $\frac23k^2(\Phi+\Psi)/a^2$）、\eqref{eq:sigma} を入れた。
+未知関数は $\Phi,\Psi$ の2つなので、2本で足りる。残り2本は、物質の方程式（第\ref{ch:boltzmann}章）が成り立てば
+自動的に満たされる（Bianchi 恒等式）。
+
+\subsection{数値計算に使う2本}
+\contract{S5.1}
+\eqref{eq:E00} は $\Phi$ の1階微分だけを含み、\eqref{eq:Eij} は微分を含まない。この2本を選ぶ。
+$\dot\Phi=\Hh\Phi'$ として \eqref{eq:E00} を $3\Hh^2$ で割ると
+$\Phi'=\Psi-\dfrac{k^2}{3\Hh^2}\Phi+\dfrac{4\pi Ga^2}{3c^2\Hh^2}\delta\rho$ となる。
+$\Hh=\Hc/c$ と $4\pi G/3=H_0^2/(2\rho_{\rm cr,0})$ を入れ、$\bar\rho_m\propto a^{-3}$、$\bar\rho_r\propto a^{-4}$、
+$\delta_\gamma=4\Theta_0$、$\delta_\nu=4\cN_0$ を使えば
+\begin{equation}
+  \Phi'=\Psi-\frac{c^2k^2}{3\Hc^2}\Phi+\frac{H_0^2}{2\Hc^2}\Big[\Omega_{c0}\e^{-x}\delta_c+\Omega_{b0}\e^{-x}\delta_b
+  +4\Omega_{\gamma0}\e^{-2x}\Theta_0+4\Omega_{\nu0}\e^{-2x}\cN_0\Big].
+  \label{eq:G1}
+\end{equation}
+\eqref{eq:Eij} は $\bar\varepsilon_\gamma=\Omega_{\gamma0}a^{-4}\rho_{\rm cr,0}c^2$ から
+\begin{equation}
+  \Psi=-\Phi-\frac{12H_0^2}{c^2k^2\e^{2x}}\left[\Omega_{\gamma0}\Theta_2+\Omega_{\nu0}\cN_2\right].
+  \label{eq:G2}
+\end{equation}
+
+\begin{intuition}
+$\Theta_2=\cN_2=0$ なら $\Psi=-\Phi$ である。時間の遅れ（$\Psi$）と空間の曲がり（$\Phi$）が違う大きさになるのは、
+向きによって圧力が違うときだけである。再結合の前、光子は散乱で等方に保たれるので $\Theta_2\simeq0$、
+したがって $\Phi$ と $\Psi$ の差を作るのは主に、散乱されずに飛び回るニュートリノである。
+\end{intuition}
 
 \begin{numreality}
-\eqref{eq:G1}--\eqref{eq:G2} は \texttt{cmbcore.perturbations.\_Phi\_prime} と
-\texttt{\_Psi} に実装。異方性応力がゼロ（$\Theta_2=\mathcal N_2=0$）なら
-$\Psi=-\Phi$。再結合前は光子四重極が tight coupling で抑制されるため $\Phi\simeq-\Psi$ が
-よい近似になる。
+\eqref{eq:G1}, \eqref{eq:G2} は \code{perturbations.\_Phi\_prime} と \code{\_Psi} にそのまま入っている。
+ニュートリノに質量があるときは、$4\Omega_{\nu0}\cN_0$ と $\Omega_{\nu0}\cN_2$ を運動量積分 \eqref{eq:mnu_sources} に置き換える。
+使わなかった \eqref{eq:E0i} は、計算結果の検算に使える。
 \end{numreality}
 
-\subsection{ニュートン極限の確認}
-小スケール・準静的極限（$ck/\mathcal H\gg1$、時間微分無視）で式\eqref{eq:G1} は
+\section{ニュートン極限}
+\contract{S5.3}
+地平線より十分短い波長（$k\gg\Hh$）で、ポテンシャルがゆっくり変わる場合を考える。\eqref{eq:E00} の第2項は
+第1項の $(\Hh/k)^2$ 倍なので落ち、
 \begin{equation}
-  -\frac{c^2k^2}{a^2}\Phi=4\pi G\,\bar\rho\,\delta,
+  k^2\Phi=\frac{4\pi Ga^2}{c^2}\bar\rho\,\delta .
 \end{equation}
-すなわち Poisson 方程式に帰着し、$\Psi\simeq-\Phi$（異方性応力なし）。これで
-$\Psi$ が確かにニュートンポテンシャルであることが確認できる。
+異方性応力がなければ $\Phi=-\Psi$ なので、$\Psi_{\rm N}=c^2\Psi$ とおいて実空間に戻すと
+\begin{equation}
+  \nabla^2\Psi_{\rm N}=4\pi Ga^2\,\bar\rho\,\delta
+\end{equation}
+となる。共動座標で書いた Poisson 方程式である。$\Psi$ がニュートンのポテンシャルで、
+物質の集まる所（$\delta>0$）では $\Psi<0$、$\Phi>0$ となることが確かめられた。
 
 \paragraph{まとめ}
-$\delta G=8\pi G\,\delta T/c^4$ から独立2本\eqref{eq:G1}--\eqref{eq:G2} を選び、
-異方性応力が $\Phi,\Psi$ を分ける唯一の源であること、ニュートン極限で Poisson に
-帰すことを示した。
+Einstein 方程式から4本の式 \eqref{eq:E00}--\eqref{eq:Eij} を得て、数値計算には \eqref{eq:G1} と \eqref{eq:G2} を選んだ。
+$\Phi$ と $\Psi$ のずれは放射の四重極だけが作る。
 
+\FloatBarrier
 \paragraph{演習}
-(1) 式\eqref{eq:G2} の異方性応力項の $1/k^2$ 依存の由来を述べよ。
-(2) tight coupling で $\Theta_2\to0$ となり $\Psi\to-\Phi$ を確認せよ。
-(3) ニュートン極限 Poisson 方程式を式\eqref{eq:G1} から導け。
+\begin{enumerate}
+\item \eqref{eq:christoffel} の $\Gamma^i_{jk}$ を計量から導け。
+\item 物質優勢の宇宙で $\Phi=-\Psi=$ 一定が \eqref{eq:Eii} を満たすことを確かめよ（$\delta P=0$）。
+\item 地平線よりずっと長い波長で、\eqref{eq:E00} から $\delta=-2\Psi$ を導け（$\Phi'=0$ とする）。
+\item 放射優勢・物質優勢・$\Lambda$ 優勢のそれぞれで、\eqref{eq:G2} の右辺第2項の係数 $H_0^2\Omega_{\nu0}/(ck\,a)^2$ が
+どう変わるかを、$k=\Hc/c$ のモードで見積もれ。
+\end{enumerate}

@@ -1,87 +1,107 @@
-% 付録G 演習の解答指針（巻末）
-\section*{付録G\quad 演習の解答指針}
-\addcontentsline{toc}{section}{付録G\quad 演習の解答指針}
+% 付録G 演習の略解
+\chapter{演習の略解}
+\label{app:solutions}
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{#1}\ }
 
-各問 1--3 行の指針。詳細計算は読者に委ねる。
+\section*{第\ref{ch:background}章}
+\ans{1-1} $\eta=\int\frac{c\,\dd a}{a^2H}$ に $H=H_0\sqrt{\Omega_{m0}}\,a^{-3/2}$ を入れて $\eta=\frac{2c}{H_0\sqrt{\Omega_{m0}}}\sqrt a$。
+数値の傾きは、等密度と $\Lambda$ 優勢の間で $\frac12$ に近づく。
+\ans{1-2} $1+z_{\rm eq}=\Omega_{m0}h^2/\Omega_{r0}h^2$ で、$\Omega_{r0}h^2$ は $T_{\rm CMB}$ と $N_{\rm eff}$ だけで決まる。係数は
+$1/(\Omega_{r0}h^2)\simeq2.4\times10^4$。$h$ は物質と放射の両方の $\rho_{\rm cr}$ に入るので消える。
+\ans{1-3} 今日の $H_0$ を固定すると、過去の $H$ は物質が多いほど大きい。だから年齢も $\eta_0$ も減る。
+$\val{age-Gyr}\to\val{ex-noL-age-Gyr}$ Gyr、$\val{eta0-Mpc}\to\val{ex-noL-eta0-Mpc}\Mpc$。
+\ans{1-4} 両辺を微分して $2H\dot H=\frac{8\pi G}{3}\dot\rho+\frac{2kc^2H}{a^2}$。$\dot\rho=-3H(\rho+P/c^2)$ を代入し、
+$\ddot a/a=\dot H+H^2$ とする。
 
-\paragraph{第1章}
-(1) 放射優勢で $\mathcal H\propto a^{-1}$、物質優勢で $\mathcal H\propto a^{-1/2}$。
-$\eta=\int c\,dx/\mathcal H\propto\int a^{1/2}da/a$ より物質優勢で $\eta\propto a^{1/2}$。
-(2) $z_{\rm eq}=\Omega_{m0}/\Omega_{r0}-1$、$\Omega_{r0}$ は固定なので $z_{\rm eq}\propto\Omega_mh^2$。
-(3) $\Omega_\Lambda\to0$ で後期の減速が増し $\eta_0$ は増える（NB1 で確認）。
+\section*{第\ref{ch:thermal}章}
+\ans{2-1} $\Omega_{\gamma0}h^2\propto T^4$ で $(3/2.7255)^4=1.47$ 倍。$1+z_{\rm eq}\propto1/\Omega_{r0}h^2$ なので $0.68$ 倍。
+\ans{2-2} 消滅のあとの自由度は $2+\frac78\times6=\frac{29}4$、前は $\frac{43}4$ で、$T_\nu=T_\gamma$ のまま。
+$\Omega_{\nu0}/\Omega_{\gamma0}=3\times\frac78=2.6$ となり、実際の $0.69$ の4倍近い。
+\ans{2-3} $f$ は $E/T$ の関数なので $\partial f/\partial T=-(E/T)\,\partial f/\partial E$。$\partial f/\partial E=(1/v)\,\partial f/\partial p$ を入れて
+$p$ で部分積分する。
+\ans{2-4} 1回あたり $\sim4\kB T/m_ec^2\simeq2\times10^{-6}$。再結合直前の散乱は膨張時間あたり100回ほどなので、合計でも $10^{-4}$ 程度。
+電子と光子が同じ温度なら増減が打ち消し合うので、さらに小さい。無視してよい。
 
-\paragraph{第2章}
-(1) $\Omega_{\gamma0}=a_{\rm rad}T_{\rm CMB}^4/(c^2\rho_{\rm crit,0})$ に数値代入で
-$\Omega_{\gamma0}h^2\approx2.47\times10^{-5}$。
-(2) $e^+e^-$ 消滅前後で $g_{*s}T^3a^3$ 保存、光子のみ加熱 $\Rightarrow(T_\nu/T_\gamma)^3=4/11$。
-(3) 再結合期 $h\nu\sim k_BT_*\sim0.3$~eV $\ll m_ec^2=511$~keV なので Thomson 極限が有効。
+\section*{第\ref{ch:recombination}章}
+\ans{3-1} 出口が1つ減って $C_r$ が小さくなり、再結合は遅れる。残留電離度も増える。
+\ans{3-2} 率を決めるのは $\epsilon_0/\kB T_b$ なので、$(1+0.05)(1+z_*)$ がほぼ一定になる。$z_*$ は約5\%下がり、
+NB6 の数値では \val{late-z-star} になる。
+\ans{3-3} $X_e^{\rm res}\propto\sqrt{\Omega_{m0}h^2}$。$\Omega_{m0}h^2$ を 20\% 増やすと約 10\% 増える。
+\ans{3-4} $y\propto T^{3/2}\e^{-\epsilon_0/\kB T}/n_b$ を一定に保つには、$\epsilon_0/\kB T$ が約 $\ln2$ 減ればよい。もとの値は約45なので
+温度は $0.69/45\simeq1.5\%$ 上がる。
 
-\paragraph{第3章}
-(1) Saha の $e^{-\epsilon_0/k_BT_b}$ と $n_b\propto\Omega_bh^2$ から、$\Omega_bh^2$ 増で
-$z_*$ はわずかに増える（対数的）。
-(2) $\tilde g=-\tau'e^{-\tau}$、変数変換 $d\tau=\tau'dx$ で
-$\int\tilde g\,dx=\int_0^\infty e^{-\tau}d\tau=1$。
-(3) $\Omega_b$ 増で再結合が早まり freeze-out 電離度はやや下がる（NB2）。
+\section*{第\ref{ch:gauge}章}
+\ans{4-1} $\dot{\tilde E}-\tilde B=\dot E-B-T$ なので、$\tilde A$ の $-\dot T-\Hh T=-\frac1a(aT)\dot{}$ がちょうど打ち消される。Newtonian ゲージでは $\Psi$。
+\ans{4-2} $T=\delta\rho/\dot{\bar\rho}=-\delta/(4\Hh)$。$\delta>0$ の場所では時計を遅らせる。
+\ans{4-3} 座標の一様な伸縮 $x^i\to(1+\epsilon)x^i$。$\Phi$ が定数だけ変わるが、計量の形は保たれる。
+\ans{4-4} $\beta=\mathrm{Re}(\iu v\,\e^{\iu kx})=-v\sin kx$。$x=0$ の山に対して、$x>0$ では負、$x<0$ では正の向き、つまり山へ向かう。
 
-\paragraph{第4章}
-(1) $\delta\rho\to\delta\rho-\dot{\bar\rho}\xi^0$、$\xi^0=\delta\rho/\dot{\bar\rho}$ を選べば
-$\delta\rho=0$（一様密度スライス）。
-(2) 計量\eqref{eq:metric} は非対角・非等方成分を持たず、スカラー2自由度を使い切るので
-残留自由度はない。
-(3) 付録A の対応表で $\Phi_{\rm book}=-\phi_{\rm MB}$ を確認。
+\section*{第\ref{ch:einstein}章}
+\ans{5-1} $\frac12g^{ii}(\partial_kg_{ij}+\partial_jg_{ik}-\partial_ig_{jk})$ に $g_{ij}=a^2(1+2\Phi)\delta_{ij}$ を入れると $a^2$ が消える。
+\ans{5-2} $\Hh=2/\eta$ で $2\dot{\Hh}+\Hh^2=-\frac4{\eta^2}+\frac4{\eta^2}=0$、残りの項は $\dot\Phi=0$ と $\Phi+\Psi=0$ で消える。
+\ans{5-3} $-3\Hh^2\Psi=\frac{4\pi Ga^2}{c^2}\bar\rho\,\delta=\frac32\Hh^2\delta$。
+\ans{5-4} $k=\Hh$ なら $\Omega_{\nu0}H_0^2/(c^2a^2\Hh^2)$。放射優勢では一定（$f_\nu$ に等しい）、物質優勢では $a^{-1}$、$\Lambda$ 優勢では $a^{-4}$ で減る。
 
-\paragraph{第5章}
-(1) 異方性応力はトレースレス $ij$ 成分から来て $\nabla^2$ 由来の $k^2$ で割られるため
-$\Psi+\Phi\propto k^{-2}\sigma$。
-(2) tight coupling で $\Theta_2\propto1/\tau'\to0$、式\eqref{eq:G2} で $\Psi\to-\Phi$。
-(3) 式\eqref{eq:G1} の時間微分を落とし $ck/\mathcal H\gg1$ で $-c^2k^2\Phi/a^2=4\pi G\bar\rho\delta$。
+\section*{第\ref{ch:boltzmann}章}
+\ans{6-1} $-\frac12\int\mu^2\Theta\,\dd\mu$ に $\mu^2=\frac13+\frac23P_2$ を入れると $-\frac13\Theta_0+\frac23\Theta_2$。
+\ans{6-2} $\bar\rho_bv_b'|_C=\frac43\bar\rho_\gamma\tau'(3\Theta_1+v_b)$、$4\bar\rho_\gamma\Theta_1'|_C$ も同じ値。
+\ans{6-3} $k=0.05\Mpci$ で、再結合の前は最大振幅の $10^{-6}$ 程度、後は \pct{ex-lmax4-after}\%。前は散乱が $\ell\ge3$ を消しているので端の
+扱いは効かない。後は自由流が端に届き、反射する。$\Theta_0$ は再結合後の源には入らないので、スペクトルへの影響はずっと小さい。
+\ans{6-4} 消える。衝突項は $\tau'\Theta_2$ だけになり、強結合の係数は $\frac25$ になる。
 
-\paragraph{第6章}
-(1) 電子静止系の等方散乱を実験室系へ $v_b$ で1次ブーストすると $\hat p\cdot\mathbf v_b$、
-多重極で $\tfrac13v_b$ が $\Theta_1$ 方程式に入る。
-(2) 光子が得る運動量＝バリオンが失う運動量。$\rho_\gamma/\rho_b=4/(3R)$ 倍で符号反転 $\Rightarrow\tau'R(3\Theta_1+v_b)$。
-(3) NB3 で $\Theta_\ell$ が高次へエネルギーを運ぶ（自由伝播）様子を観察。
+\section*{第\ref{ch:initial}章}
+\ans{7-1} 初めは物質の重みが放射の $a/a_{\rm eq}$ 倍しかないので $\Phi\simeq0$ から始まり、物質が増えるにつれて育つ。
+\ans{7-2} 比は $\frac9{10}\cdot\frac{1+\frac4{15}f_\nu}{1+\frac25f_\nu}=\val{ex-phi-ratio}$。
+\ans{7-3} $\Phi'-\Psi=\epsilon(\cR-\Phi)\to0$。$\Psi=-\Phi$ なので $\Phi'=-\Phi$、つまり $\Phi\propto1/a$。後期 ISW の原因である。
+\ans{7-4} $\xi(r)=\int\frac{\dd k}{k}\cP_\cR(k)\frac{\sin kr}{kr}$（付録\ref{app:gaussian}）。
 
-\paragraph{第7章}
-(1) 断熱・超地平線で $\Theta_0=-\Psi/2$（放射）。式の $\Theta_0=-\tfrac12\Psi$ に対応。
-(2) $f_\nu\to0$ で $\Phi=-(1+\tfrac25 f_\nu)\Psi\to-\Psi$。
-(3) $\Psi_{\rm ini}=-\tfrac23\mathcal R/(1+\tfrac4{15}f_\nu)$ に $\mathcal R=1$ を入れた値が
-\S3.2 の $\Psi_{\rm ini}$。
+\section*{第\ref{ch:acoustic}章}
+\ans{8-1} $E=\frac12(1+\Rs)\dot Y^2+\frac{k^2}6Y^2$。$E/\omega$ が一定で、$E\propto Y_{\max}^2$、$\omega=kc_s\propto(1+\Rs)^{-1/2}$ なので
+$Y_{\max}\propto(1+\Rs)^{-1/4}$。
+\ans{8-2} $\Phi\simeq-\Psi$ なので、外力 $\Phi-(1+\Rs)\Psi$ の半分弱が失われ、増幅も半分ほどになる。空間の曲がりが、時間の遅れと
+同じだけ効いている証拠である。
+\ans{8-3} 中心は $-\Rs\Psi$ で $\Omega_{b0}h^2$ に比例するので、ずれは 1.5 倍になる。
+\ans{8-4} $\Theta_0+\Psi=\frac12\left[y^2\Phi+y\frac{\dd\Phi}{\dd y}-\Phi\right]$ の極値は $y=2.78,\ 5.96$。近似の $\pi,\ 2\pi$ より小さく、
+駆動が位相を先へ進めている。
 
-\paragraph{第8章}
-(1) 0次強結合 P2 の括弧 $[\Theta_1+v_b/3]=0\Rightarrow\Theta_1=-v_b/3$。
-(2) 振動子\eqref{eq:osc} の強制項定数部が平衡点を $-(1+R)\Psi$ にずらす。
-(3) NB7 で WKB の $\cos(kr_s)$ とフル数値の位相一致を確認。
+\section*{第\ref{ch:damping}章}
+\ans{9-1} $\frac{\Rs^2}{1+\Rs}=0.225$ なので $(0.225+0.889)/(0.225+1.067)$、\pct{ex-rate-unpolarized}\%。
+\ans{9-2} 振動の回数は $kr_s(x)/2\pi$ で $k$ に比例し、減衰は $k=k_D(x)$ となる時刻から目立つ。$k=1000H_0/c$ では再結合の直前、
+$3000H_0/c$ ではそれより前、$10^4H_0/c$ ではさらに前に振幅が落ちる。
+\ans{9-3} $k_D(x_*)$ は \pct{ex-kD-unpolarized}\% 大きくなる。$k_D\propto(\text{減衰率})^{-1/2}$ なので、9-1 の約半分である。
+\ans{9-4} ヘリウムの電子は水素より先に束縛されるので $n_e$ は約 $24\%$ 減り、$k_D\propto\sqrt{n_e}$ は約 $12\%$ 小さくなる。
 
-\paragraph{第9章}
-(1) $[1/k_D^2]=$ 長さ$^2$。$c^2/(\mathcal H^2|\tau'|)$ は長さ$^2$（$|\tau'|$ 無次元）。
-(2) NB7 で $e^{-(k/k_D)^2}$ と数値振幅を重ね、$k\gtrsim0.2$ でずれ始める。
-(3) $\ell_D=k_D\chi_*\approx0.149\times13890\approx2000$ 程度（減衰尾の落ち）。
+\section*{第\ref{ch:los}章}
+\ans{10-1} 位相 $k\eta$ の刻みが 1 より十分小さい必要がある。$k\frac c{\Hc_*}\Delta x\ll1$ から、$\ell=1000$（$k\simeq0.07\Mpci$、
+$c/\Hc_*\simeq210\Mpc$）では $\Delta x\ll0.07$。$\gvis$ の幅も同じくらいなので、$0.01$ 以下なら安全である。
+\ans{10-2} $\frac12\int\e^{-\iu\mu z}\dd\mu=\frac{\sin z}z=j_0$、$\frac\iu2\int\mu\,\e^{-\iu\mu z}\dd\mu=j_1$。
+\ans{10-3} SW 項が 0 になる波数で、速度に比例するドップラー項が最大になる。さらに、1つの $\ell$ に多くの $k$ が混ざる。
+\ans{10-4} 後期 ISW。近く（$\chi$ が小さい所）で生じるので、大きい $k$ でも $k\chi\simeq2$ になる。同じ長さは近くで見るほど大きく見える。
 
-\paragraph{第10章}
-(1) $e^{ik\mu\Delta\eta}=\sum(2\ell+1)i^\ell P_\ell(\mu)j_\ell(k\Delta\eta)$ の $\ell=2$ 項。
-(2) NB4 で SW/ISW/Doppler/四重極を個別プロット。
-(3) 物質優勢・超地平線で $\Theta_0=-\tfrac12\Psi$ かつ $\Theta_0+\Psi=\tfrac13\Psi$
-（重力赤方偏移 $+\Psi$ との和）。
+\section*{第\ref{ch:cl}章}
+\ans{11-1} $\sum\frac{2\ell+1}{2\ell(\ell+1)}\mathcal D_\ell$ の平方根で、約 \val{ex-rms-uK} $\mu$K。
+\ans{11-2} $\sqrt{2/[(2\ell+1)\Delta\ell f_{\rm sky}]}$ で、2.4\% と 0.75\%。Planck の温度は $\ell\simeq1600$ まで cosmic variance が主になる。
+\ans{11-3} 太陽系の運動によるドップラー効果（$v/c\simeq10^{-3}$）が、本来の双極子より2桁大きい。
+\ans{11-4} 統計的等方性の破れ。実際には、空の一部を隠したことや、装置のくせでも生じる。
 
-\paragraph{第11章}
-(1) $a_{\ell m}=4\pi(-i)^\ell\int\ldots$ の $4\pi$ は平面波の球面調和展開
-$e^{i\mathbf k\cdot\hat n r}=4\pi\sum i^\ell j_\ell Y Y^*$ 由来。
-(2) NB5 で $\mathcal D_\ell$ と Planck binned を重ね、$\ell_1\approx220$ を読む。
-(3) $\sqrt{2/(2\cdot2+1)}=\sqrt{2/5}\approx63\%$。
+\section*{第\ref{ch:peaks}章}
+\ans{12-1} 全体から4つの項の単独のスペクトルを引くと \pct{ex-interference-peak1}\%。ほとんどが SW と早期 ISW の交差項である。
+\ans{12-2} 3つの山のどれも、数値との差は $\Delta\ell=\val{ex-doran-worst}$ 以内。
+\ans{12-3} $\Gamma(1)=1$, $\Gamma(\frac32)=\frac{\sqrt\pi}2$, $\Gamma(\ell)/\Gamma(\ell+2)=\frac1{\ell(\ell+1)}$。
+\ans{12-4} $\ell_1\simeq\val{ex-l1-a0p5}$。$a=0.5$ では $\Omega_\Lambda$ がまだ2割ほどなので、後期 ISW は今日より弱い。
 
-\paragraph{第12章}
-(1) $\ell_1=(1-0.27)\ell_A=(0.73)\times\vallA\approx\vallone$。
-(2) NB5 でピーク検出、$H_2/H_1$ は $\Omega_bh^2$ 増で低下（圧縮増強）。
-(3) late ISW は $\Lambda$ 優勢開始 $z\sim0.3$ の地平線、$\ell\lesssim30$。
+\section*{第\ref{ch:params}章}
+\ans{13-1} $\ell_1$ を固定すると $\Omega_{m0}h^{p}=$ 一定で $p=\val{ex-degeneracy-l1}$、$\ell_A$ を固定すると $p=\val{ex-degeneracy-lA}$。文献の3に近い。
+$\ell_1$ のほうが大きいのは、位相 $\phi_1$ も $\Omega_{m0}h^2$ で変わるからである。
+\ans{13-2} $\ell>30$ の変化の2乗平均は \pct{ex-omegab-before}\% から \pct{ex-omegab-after}\% にしか減らない。奇偶の山の高さの違いは、
+滑らかな調整では作れない。
+\ans{13-3} $\int\frac{\dd k}{k}j_2^2[k(\eta-\eta_*)]$ は変数を置き換えると $\eta$ によらない。$\tau$ が大きいほど散乱が長い期間に広がり、
+違う四重極から生じた偏光が打ち消し合う。
+\ans{13-4} 1種 0.2 eV なので $1+z_{\rm nr}\simeq380$。再結合より後である。
 
-\paragraph{第13章}
-(1) NB6 で $z_{\rm re}$ を振ると $\tau\propto\int n_e d\eta$ が増え、$\ell=500$ 抑制
-$=e^{-2\tau}-1$ が深くなる。
-(2) $r_s\propto z_*^{-1/2}$ 程度、$\chi_*$ はほぼ不変 $\Rightarrow\partial\ln\ell_1/\partial\ln z_*>0$。
-(3) $100\theta_*=$const 線上で $(\Omega_\Lambda,\Omega_k)$ を動かすと $\ell>30$ はほぼ不変。
-
-\paragraph{第14章}
-(1) tight coupling を切ると再結合前で stiff になり計算が遅く・不安定になる。
-(2) NB8 で $n_k\in\{150,250,400\}$、中 $\ell$ の収束を確認。
-(3) 細 $k$ 間隔を $2\times$ 粗くすると $|\Theta_\ell|^2$ の振動を取りこぼしジッタが復活。
+\section*{第\ref{ch:numerics}章}
+\ans{14-1} $0.15\Mpci\times\chi_*\simeq2100$ なので安全に見えるが、$k>\ell/\chi_*$ の裾が失われ、$\ell\simeq900$ から1\%を超える。
+$0.2\Mpci$ なら、Silk 減衰のおかげで $\ell=1500$ でも1\%以内に収まる。
+\ans{14-2} 再結合のころの $n_e$ が減り、$k_D$ が約12\%小さくなる。減衰の尾が $\e^{-2(\ell/\ell_D)^2}$ に従って低くなる。
+\ans{14-3} $6$ に減らすと、$\ell\simeq1350$ で 0.8\% 変わる。地平線に入る早い時期の重力がわずかに変わり、小スケールほど早く入るからである。
+\ans{14-4} 陽解法では $h<2/\lambda=2\times10^{-3}$ が必要。陰解法は $h=0.1$ でも、誤差が $h$ に比例するだけで安定に解ける。

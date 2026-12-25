@@ -25,7 +25,7 @@ def test_z_eq(bg):
 
 def test_age_of_universe(bg):
     age_gyr = bg.t0 / const.Gyr
-    assert 13.0 < age_gyr < 14.5
+    assert abs(age_gyr - 13.8) < 0.1
 
 
 def test_eta_monotonic(bg):
@@ -62,15 +62,15 @@ def test_massive_neutrino_background():
     assert p.Omega_Lambda < p0.Omega_Lambda
 
 
-def test_dimensionless_invariance(bg):
-    """The reduced expansion rate Hp(x)/H0 is the dimensionless sqrt(E(x)).
-
-    This is the §5.1 dimensional-consistency check: Hp carries the only
-    dimensionful scale H0, so Hp/H0 must equal the dimensionless density sum.
-    """
-    p = bg.p
-    x = np.array([-12.0, -8.0, -4.0, 0.0])
-    E = ((p.Omega_b + p.Omega_c) * np.exp(-x)
-         + (p.Omega_gamma + p.Omega_nu) * np.exp(-2 * x)
-         + p.Omega_k + p.Omega_Lambda * np.exp(2 * x))
-    assert np.allclose(bg.Hp(x) / p.H0, np.sqrt(E), rtol=1e-12)
+def test_matter_era_conformal_time():
+    """eta(a) matches the closed form for matter + radiation without Lambda."""
+    p = Params(h=7.0, Omega_b=1e-3)          # large h makes Omega_r ~ 1e-6
+    p = Params(h=7.0, Omega_b=1e-3, Omega_c=1.0 - 1e-3 - p.Omega_r)
+    assert abs(p.Omega_Lambda) < 1e-12
+    bg = BackgroundCosmology(p)
+    aeq = p.Omega_r / p.Omega_m
+    for x in (-4.0, 0.0):
+        a = np.exp(x)
+        exact = 2.0 * const.c / (p.H0 * np.sqrt(p.Omega_m)) \
+            * (np.sqrt(a + aeq) - np.sqrt(aeq))
+        assert bg.eta(x) == pytest.approx(exact, rel=1e-6)

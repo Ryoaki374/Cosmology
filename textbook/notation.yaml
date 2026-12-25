@@ -1,0 +1,41 @@
+# 記法の一覧。scripts/make_notation.py が textbook/notation.tex（記法表）を作り、
+# 本文でその記号が使われ、参照先のラベルが存在することを検査する。
+# tex: 記号, find: 本文で探す文字列（省略時は tex）, mean: 意味, unit: 単位, code: cmbcore での名前, ref: 定義の場所
+- group: 背景
+  items:
+    - {tex: 'a,\ x=\ln a', find: '\ln a', mean: スケール因子（今日 1）と独立変数, unit: '--', code: x, ref: 'eq:flrw'}
+    - {tex: '\Hc=aH', find: '\Hc', mean: 共形ハッブル率, unit: '1/s', code: bg.Hp, ref: 'eq:Hp'}
+    - {tex: '\Hh=\Hc/c', find: '\Hh', mean: '$(\dd a/\dd\eta)/a$', unit: '1/m', code: '', ref: 'sec:tc_expansion'}
+    - {tex: '\eta', mean: '共形時間（$\dd\eta=c\,\dd t/a$、長さ）', unit: m, code: bg.eta, ref: 'eq:eta'}
+    - {tex: '\chi=\eta_0-\eta', find: '\chi', mean: 共動距離, unit: m, code: bg.comoving_distance, ref: 'eq:chi'}
+    - {tex: '\Omega_{i0}', find: '\Omega_{b0}', mean: '今日の密度パラメータ（$i=\gamma,\nu,b,c,m,r,\Lambda,k$）', unit: '--', code: Params, ref: 'eq:friedmann'}
+    - {tex: 'f_\nu', mean: '$\Omega_{\nu0}/(\Omega_{\gamma0}+\Omega_{\nu0})$。\S\ref{sec:mnu} だけは $\Omega_{\nu0}/\Omega_{m0}$', unit: '--', code: p.f_nu, ref: 'eq:sh_phi'}
+- group: 熱史
+  items:
+    - {tex: 'X_e', mean: '自由電子の割合 $n_e/n_{\rm H}$', unit: '--', code: rec.Xe, ref: 'eq:saha'}
+    - {tex: '\tau,\ \tau''', find: '\tau', mean: 'トムソン散乱の光学的厚みと $\dd\tau/\dd x<0$', unit: '--', code: 'rec.tau, rec.dtau', ref: 'eq:tau'}
+    - {tex: '\gvis=-\tau''\e^{-\tau}', find: '\gvis', mean: 可視度関数, unit: '--', code: rec.g_tilde, ref: 'eq:gtilde'}
+    - {tex: '\Rs', mean: 'バリオン・光子比 $3\rho_b/4\rho_\gamma$', unit: '--', code: rec._Rs, ref: 'eq:cs'}
+    - {tex: 'c_s,\ r_s', find: 'c_s', mean: '音速と音地平線（第\ref{ch:acoustic}章以降の $c_s$ は光速単位）', unit: 'm/s, m', code: rec.r_s, ref: 'eq:rs'}
+    - {tex: 'x_*,\ z_*', find: 'x_*', mean: '最終散乱の時刻（$\tau=1$）', unit: '--', code: rec.x_star, ref: 'eq:tau'}
+- group: 摂動
+  items:
+    - {tex: '\Psi,\ \Phi', find: '\Psi', mean: 'Newtonian ゲージの計量摂動（時間成分、空間成分）', unit: '--', code: 'Psi, Phi', ref: 'eq:metric'}
+    - {tex: '\delta_c,\ \delta_b', find: '\delta_c', mean: CDM とバリオンの密度コントラスト, unit: '--', code: 'delta_c, delta_b', ref: 'eq:M12'}
+    - {tex: 'v_c,\ v_b', find: 'v_b', mean: '速度（光速単位、$\boldsymbol\beta=\iu\hk v$）', unit: '--', code: 'v_c, v_b', ref: 'eq:vdef'}
+    - {tex: '\Theta_\ell', mean: 光子の温度の多重極, unit: '--', code: 'Theta0, Theta1, ...', ref: 'eq:multipole'}
+    - {tex: '\ThP_\ell', find: '\ThP', mean: 偏光の多重極, unit: '--', code: 'ThetaP0, ...', ref: 'eq:Pol0'}
+    - {tex: '\cN_\ell', find: '\cN', mean: ニュートリノの多重極, unit: '--', code: 'N0, N1, ...', ref: 'eq:N'}
+    - {tex: '\Pi', mean: '散乱の源になる四重極 $\Theta_2+\ThP_0+\ThP_2$', unit: '--', code: Pi, ref: 'eq:collision'}
+    - {tex: 'R', find: "\\tau'R", mean: 'バリオンの結合係数 $1/\Rs$', unit: '--', code: _R_coupling, ref: 'eq:Rcoupling'}
+    - {tex: '\mu', mean: '$\hk\cdot\hp$（$\hp$ は光子の進む向き）', unit: '--', code: '', ref: 'eq:multipole'}
+- group: スペクトル
+  items:
+    - {tex: '\cR', mean: 共動曲率ゆらぎ, unit: '--', code: _R_ini, ref: 'eq:R'}
+    - {tex: '\cP_\cR=A_s(k/k_{\rm p})^{n_s-1}', find: '\cP_\cR', mean: '原始スペクトル（$k_{\rm p}=0.05\Mpci$）', unit: '--', code: ps.P_R, ref: 'eq:PR'}
+    - {tex: '\tilde S', mean: 視線積分の源, unit: '--', code: ps._source, ref: 'eq:source'}
+    - {tex: 'C_\ell,\ \mathcal D_\ell', find: '\mathcal D_\ell', mean: '角度パワースペクトルと $\ell(\ell+1)C_\ell/2\pi$', unit: '--, $\mu$K$^2$', code: 'cls, dls', ref: 'eq:cl'}
+    - {tex: '\theta_*=r_s/\chi_*', find: '\theta_*', mean: 音地平線の見込み角, unit: rad, code: analytic.theta_star, ref: 'eq:theta_star'}
+    - {tex: '\ell_A=\pi/\theta_*', find: '\ell_A', mean: 音響スケールの多重極, unit: '--', code: analytic.acoustic_scale, ref: 'eq:peak_pos'}
+    - {tex: '\phi_m', mean: 山の位置のずれ, unit: '--', code: analytic.peak_shifts, ref: 'eq:doran'}
+    - {tex: 'k_D,\ \ell_D', find: 'k_D', mean: 'Silk 減衰の波数と $k_D\chi_*$', unit: '1/m, --', code: analytic.damping_wavenumber, ref: 'eq:kD'}

@@ -1,13 +1,14 @@
-"""Massive-neutrino background (Sigma m_nu; ch.13.8, 04 §7).
+"""Massive neutrinos: background density and momentum quadrature (ch.13.8).
 
 A massive neutrino species has comoving energy
 :math:`\\varepsilon=\\sqrt{q^2+a^2m^2}`, so its energy density transitions from
 radiation-like (early) to matter-like (late). This module provides the
 phase-space integrals and the today-normalized density
 :math:`f_{\\rm ncdm}(a)=\\rho_{\\rm ncdm}(a)/\\rho_{\\rm crit,0}` used by
-:mod:`cmbcore.background`. The perturbation-level free-streaming (the q-grid
-hierarchy) is the documented next step; the dominant CMB-TT effect is this
-background geometry change.
+:mod:`cmbcore.background`, and the momentum nodes on which
+:mod:`cmbcore.perturbations` evolves one multipole hierarchy per momentum. Both
+parts are needed: with a massless hierarchy the mass would enter the expansion
+rate but not the density perturbations, which fakes a late ISW effect.
 """
 
 from __future__ import annotations
@@ -69,3 +70,14 @@ class MassiveNu:
     def Omega_ncdm0(self) -> float:
         """Today's massive-neutrino density parameter."""
         return float(self.f_ncdm(np.array([1.0]))[0])
+
+    def quadrature(self, nq: int = 8):
+        """Momentum nodes ``x_q`` and weights ``w_q`` for perturbation integrals.
+
+        With :math:`\\delta f=-x f_0'(x)\\,\\mathcal N(x)` the needed integrals are
+        :math:`\\int x^2\\,(-xf_0')\\,g(x)\\,dx\\simeq\\sum_q w_q\\,g(x_q)`, normalized
+        such that :math:`g=x` gives :math:`4\\,\\Omega_{\\rm 1\\,massless}`.
+        """
+        from scipy.special import roots_genlaguerre
+        x, w = roots_genlaguerre(nq, 3.0)          # weight x^3 e^{-x}
+        return x, self._A * w / (1.0 + np.exp(-x)) ** 2

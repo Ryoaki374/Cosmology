@@ -1,34 +1,73 @@
 % ゼロから構成するCMBパワースペクトル — 本文
-% 全14章＋付録A–F を収録（WP5）。Build: lualatex main.tex （日本語は luatexja）
-\documentclass[11pt]{ltjsarticle}
+% Build: `make book` （lualatex 3回 + makeindex。図と values.tex は先に生成される）
+\documentclass[11pt,a4paper,openany]{ltjsbook}
 
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{graphicx}
-\graphicspath{{../figures/}}   % run `make figures` first
+\graphicspath{{../figures/}}
 \usepackage{geometry}
-\geometry{a4paper,margin=25mm}
-\usepackage[strings]{underscore}  % allow literal _ in text (file names)
-\usepackage[hidelinks]{hyperref}
-\usepackage{cleveref}
+\geometry{margin=25mm}
+\usepackage{booktabs,longtable,array}
+\usepackage{placeins}
+\usepackage{makeidx}
+\makeindex
+\usepackage[strings]{underscore}   % literal _ in file names
+\usepackage[hidelinks,unicode]{hyperref}
 
-% --- three pedagogical boxes (00_README §3.3) -------------------------------
+% --- 3種の囲み（00_README 3.3節） ---
 \usepackage[most]{tcolorbox}
-\newtcolorbox{intuition}{colback=blue!5,colframe=blue!50,title=【物理的直観】}
-\newtcolorbox{numreality}{colback=orange!5,colframe=orange!60,title=【数値の現実】}
-\newtcolorbox{advanced}{colback=gray!8,colframe=gray!50,title=【発展（読み飛ばし可）】}
+\tcbset{enhanced,breakable,boxrule=0.5pt,arc=1mm,fonttitle=\bfseries}
+\newtcolorbox{intuition}{colback=blue!4,colframe=blue!50!black,title=【物理的直観】}
+\newtcolorbox{numreality}{colback=orange!5,colframe=orange!70!black,title=【数値の現実】}
+\newtcolorbox{advanced}{colback=gray!7,colframe=gray!60!black,title=【発展】（読み飛ばし可）}
 
-% numeric values from figures/values.json (run scripts/make_values_tex.py)
+% --- 記号（textbook/notation.yaml の一覧と対応） ---
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Hc}{\mathcal H}
+\newcommand{\Hh}{\hat{\mathcal H}}   % (da/deta)/a = Hc/c [1/長さ]
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\Rs}{R_s}
+\newcommand{\gvis}{\tilde g}
+\newcommand{\ThP}{\Theta^P}
+\newcommand{\kB}{k_{\mathrm B}}
+\newcommand{\vk}{\mathbf k}
+\newcommand{\vx}{\mathbf x}
+\newcommand{\hp}{\hat{\mathbf p}}
+\newcommand{\hk}{\hat{\mathbf k}}
+\newcommand{\hn}{\hat{\mathbf n}}
+\newcommand{\iu}{\mathrm i}
+\newcommand{\e}{\mathrm e}
+\newcommand{\Mpci}{\,\mathrm{Mpc}^{-1}}
+\newcommand{\Mpc}{\,\mathrm{Mpc}}
+\newcommand{\muKK}{\,\mu\mathrm K^2}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% 導出契約（01_textbook_spec.md）。\contract{S1.1} は節見出しの直後に置き、付録Hの表が参照する。
+\newcommand{\contract}[1]{\phantomsection\label{contract:#1}\textsf{\small［契約 #1］}\ }
+
+% 図: \cmbfig[幅]{ファイル名}{説明}。ラベルは fig:ファイル名。
+\newcommand{\cmbfig}[3][0.86]{\begin{figure}[htbp]\centering
+  \includegraphics[width=#1\linewidth]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\figref}[1]{図\ref{fig:#1}}
+
+% 数値: \val{z-star} など（figures/values.json から自動生成）
 \input{values}
 
-\title{ゼロから構成するCMBパワースペクトル\\
-\large 最小構成によるFLRWから $C_\ell$ までの自己完結的導出}
+\title{ゼロから構成するCMBパワースペクトル\\[2mm]
+\large FLRW計量から $C_\ell$ まで、導出と実装}
 \author{}
 \date{}
 
 \begin{document}
+\frontmatter
 \maketitle
+\input{preface}
 \tableofcontents
 
+\mainmatter
 \part{一様等方宇宙と熱史}
 \input{ch01_introduction}
 \input{ch02_thermal_history}
@@ -48,6 +87,7 @@
 \input{ch13_params}
 \part{数値計算}
 \input{ch14_numerics}
+
 \appendix
 \input{appA_gr}
 \input{appB_special}
@@ -56,5 +96,9 @@
 \input{appE_polarization}
 \input{appF_notebooks}
 \input{appG_solutions}
+\input{appH_contracts}
 
+\backmatter
+\input{references}
+\printindex
 \end{document}

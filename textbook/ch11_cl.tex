@@ -1,108 +1,170 @@
-% 第11章 C_ℓ の構成
-\section{$C_\ell$ の構成}
-\label{ch:ch11_cl}
+% 第11章 角度パワースペクトル C_ℓ の構成
+\chapter{角度パワースペクトル $C_\ell$ の構成}
+\label{ch:cl}
 
-\paragraph{この章で導くこと（入力→出力）}
-天球上の温度場の統計（入力）から角パワースペクトル $C_\ell$ を定義し、転送関数
-$\Theta_\ell(k)$（第\ref{ch:ch10_los}章）と原始スペクトル $\mathcal P_\mathcal R(k)$
-（第\ref{ch:ch07_initial}章）を結ぶ公式を導く（出力 S11.1--S11.3）。規格化監査と
-cosmic variance まで含めて観測量を完成させる。
+\paragraph{この章の入力と出力}
+入力は転送関数 $\Theta_\ell(k)$（第\ref{ch:los}章）と原始スペクトル $\cP_\cR(k)$（第\ref{ch:initial}章）である。
+出力は、観測量 $C_\ell$ をこの2つで書く式 \eqref{eq:cl}、1つの空しか見られないことによる誤差 \eqref{eq:cv}、
+そして基準宇宙のスペクトルである。
 
-\subsection{球面調和展開と $C_\ell$（導出契約 S11.1）}
-天球上の温度ゆらぎを $\frac{\Delta T}{T}(\hat n)=\sum_{\ell m}a_{\ell m}Y_{\ell m}(\hat n)$
-と展開する。統計的等方性から相関は $m$ によらず
+\section{球面調和展開と $C_\ell$ の定義}
+\contract{S11.1}
+天球の方向 $\hn$ に見える温度ゆらぎを、球面調和関数で展開する。
 \begin{equation}
-  \langle a_{\ell m}a^*_{\ell'm'}\rangle=C_\ell\,\delta_{\ell\ell'}\delta_{mm'},
+  \frac{\Delta T}{T}(\hn)=\sum_{\ell=1}^\infty\sum_{m=-\ell}^{\ell}a_{\ell m}Y_{\ell m}(\hn),\qquad
+  a_{\ell m}=\int\dd^2\hn\,\frac{\Delta T}{T}(\hn)\,Y^*_{\ell m}(\hn).
 \end{equation}
-で定義される。$C_\ell$ が本書の最終観測量である。
-
-\subsection{平面波展開との接続（導出契約 S11.2）}
-$\frac{\Delta T}{T}(\hat n)$ を Fourier 表示し球面調和へ射影、$\Theta_\ell$ を用いると
+理論が予言するのは $a_{\ell m}$ の値ではなく統計である。宇宙に特別な方向がなければ（統計的等方性）、2点の相関は
+間の角度だけで決まり、Legendre 多項式で展開できる。
 \begin{equation}
-  a_{\ell m}=4\pi(-i)^\ell\int\frac{d^3k}{(2\pi)^3}\,\mathcal R(\mathbf k)\,
-  \frac{\Theta_\ell(k)}{\mathcal R}\,Y^*_{\ell m}(\hat k),
+  \Big\langle\frac{\Delta T}{T}(\hn)\frac{\Delta T}{T}(\hn')\Big\rangle
+  =\sum_\ell\frac{2\ell+1}{4\pi}C_\ell P_\ell(\hn\cdot\hn')
+  =\sum_{\ell m}C_\ell\,Y_{\ell m}(\hn)Y^*_{\ell m}(\hn') .
 \end{equation}
-を得る。$\langle\mathcal R(\mathbf k)\mathcal R^*(\mathbf k')\rangle=(2\pi)^3
-\delta^3(\mathbf k-\mathbf k')\frac{2\pi^2}{k^3}\mathcal P_\mathcal R(k)$ を代入して
-角度部分を実行すると、最終的に
+第1の等号が $C_\ell$ の定義、第2の等号は加法定理（付録\ref{app:special}）である。両辺に
+$Y^*_{\ell m}(\hn)Y_{\ell'm'}(\hn')$ を掛けて積分すると
 \begin{equation}
-  \boxed{\ C_\ell=4\pi\int_0^\infty\frac{dk}{k}\,\mathcal P_\mathcal R(k)\,
-  \left|\frac{\Theta_\ell(k)}{\mathcal R(k)}\right|^2\ }
+  \langle a_{\ell m}a^*_{\ell'm'}\rangle=C_\ell\,\delta_{\ell\ell'}\delta_{mm'} .
+  \label{eq:alm}
+\end{equation}
+$C_\ell$ が $m$ によらないのは、$m$ が座標軸の向きに対する番号にすぎず、特別な向きがないからである。
+
+同じ点（$\hn=\hn'$）では、分散が
+\begin{equation}
+  \Big\langle\Big(\frac{\Delta T}{T}\Big)^2\Big\rangle=\sum_\ell\frac{2\ell+1}{4\pi}C_\ell
+  \simeq\int\dd\ln\ell\;\frac{\ell(\ell+1)}{2\pi}C_\ell
+\end{equation}
+となる。対数の刻みあたりの寄与 $\mathcal D_\ell\equiv\ell(\ell+1)C_\ell/2\pi$ を図の縦軸に使うのはこのためである。
+$\Delta T$ を温度で表すときは $T_{\rm CMB}^2$ を掛けて $\muKK$ で示す。
+
+\section{平面波との接続}
+\contract{S11.2}
+原点にいる私たちに、方向 $\hp$ へ進む光子が届くとき、その光は $\hn=-\hp$ から来ている。
+Fourier 空間の解は初期値 $\cR(\vk)$ に比例し、$\cR=1$ で解いた $\Theta_\ell(k)$ を使って
+\begin{equation}
+  \frac{\Delta T}{T}(\hn)=\int\frac{\dd^3k}{(2\pi)^3}\,\cR(\vk)\sum_\ell(-\iu)^\ell(2\ell+1)\,\Theta_\ell(k)\,P_\ell(\hk\cdot\hp)
+\end{equation}
+と書ける。$P_\ell(-\hk\cdot\hn)=(-1)^\ell P_\ell(\hk\cdot\hn)$ なので $(-\iu)^\ell(-1)^\ell=\iu^\ell$ となり、加法定理
+$(2\ell+1)P_\ell(\hk\cdot\hn)=4\pi\sum_mY_{\ell m}(\hn)Y^*_{\ell m}(\hk)$ から
+\begin{equation}
+  a_{\ell m}=4\pi\,\iu^\ell\int\frac{\dd^3k}{(2\pi)^3}\,\cR(\vk)\,\Theta_\ell(k)\,Y^*_{\ell m}(\hk) .
+  \label{eq:alm_k}
+\end{equation}
+\eqref{eq:PR_def} を使って2乗平均を取る。$\delta^3(\vk-\vk')$ が $\vk'$ の積分を消し、
+\begin{align}
+  \langle a_{\ell m}a^*_{\ell'm'}\rangle
+  &=(4\pi)^2\,\iu^{\ell-\ell'}\int\frac{\dd^3k}{(2\pi)^3}\frac{2\pi^2}{k^3}\cP_\cR(k)\,\Theta_\ell\Theta_{\ell'}\,Y^*_{\ell m}(\hk)Y_{\ell'm'}(\hk)\notag\\
+  &=\delta_{\ell\ell'}\delta_{mm'}\;(4\pi)^2\,\frac{2\pi^2}{(2\pi)^3}\int_0^\infty\frac{\dd k}{k}\cP_\cR\,\Theta_\ell^2 .
+\end{align}
+係数は $16\pi^2\times2\pi^2/8\pi^3=4\pi$ である。\eqref{eq:alm} と比べて
+\begin{equation}
+  C_\ell=4\pi\int_0^\infty\frac{\dd k}{k}\,\cP_\cR(k)\left|\frac{\Theta_\ell(k)}{\cR(k)}\right|^2 .
   \label{eq:cl}
 \end{equation}
-となる（$\mathcal P_\mathcal R=A_s(k/k_{\rm pivot})^{n_s-1}$）。
-
-\subsection{規格化監査（11.3）}
-式\eqref{eq:cl} は「単位 $\mathcal R$ あたりの転送関数」$\Theta_\ell/\mathcal R$ を要求する。
-本書の初期条件（第\ref{ch:ch07_initial}章, \S3.2）は
-\begin{equation}
-  \Psi_{\rm ini}=-\frac{1}{\tfrac32+\tfrac25 f_\nu}=-\frac{2}{3}\,\frac{\mathcal R}{1+\tfrac{4}{15}f_\nu},
-\end{equation}
-すなわち\textbf{$\mathcal R=1$ に規格化された断熱初期条件}である。したがって換算係数は
-$\mathcal R_{\rm ini}=1$ で、$\Theta_\ell^{(\mathcal R=1)}=\Theta_\ell$ をそのまま用いてよい。
-よくあるバグ（$4\pi$、$(2\ell+1)$、$(-i)^\ell$、$\mathcal R$ 換算）を通過したことは、
-第\ref{ch:ch14_numerics}章の CLASS 比較で\textbf{第一ピーク高さが $<1\%$ で一致}する
-ことにより確認される（最終防衛線）。
-
-\subsection{cosmic variance（導出契約 S11.3）}
-各 $\ell$ には $2\ell+1$ 個の独立な $a_{\ell m}$ しかない。$\hat C_\ell=\frac{1}{2\ell+1}
-\sum_m|a_{\ell m}|^2$ の分散から
-\begin{equation}
-  \frac{\Delta C_\ell}{C_\ell}=\sqrt{\frac{2}{2\ell+1}},
-\end{equation}
-という宇宙分散（cosmic variance）が従う。低 $\ell$ では本質的に避けられない不定性で、
-理論と観測の比較で常に考慮する。
-
-\begin{intuition}
-$C_\ell$ は「天球を角度 $\sim\pi/\ell$ で見たときのゆらぎの分散」である。低 $\ell$ ほど
-独立なパッチ（$2\ell+1$ 個の $m$）が少なく、1つの宇宙しか観測できない我々には統計
-誤差 $\sqrt{2/(2\ell+1)}$ が宿命的に残る。$\ell=2$ では約 $63\%$ にもなる。
-\end{intuition}
-
-\subsection{結果}
-\texttt{cmbcore} の fiducial スペクトルは
-$\mathcal D_\ell\equiv\frac{\ell(\ell+1)}{2\pi}C_\ell\,T_{\rm CMB}^2$ [$\mu$K$^2$]
-として図 F5.1 / F11.1 に示され、SW プラトー $\sim10^3\,\mu$K$^2$、第一ピーク
-$\ell_1\approx220$、第二・第三ピーク $\ell\approx525,800$ を再現する。第\ref{ch:ch10_los}章の
-$k$ 積分は、ソース粗解＋細 $k$ スプラインにより滑らかに収束する。
-
-\subsection{$\theta\leftrightarrow\ell$ 対応}
-角度スケールと多重極は $\ell\approx\pi/\theta$ で対応し、音地平線の角度は
-\begin{equation}
-  \theta_*=\frac{r_s(\eta_*)}{\chi(\eta_*)},\qquad 100\,\theta_*\approx1.04,
-\end{equation}
-で、これが第一ピーク位置 $\ell_1\sim\pi/\theta_*\cdot(1-\phi_1)$ を決める
-（第\ref{ch:ch12_peaks}章）。
-
-\subsection{偏光スペクトル $C_\ell^{EE},C_\ell^{TE}$}
-温度転送 $\Theta_\ell(k)$ と E モード転送 $\Theta^E_\ell(k)$（式\eqref{eq:los_E}）から、
-同じ原始スペクトルで自己・相互相関を作ると
-\begin{equation}
-  C_\ell^{XY}=4\pi\int_0^\infty\frac{dk}{k}\,\mathcal P_\mathcal R(k)\,
-  \Theta^X_\ell(k)\,\Theta^Y_\ell(k),\qquad XY\in\{TT,EE,TE\},
-  \label{eq:cl_xy}
-\end{equation}
-を得る（$X=Y$ で自己スペクトル、$TE$ は相互相関で符号を持つ）。$EE$ は温度の
-谷付近にピークを持ち（Doppler 起源で位相が TT と $\pi/2$ ずれる）、$TE$ は両者の積で
-符号振動する。式\eqref{eq:cl_xy} は \texttt{cmbcore.spectrum.cls\_all} に実装され、CLASS の
-$EE/TE$ とピークの $1.4\%$ 以内で一致する（第\ref{ch:ch14_numerics}章）。
 
 \begin{numreality}
-$\Theta_\ell(k)$ は $k$ について周期 $2\pi/\chi_*\approx4.6\times10^{-4}\,\mathrm{Mpc^{-1}}$ で
-急振動するため、式\eqref{eq:cl} の $k$ 積分は\textbf{粗い $k$（$\sim200$点）で解いた滑らかな
-ソースをスプライン補間し、細かい $k$（$\sim6000$点）で積分}して評価する
-（第\ref{ch:ch14_numerics}章）。台形則を粗グリッドで直接使うと $\ell$ ごとに位相がずれて
-中 $\ell$ にジッタが出る。
+$\hn=\hp$ と書く文献では \eqref{eq:alm_k} の位相が $(-\iu)^\ell$ になる。$C_\ell$ には絶対値の2乗しか入らないので結果は同じである。
 \end{numreality}
 
-\paragraph{まとめ・チェックリスト}
+\cmbfig[0.8]{NB4_05_cl_integrand}{$C_\ell$ の被積分関数 $\cP_\cR\Theta_\ell^2$（$\ln k$ あたり）。$\ell=220$ では
+$k\simeq\ell/\chi_*$ のすぐ上に寄与が集まる。山の細かい振動は $j_\ell^2$ のもので、$k$ の刻みを粗くすると積分が壊れる。
+右へ伸びる裾が、波面を斜めに切った方向からの漏れ込みである。}
+
+\section{規格化の監査}
+\label{sec:audit}
+$C_\ell$ の絶対値を間違える原因は、たいてい次のどれかである。1つずつ、この本のどこで決まったかを確かめておく。
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+点検すること & 本書での扱い & 間違えたときのずれ \\
+\midrule
+$\Theta_\ell$ は $\cR$ の何倍か & 初期条件 \eqref{eq:ic} が $\cR=1$ & $\Psi=1$ と混同すると下に示す倍率 \\
+展開の $(2\ell+1)$ & \eqref{eq:multipole} の側に置く & $(2\ell+1)^2$ 倍 \\
+$(-\iu)^\ell$ & 同上。$\Theta_\ell$ は実数 & 絶対値には影響しない \\
+全体の $4\pi$ & \eqref{eq:cl} で導出 & \\
+$\cP_\cR$ と $P_\cR$ & $P_\cR=2\pi^2\cP_\cR/k^3$ & $\ell$ によって変わる \\
+$\Delta T/T$ か $\Delta T$ か & 最後に $T_{\rm CMB}^2$ を掛ける & $7.4\times10^{12}\muKK$ 倍 \\
+\bottomrule
+\end{tabular}
+\end{center}
+1行目は、$\Psi=1$ から解いた転送関数に $\cP_\cR$ を掛けてしまう間違いである。\eqref{eq:R_ini} の
+$\cR/|\Psi|=\frac32+\frac25f_\nu=\val{R-over-Psi}$ を忘れることになり、$C_\ell$ は \val{R-over-Psi-sq} 倍大きくなる。
+\code{spectrum.\_R\_ini} は、初期値の $\Phi$ と全成分の速度から $\cR$ を計算し直して割っている。値が 1 になることは
+テストで確認している。最後の確認は、別に書かれたコード CLASS と第1ピークの高さが 1\% 以内で一致することである（\S\ref{sec:class}）。
+
+\section{偏光のスペクトル}
+$E$ モードの転送関数 \eqref{eq:los_E} も同じ初期値 $\cR(\vk)$ に比例するので、\eqref{eq:cl} の導出がそのまま使える。
+\begin{equation}
+  C_\ell^{XY}=4\pi\int_0^\infty\frac{\dd k}{k}\,\cP_\cR(k)\,\Theta^X_\ell(k)\,\Theta^Y_\ell(k),\qquad XY\in\{TT,TE,EE\} .
+  \label{eq:cl_xy}
+\end{equation}
+$TE$ は2つの場の相関なので負にもなる。スカラー型のゆらぎは $B$ モードを作らず、$C_\ell^{TB}=C_\ell^{EB}=0$ は鏡像対称性から従う。
+
+\section{cosmic variance}
+\label{sec:cv}
+\contract{S11.3}
+空は1つしかない。$C_\ell$ を推定するには、同じ $\ell$ の $2\ell+1$ 個の $a_{\ell m}$ を平均するしかない。
+\begin{equation}
+  \hat C_\ell=\frac{1}{2\ell+1}\sum_m|a_{\ell m}|^2,\qquad\langle\hat C_\ell\rangle=C_\ell .
+\end{equation}
+$a_{\ell m}$ がガウス分布に従うなら、Wick の定理（付録\ref{app:gaussian}）から
+$\langle|a_{\ell m}|^2|a_{\ell m'}|^2\rangle=C_\ell^2(1+\delta_{mm'}+\delta_{m,-m'})$ となる。最後の項は、温度が実数で
+$a_{\ell,-m}=(-1)^ma^*_{\ell m}$ となるために現れる。$m,m'$ で和を取ると
+\begin{equation}
+  \mathrm{Var}(\hat C_\ell)=\frac{C_\ell^2}{(2\ell+1)^2}\sum_{mm'}\left(\delta_{mm'}+\delta_{m,-m'}\right)=\frac{2}{2\ell+1}C_\ell^2
+  \;\Longrightarrow\;\frac{\Delta C_\ell}{C_\ell}=\sqrt{\frac{2}{2\ell+1}} .
+  \label{eq:cv}
+\end{equation}
+これを \textbf{cosmic variance}\index{cosmic variance}という。装置をどれだけ良くしても減らない。$\ell=2$ では 63\%、
+$\ell=1000$ でも1つの $\ell$ あたり 3\% 残る。幅 $\Delta\ell$ でまとめれば $1/\sqrt{\Delta\ell}$ で減り、
+空の一部 $f_{\rm sky}$ しか見えなければ $1/\sqrt{f_{\rm sky}}$ で増える。
+
+\cmbfig{NB5_03_cosmic_variance}{基準宇宙の $\mathcal D_\ell$ と cosmic variance の帯。低い $\ell$ では帯が広く、理論の細かい違いを
+区別できない。後期 ISW、曲率、再電離の低 $\ell$ での効果がすべてこの帯の中にあることが、第\ref{ch:params}章の縮退の話につながる。}
+
+\section{角度と多重極}
+\label{sec:theta_ell}
+$Y_{\ell m}$ は天球を1周する間に $\ell$ 回ほど符号を変えるので、山から谷までの角度は $\theta\simeq\pi/\ell$（$180^\circ/\ell$）である。
+音地平線を見込む角
+\begin{equation}
+  \theta_*=\frac{r_s(x_*)}{\chi_*},\qquad 100\,\theta_*=\val{theta-star-100}\quad(\theta_*=\val{theta-star-deg}^\circ)
+  \label{eq:theta_star}
+\end{equation}
+に対応する多重極は $\ell_A\equiv\pi/\theta_*=\val{l-acoustic}$ である。CMB の観測で最も正確に測れる量で、
+Planck は 0.03\% の精度で決めている。
+
+\cmbfig[0.72]{SCH_12_acoustic_geometry}{音地平線の見込み角。最終散乱面の上の長さ $r_s$ を、距離 $\chi_*$ から見る。
+三角測量と同じで、長さを物理から計算し角度を測れば、距離（つまり宇宙の膨張の歴史）が分かる。}
+
+ハッブル長 $c/\Hc_*$ を同じように見込むと $\ell=\val{l-horizon}$ になる。これより小さい $\ell$（大きい角度）では、
+再結合までに因果的なつながりがなく、初期ゆらぎの統計がそのまま残る。
+
+\section{基準宇宙のスペクトル}
+\cmbfig{NB5_01_planck}{基準宇宙の $\mathcal D_\ell^{TT}$ と Planck 2018 の測定値。理論線は \code{cmbcore}（$\tau=0.054$）で、
+パラメータは Planck の最適値に固定し、この図ではフィットしていない。下段は残差。山と谷の位置は一致する。
+$\ell\gtrsim700$ で測定値が低いのは、\code{cmbcore} に入れていないレンズ効果とヘリウムのためで、両方を入れた CLASS との比（橙）と重なる。}
+
+山は $\ell=\val{l1-peak},\val{l2-peak},\val{l3-peak}$ に並び、第1ピークの高さは $\val{Dl-peak1-uK2}\muKK$ である（再電離なし）。
+スライドでは、手計算の見積もりに比べて「本物はやや右寄りで、もっと高い」と述べられていた。違いの中身は、
+見積もりで省いた放射による駆動（\S\ref{sec:driving}）、早期 ISW、そしてニュートリノである。すべてを入れた本書の計算では
+ずれは残らない。
+
+\cmbfig{NB5_05_polarization}{温度と偏光のスペクトル $TT,\ TE,\ EE$。$EE$ の山は $TT$ の谷の近くに来る。偏光は四重極から生じ、
+四重極は流体の速度に比例し、速度は密度と $1/4$ 周期ずれるからである。$TE$ は両者の積なので2倍の細かさで振動する。}
+
+\paragraph{まとめ}
 \begin{itemize}
-  \item $C_\ell$ 公式\eqref{eq:cl} を $a_{\ell m}$ の統計から導いた。
-  \item $\mathcal R_{\rm ini}=1$ 規格化を確立し、CLASS 一致で検証（第\ref{ch:ch14_numerics}章）。
-  \item cosmic variance $\sqrt{2/(2\ell+1)}$ を導いた。
+\item $\langle a_{\ell m}a^*_{\ell'm'}\rangle=C_\ell\delta_{\ell\ell'}\delta_{mm'}$ から \eqref{eq:cl} を導いた。係数は $4\pi$、転送関数は $\cR=1$ あたりで測る。
+\item 1つの空から推定する限り、$\sqrt{2/(2\ell+1)}$ の誤差が残る。
+\item 音地平線の見込み角 $\theta_*$ が山の間隔 $\ell_A=\pi/\theta_*$ を決める。
 \end{itemize}
 
+\FloatBarrier
 \paragraph{演習}
-(1) 式\eqref{eq:cl} の $4\pi$ の由来を $a_{\ell m}$ の展開から追え。
-(2) NB5 で $\mathcal D_\ell$ を Planck 点と重ね、$\ell_1$ を読み取れ。
-(3) $\ell=2$ の cosmic variance を百分率で求めよ。
+\begin{enumerate}
+\item $\langle(\Delta T/T)^2\rangle$ を $\ell=2$〜1500 の $\mathcal D_\ell$ から見積もれ（NB5 の CSV を使う）。$\sqrt{\ }$ を取ると何 $\mu$K か。
+\item 幅 $\Delta\ell=30$ でまとめ、空の 60\% を使うとき、$\ell=100,\ 1000$ での cosmic variance はそれぞれ何\%か。
+Planck の誤差棒と比べ、どの $\ell$ まで cosmic variance が支配的かを述べよ。
+\item $\ell=1$（双極子）を宇宙論に使わないのはなぜか。
+\item $\langle a_{\ell m}a^*_{\ell'm'}\rangle$ に $\ell\ne\ell'$ の成分が見つかったとすると、何を意味するか。
+\end{enumerate}

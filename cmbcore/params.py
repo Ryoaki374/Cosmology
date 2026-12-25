@@ -33,7 +33,8 @@ class Params:
     n_s: float = 0.965
     A_s: float = 2.1e-9
     k_pivot: float = 0.05                     # [1/Mpc]
-    tau_reio: float = 0.0                     # 0 disables reionization
+    tau_reio: float = 0.0                     # on/off flag: 0 = no reionization;
+    #                                           the actual tau follows from z_reio
     Yp: float = 0.0                           # helium fraction (default off)
 
     # Optional toy hooks for chapter 13 / NB6.
@@ -115,23 +116,35 @@ class Params:
         """Planck-2018-near fiducial cosmology (``00_README.md`` §3.2).
 
         Minimal-construction defaults: no helium, massless neutrinos, no
-        reionization, no polarization.
+        reionization.
         """
         return cls()
+
+    @classmethod
+    def physical(cls, omega_b: float = 0.0224, omega_c: float = 0.1200,
+                 h: float = 0.674, **kwargs) -> "Params":
+        """Construct from the physical densities :math:`\\Omega_ih^2`.
+
+        Parameter studies vary one of ``omega_b``, ``omega_c``, ``h`` with the
+        others fixed; the dataclass fields are the plain :math:`\\Omega_i`.
+        """
+        return cls(h=h, Omega_b=omega_b / h ** 2, Omega_c=omega_c / h ** 2,
+                   **kwargs)
 
     @classmethod
     def callin2006(cls) -> "Params":
         """Old-WMAP preset used to reproduce the attached slides (``04`` §3.4).
 
-        ``Omega_b=0.046, Omega_m=0.224, h=0.7, massless nu, n_s=1``.
+        ``Omega_b=0.046, Omega_c=0.224, h=0.7, massless nu, n_s=1``. The symbol
+        :math:`\\Omega_m=0.224` of Callin (2006) and of the slides is the *cold
+        dark matter* density: without neutrinos (his default) it gives his
+        :math:`\\Omega_\\Lambda=0.72995` and visibility peak :math:`x=-6.984`.
         """
-        h = 0.7
-        Omega_b = 0.046
-        Omega_m = 0.224
         return cls(
-            h=h,
-            Omega_b=Omega_b,
-            Omega_c=Omega_m - Omega_b,
+            h=0.7,
+            Omega_b=0.046,
+            Omega_c=0.224,
+            T_CMB=2.725,
             n_s=1.0,
             A_s=2.1e-9,
         )

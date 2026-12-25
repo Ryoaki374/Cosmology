@@ -1,65 +1,130 @@
 % 第9章 光子拡散と減衰
-\section{光子拡散と減衰}
-\label{ch:ch09_damping}
+\chapter{光子拡散と減衰}
+\label{ch:damping}
 
-\paragraph{この章で導くこと（入力→出力）}
-強結合展開の次数を上げ（入力）、せん断粘性と熱伝導による拡散減衰（Silk damping）を
-導いて減衰スケール $k_D(\eta)$ を定量化する（出力 S9.1）。これが第\ref{ch:ch12_peaks}章の
-減衰尾を説明する。
+\paragraph{この章の入力と出力}
+入力は第\ref{ch:acoustic}章の強結合展開である。出力は、展開の次の次数から出る減衰率と、減衰の波数 $k_D$（\eqref{eq:kD}）、
+最終散乱面の厚みによるぼかしの見積もりである。
 
-\subsection{平均自由行程とランダムウォークの直観}
-光子は電子と衝突しながらランダムウォークで拡散する。共動拡散長は
-$\lambda_D^2\sim\int\lambda_{\rm mfp}\,c\,dt/a$ のオーダーで、平均自由行程
-$\lambda_{\rm mfp}=1/(n_e\sigma_T a)$ が再結合に向けて伸びるほど拡散が進む。
-スケール $k>k_D\sim1/\lambda_D$ のゆらぎは散乱でならされて消える。
-
-\subsection{強結合1次の系統的展開（導出契約 S9.1）}
-$1/\tau'$ 展開の1次では、0次で消えていた量が $\propto1/\tau'$ で復活する：四重極
-$\Theta_2=-\frac{8}{15}\frac{ck}{\mathcal H\tau'}\Theta_1$（粘性＝せん断、第\ref{ch:ch08_acoustic}章
-式\eqref{eq:tc8_15}）と、$\Theta_1+v_b/3$ のずれ（光子バリオンの滑り＝熱伝導）。これらを
-振動子方程式\eqref{eq:osc} に戻すと、復元項に加えて $\propto k^2/\tau'$ の\emph{摩擦}項が
-生じ、平面波解 $\Theta_0\propto e^{i\int\omega d\eta}$ の分散関係が
+\section{ランダムウォーク}
+光子は散乱のたびに向きを変え、酔歩（random walk）する。1回の共動距離は $\lambda_c=1/(n_e\sigma_Ta)$、共動距離 $\eta$ だけ進む間の
+散乱回数は $N=\eta/\lambda_c$ だから、広がる距離は
 \begin{equation}
-  \omega=\pm c_sk+\frac{i}{2}k^2\!\left[\frac{1}{6(1+R)|\dot\tau|}
-  \Big(\frac{R^2}{1+R}+\frac{16}{15}\Big)\right]
+  \lambda_D\sim\sqrt N\,\lambda_c=\sqrt{\eta\,\lambda_c} .
 \end{equation}
-と虚部を持つ。$e^{i\int\omega d\eta}$ の虚部が振幅減衰 $\exp[-(k/k_D)^2]$ を与え、
-減衰スケールは虚部の積分
+$\lambda_D$ より短い波長のゆらぎは、熱い所と冷たい所の光子が混ざって消える。この減衰を
+\textbf{Silk減衰}\index{Silkけんすい@Silk減衰}と呼ぶ。平均自由行程は地平線よりずっと短くても、
+$\lambda_D$ は両者の相乗平均なので、宇宙論的な長さになる。
+
+\section{強結合の1次}
+\subsection{2つの効果}
+
+\contract{S9.1}
+$1/\dot\tau$ の1次では、(i) 四重極 $\Theta_2=-\frac8{15}\frac{k}{\dot\tau}\Theta_1$（流れの速度差をならす\textbf{粘性}）と、
+(ii) 光子とバリオンの速度のずれ（熱が流体の中を伝わる\textbf{熱伝導}）が現れる。
+減衰は速い振動に効くので、重力、膨張、$\Rs$ の変化は無視し、すべての量が $\e^{\iu\int\omega\,\dd\eta}$ に比例するとおく。
+
+\subsection{速度のずれ}
+\eqref{eq:osc_c} から $3\Theta_1+v_b=\dfrac{\Rs}{\dot\tau}\dot v_b=\dfrac{\iu\omega\Rs}{\dot\tau}v_b$。これを逐次代入し、2次まで残すと
 \begin{equation}
-  \frac{1}{k_D^2(\eta)}=\int_0^\eta\frac{d\eta'}{6(1+R)\,|\dot\tau|}
-  \left[\frac{R^2}{1+R}+\frac{16}{15}\right],
+  v_b=-3\Theta_1\left[1+\frac{\iu\omega\Rs}{\dot\tau}-\left(\frac{\omega\Rs}{\dot\tau}\right)^2\right].
+\end{equation}
+
+\subsection{分散関係}
+\eqref{eq:osc_b} の散乱項は $\dot\tau(\Theta_1+\frac13v_b)=\left[-\iu\omega\Rs+\dfrac{\omega^2\Rs^2}{\dot\tau}\right]\Theta_1$ となる。
+\eqref{eq:osc_a} からの $\Theta_0=\dfrac{\iu k}{\omega}\Theta_1$ と四重極を入れると、共通因子 $\Theta_1$ が外れて
+\begin{equation}
+  \iu\omega(1+\Rs)=\frac{\iu k^2}{3\omega}+\frac{1}{\dot\tau}\left[\frac{16}{45}k^2+\omega^2\Rs^2\right].
+\end{equation}
+$-\iu\omega$ を掛けて
+\begin{equation}
+  (1+\Rs)\,\omega^2=\frac{k^2}{3}-\frac{\iu\omega}{\dot\tau}\left[\frac{16}{45}k^2+\omega^2\Rs^2\right].
+\end{equation}
+0次は $\omega_0=\pm c_sk$ で、第\ref{ch:acoustic}章の音波である。$\omega=\omega_0+\delta\omega$ として1次を取ると、
+$2(1+\Rs)\,\omega_0\,\delta\omega$ が右辺第2項に等しいから、$\omega_0^2=k^2/[3(1+\Rs)]$ を使って
+\begin{equation}
+  \omega=\pm c_sk+\iu k^2\,\frac{1}{6(1+\Rs)|\dot\tau|}\left[\frac{16}{15}+\frac{\Rs^2}{1+\Rs}\right].
+  \label{eq:dispersion}
+\end{equation}
+虚部が正なので $\e^{\iu\int\omega\,\dd\eta}$ は減衰する。その因子を $\e^{-k^2/k_D^2}$ と書くと
+\begin{equation}
+  \frac{1}{k_D^2(\eta)}=\int_0^\eta\frac{\dd\eta'}{6(1+\Rs)\,n_e\sigma_Ta}\left[\frac{\Rs^2}{1+\Rs}+\frac{16}{15}\right],
+  \qquad |\dot\tau|=n_e\sigma_Ta .
   \label{eq:kD}
 \end{equation}
-で与えられる。最後の括弧の定数 $16/15$ は\textbf{偏光を含めた標準値}で、
-\texttt{cmbcore} はこれを用いる（\texttt{analytic.silk\_scale}）。偏光を無視すると
-四重極（粘性）が小さくなり係数は $8/9$ に減る（減衰が弱まり減衰尾が高く出る）。
-偏光を実装した本書はより強い $16/15$ の減衰を持ち、CLASS の減衰尾と一致する
-（第\ref{ch:ch14_numerics}章・付録E）。
+
+\subsection{係数の確かめ}
+\begin{itemize}
+\item \textbf{次元}: $\dd\eta$ と $1/(n_e\sigma_Ta)$ がどちらも長さなので、$1/k_D^2$ は長さの2乗になる。ランダムウォークの
+$\lambda_D^2\sim\eta\lambda_c$ と同じ形である。
+\item $\Rs\to0$: 第1項（熱伝導）が消え、粘性だけが残る。光子だけの気体では、熱を運ぶのもバリオンに対する流れを作るのも同じ光子なので、
+熱伝導は起きない。
+\item $\Rs\to\infty$: 括弧は $\Rs$ に比例し、$1/(1+\Rs)$ と打ち消し合って一定値 $1/(6n_e\sigma_Ta)$ に近づく。
+重いバリオンの中を光子が拡散する極限である。
+\item \textbf{散乱の扱い}: 粘性の係数は $\Theta_2$ の係数の2倍で決まる。等方散乱なら $\frac45$、角度依存を入れて偏光を
+無視すると $\frac89$、偏光まで入れると $\frac{16}{15}$ である（四重極の係数 $\frac25,\frac49,\frac8{15}$ に対応する）。本書は $\frac{16}{15}$ を使う。
+\end{itemize}
 
 \begin{numreality}
-式\eqref{eq:kD} は \texttt{cmbcore.analytic.silk\_scale} に実装。fiducial で
-\begin{equation}
-  k_D(\eta_*)\approx0.149~\mathrm{Mpc^{-1}}\ (\text{目標}\ 0.14\pm20\%),
-\end{equation}
-を与え、対応する減衰多重極は $\ell_D\sim k_D\chi_*\sim1300$--$1500$。
+\eqref{eq:kD} は \code{analytic.damping\_wavenumber}。$\dd\eta=c\,\dd x/\Hc$、$1/(n_e\sigma_Ta)=c/(|\tau'|\Hc)$ なので、
+$x$ の積分では $c^2/(\Hc^2|\tau'|)$ が掛かる。値は
+\begin{equation*}
+  k_D(x_*)=\val{k-D-star-invMpc}\Mpci,\qquad k_D(x_*-0.15)=\val{k-D-early-invMpc}\Mpci
+\end{equation*}
+で、再結合の間に急に小さくなる。散乱相手の電子が減り、平均自由行程が伸びるからである。
 \end{numreality}
 
-\subsection{可視度幅によるぼかし}
-最終散乱面が有限の厚み $\Delta z\approx80$（第\ref{ch:ch03_recombination}章）を持つため、
-視線方向に異なる位相の振動が重なり、さらに小スケールがならされる（Landau 減衰的）。
-これも $e^{-k^2/k_D^2}$ 型の抑制に寄与する。
+\cmbfig{NB7_04_scales}{共動ハッブル長 $c/\Hc$、音地平線 $r_s$、拡散長 $1/k_D$ の成長。拡散長は音地平線の数十分の1で、
+再結合（縦線）の直前に急に伸びる。3つの長さの順番が、CMB スペクトルの「平ら・山・減衰」の3領域を決める。}
 
-\subsection{数値確認}
-$k=10^4 H_0/c$ のような小スケールでは $\Theta_0$ が急減衰する（NB3）。減衰包絡
-$e^{-(k/k_D)^2}$ とフル数値の振幅は $k\lesssim0.2$~Mpc$^{-1}$ で $20\%$ 以内に一致する
-（NB7, F7.3）。
+\section{最終散乱面の厚みによるぼかし}
+最終散乱面には厚みがある（第\ref{ch:recombination}章）。私たちは、少しずつ違う時刻に散乱された光を足し合わせて見ている。
+可視度関数を共形時間で幅 $\sigma_\eta$ のガウス関数とすると、音波の観測値は
+\begin{equation}
+  \int\frac{\e^{-(\eta-\eta_*)^2/2\sigma_\eta^2}}{\sqrt{2\pi}\,\sigma_\eta}\cos(kc_s\eta)\,\dd\eta
+  =\e^{-k^2c_s^2\sigma_\eta^2/2}\cos(kc_s\eta_*)
+  \label{eq:landau}
+\end{equation}
+となる。位相の違う波が打ち消し合う効果で、これも $\e^{-k^2/\text{一定}}$ の形をとる。
+$\sigma_z=\val{delta-z-visibility}$ は $\sigma_\eta=\val{sigma-eta-Mpc}\Mpc$ に当たり、
+$c_s\sigma_\eta/\sqrt2$ は $1/k_D(x_*)$ と同じくらいの大きさになる。拡散とぼかしは、どちらも平均自由行程が
+波長に近づくことから生じるので、寄与の大きさも近い。
+
+\section{数値解による確認}
+\label{sec:damping_check}
+全方程式の解と、散乱を無限に速くした流体の解（\eqref{eq:osc_a}, \eqref{eq:ideal1}。同じ $\Phi,\Psi$ で動かす）を比べ、
+振幅
+\begin{equation}
+  \mathcal A^2=\left[\Theta_0+(1+\Rs)\Psi\right]^2+3(1+\Rs)\,\Theta_1^2
+\end{equation}
+の比を取ると、重力や駆動の効果が消えて減衰因子だけが残る。
+
+\cmbfig{NB7_03_damping}{減衰因子の数値解（点）と $\e^{-k^2/k_D^2}$（線）。$x_*-0.15$（再結合の直前）では、
+$k<0.2\Mpci$ で \pct{damping-error-early}\% 以内に一致する。$x_*$ では \eqref{eq:kD} が減衰を大きく見積もり、
+$k=0.1\Mpci$ で \pct{damping-error-star-k01}\%、$k=0.2\Mpci$ では約2倍ずれる。}
+
+$x_*$ で合わないのは、\eqref{eq:kD} が「平均自由行程は波長よりずっと短い」という展開の結果だからである。
+光子が離れ始めると $1/|\dot\tau|$ が急に大きくなって積分だけが先に伸びるが、実際の光子は一度の飛行で遠くへ行くだけで、
+何度も散乱されて混ざるわけではない。$k_D(x_*)$ は尾が始まる場所の目安として使い、振幅の計算には使わない。
+
+\cmbfig{NB3_04_scales}{3つの波長の $\Theta_0$。$k=10H_0/c$ は再結合時にもまだ地平線の外で、振動しない。わずかな増加は
+$\Theta_0'=-\Phi'$ によるポテンシャルの低下の写しである。$k=10^4H_0/c$ は拡散長より短く、再結合を待たずに消える。
+Callin (2006) 系の標準計算の再現。}
+
+\section{対応する多重極}
+波数を多重極に直すと $\ell_D=k_D\chi_*=\val{l-D}$ となる（$k_D(x_*)$ を使った場合）。スペクトルは振幅の2乗なので
+$\e^{-2(\ell/\ell_D)^2}$ となり、$\ell=\ell_D/\sqrt2=\val{l-D-power}$ で $1/\e$ になる。文献で「減衰は $\ell\simeq1300$〜$1500$ から」と
+言うときは、こちらの定義が多い。どちらの定義かを添えないと、同じ物理が 4 割違う数字になる。
 
 \paragraph{まとめ}
-拡散減衰スケール $k_D$\eqref{eq:kD} を導き、$k_D\approx0.149$~Mpc$^{-1}$ を数値確認した。
-偏光を含めた係数 $16/15$ を用い、減衰尾は CLASS と一致する（偏光無視なら $8/9$ で
-減衰不足となり減衰尾が高く出る）。
+強結合展開の1次から、音波の減衰因子 $\e^{-k^2/k_D^2}$ を導いた。再結合の直前までは数値解と1割以内で合い、
+$x_*$ では展開が破れる。最終散乱面の厚みによるぼかしも同じ程度に効く。
 
+\FloatBarrier
 \paragraph{演習}
-(1) 式\eqref{eq:kD} の次元を確認せよ。
-(2) NB7 で $e^{-(k/k_D)^2}$ と数値振幅を重ね、ずれが出る $k$ を同定せよ。
-(3) $\ell_D=k_D\chi_*$ を数値で求め減衰尾の落ち始めと比べよ。
+\begin{enumerate}
+\item 四重極の係数を $\frac8{15}$ から $\frac49$（偏光なし）に変えると、$\Rs=0.6$ での減衰率は何\%変わるか。
+\item NB3 で $k=3000H_0/c$ のモードを計算し、$x_*$ までの振動回数と減衰の様子を、$k=1000$ と $10^4H_0/c$ の間として説明せよ。
+\item NB7 の $k_D$ の計算で $\frac{16}{15}$ を $\frac89$ に替え、$k_D(x_*)$ の変化を1問目の答えと比べよ。
+\item ヘリウムを入れると、$n_e$ は（水素が中性化する時期に）約 $Y_p$ の割合だけ減る。$k_D$ はどちらへ、何\%動くか。
+\end{enumerate}

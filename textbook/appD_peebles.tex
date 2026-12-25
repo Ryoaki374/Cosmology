@@ -1,34 +1,77 @@
 % 付録D Peebles方程式の導出詳細
-\section*{付録D\quad Peebles方程式の導出詳細}
-\addcontentsline{toc}{section}{付録D\quad Peebles方程式の導出詳細}
+\chapter{Peebles方程式の導出詳細}
+\label{app:peebles}
 
-\paragraph{三準位原子}
-水素を「連続（自由）・第一励起 $n=2$・基底 $n=1$」の三準位で近似する。基底への直接
-再結合は即再電離する光子を出すため無効で、正味の再結合は $n=2$ を経由する。$n=2$ から
-基底へ落ちる経路は (i) $2s\to1s$ 二光子崩壊 $\Lambda_{2s\to1s}=8.227~\mathrm{s^{-1}}$、
-(ii) Ly$\alpha$ 光子の宇宙膨張による赤方偏移脱出 $\Lambda_\alpha$、の二つ。
+\section{3準位の模型}
+水素を、連続状態（電離）、$n=2$、$n=1$ の3つで表す。基底状態への直接再結合は、すぐ隣の原子を電離できる光子を出すので、
+差し引きの効果がない。だから電子は必ず $n\ge2$ に捕まり、$n=2$ から基底状態へ落ちる。
+$n=2$ から先の出口は次の2つである。
+\begin{enumerate}
+\item $2s\to1s$ の2光子放出。率 $\Lambda_{2s\to1s}=8.227~\mathrm{s^{-1}}$。1つの光子で運べない角運動量を2つで分けるので遅い。
+出た光子はどちらも $\epsilon_0$ の $\frac34$ より小さいエネルギーなので、二度と基底状態の水素を励起しない。
+\item $2p\to1s$ で出た Ly$\alpha$ 光子が、次の水素に吸収される前に赤方偏移で共鳴線からはずれる。率 $\Lambda_\alpha$。
+\end{enumerate}
+基底状態から出た光子が抜け出せないため、この出口が全体の速さを決める。
 
-\paragraph{case-B 再結合係数}
-基底への直接再結合を除いた実効再結合係数（case-B）はフィット式
+\section{$n=2$ の準平衡}
+$n=2$ には $2s$（状態の数 2）と $2p$（同 6）がある。衝突と放射で混ざり合い、数の比は $n_{2p}=3n_{2s}$ に保たれるとする。
+以下、率はすべて「$2s$ の原子1個あたり」で数える。連続状態から $n=2$ へ $n_{\rm H}^2\alpha^{(2)}X_e^2$ の率で入り、
+光電離で $\beta^{(2)}n_{2s}$、2つの出口から $\Lambda\,n_{2s}$、$\Lambda\equiv\Lambda_{2s\to1s}+\Lambda_\alpha$ の率で出て行く。
+出口の逆、$1s$ から $n=2$ への励起の率は、熱平衡で出入りが釣り合うことから
+$\Lambda\,n_{2s}^{\rm eq}$、$n_{2s}^{\rm eq}=n_{1s}\,\e^{-3\epsilon_0/4\kB T_b}$ となる（$1s$ と $2s$ は状態の数が等しい）。
+$n=2$ を出入りする流れは膨張よりずっと速いので、釣り合っているとおく。
 \begin{equation}
-  \alpha^{(2)}(T_b)=\frac{8}{\sqrt{3\pi}}\sigma_Tc\sqrt{\frac{\epsilon_0}{k_BT_b}}\,
-  \phi_2(T_b),\qquad \phi_2=0.448\ln\!\frac{\epsilon_0}{k_BT_b},
+  n_{\rm H}^2\alpha^{(2)}X_e^2-\beta^{(2)}n_{2s}=\Lambda\,(n_{2s}-n_{2s}^{\rm eq})
+  \;\Longrightarrow\;
+  n_{2s}=\frac{n_{\rm H}^2\alpha^{(2)}X_e^2+\Lambda\,n_{2s}^{\rm eq}}{\Lambda+\beta^{(2)}} .
 \end{equation}
-で与えられる。光イオン化係数 $\beta=\alpha^{(2)}(m_ek_BT_b/2\pi\hbar^2)^{3/2}
-e^{-\epsilon_0/k_BT_b}$、および $n=2$ からの $\beta^{(2)}=\beta\,e^{3\epsilon_0/4k_BT_b}$。
-
-\paragraph{Ly$\alpha$ 脱出（Sobolev）と $C_r$}
-膨張による Ly$\alpha$ 脱出率は
-$\Lambda_\alpha=H\frac{(3\epsilon_0)^3}{(8\pi)^2(\hbar c)^3 n_{1s}}$
-（$n_{1s}=(1-X_e)n_H$）。$n=2$ 準位の準平衡を仮定すると、基底へ到達する割合
-（Peebles 係数）は
+これを再結合の正味の率に入れると
 \begin{equation}
-  C_r=\frac{\Lambda_{2s\to1s}+\Lambda_\alpha}{\Lambda_{2s\to1s}+\Lambda_\alpha+\beta^{(2)}},
+  -n_{\rm H}\frac{\dd X_e}{\dd t}=n_{\rm H}^2\alpha^{(2)}X_e^2-\beta^{(2)}n_{2s}
+  =\frac{\Lambda}{\Lambda+\beta^{(2)}}\left[n_{\rm H}^2\alpha^{(2)}X_e^2-\beta^{(2)}n_{2s}^{\rm eq}\right].
 \end{equation}
-となり、これを速度方程式に掛けて第\ref{ch:ch03_recombination}章の Peebles 方程式
-\eqref{eq:peebles} を得る。$C_r\to1$ で再結合律速、$C_r\ll1$ で光イオン化が平衡を保つ。
+$n=2$ の原子はごく少ないので $n_{1s}\simeq(1-X_e)n_{\rm H}$。$\beta\equiv\beta^{(2)}\e^{-3\epsilon_0/4\kB T_b}$、$\dd t=\dd x/H$ とすると
+\begin{equation}
+  \frac{\dd X_e}{\dd x}=\frac{C_r}{H}\left[\beta(1-X_e)-n_{\rm H}\alpha^{(2)}X_e^2\right],\qquad
+  C_r=\frac{\Lambda_{2s\to1s}+\Lambda_\alpha}{\Lambda_{2s\to1s}+\Lambda_\alpha+\beta^{(2)}}
+\end{equation}
+となり、\eqref{eq:peebles} が出た。
 
-\paragraph{数値上の注意}
-$\beta^{(2)}$ は $\beta$ に $e^{3\epsilon_0/4k_BT_b}$ を掛けた解析合成形で実装し、
-$e^{-\epsilon_0/k_BT_b}$ のアンダーフローと相殺させる（\texttt{cmbcore.recombination}）。
-$T_b=T_\gamma$ 近似を用い、その差は\textbf{数値の現実}枠で言及する。
+\section{詳細釣り合い}
+熱平衡では、再結合と電離の率が等しく、$X_e$ は Saha の式 \eqref{eq:saha} の値になる。\eqref{eq:peebles} の括弧を 0 とおくと
+$\dfrac{X_e^2}{1-X_e}=\dfrac{\beta}{n_{\rm H}\alpha^{(2)}}$ なので、\eqref{eq:saha} と比べて
+\begin{equation}
+  \beta=\alpha^{(2)}\left(\frac{m_e\kB T_b}{2\pi\hbar^2}\right)^{3/2}\e^{-\epsilon_0/\kB T_b}
+\end{equation}
+でなければならない。電離の断面積を別に計算しなくても、再結合係数だけから決まる。
+
+\section{再結合係数}
+$n\ge2$ の各準位への再結合の和（case B）は、水素の光電離断面積から計算できる。本書は、和を $1\%$ 程度の精度で表した
+フィット式 \eqref{eq:alpha2} を使う。$\sqrt{\epsilon_0/\kB T_b}$ は、遅い電子ほど陽子に長くとどまって捕まりやすいことを、
+対数 $\phi_2$ は、高い準位まで足し合わせた効果を表す。
+
+\section{Ly$\alpha$ 光子の逃げ出し}
+Ly$\alpha$ 線の幅の中にいる光子が、平均何回吸収されるかを数える。赤方偏移だけで線の幅 $\Delta\nu$ を横切る時間は
+$\Delta\nu/(H\nu_\alpha)$、吸収の率は $n_{1s}\,\sigma(\nu)\,c$ なので、線を横切る間の光学的厚みは、断面積の積分
+$\int\sigma\,\dd\nu=\dfrac{g_{2p}}{g_{1s}}\dfrac{\lambda_\alpha^2}{8\pi}A_{2p1s}$（$A$ は自然放出率、$g_{2p}/g_{1s}=3$）を使って
+\begin{equation}
+  \tau_{\rm S}=\frac{n_{1s}c}{H\nu_\alpha}\int\sigma\,\dd\nu=\frac{3\lambda_\alpha^3A_{2p1s}n_{1s}}{8\pi H}
+\end{equation}
+となる（Sobolev の光学的厚み）。線の形によらないのが要点である。再結合期には $\tau_{\rm S}\gg1$ で、
+生まれた光子が線から抜け出す確率は $(1-\e^{-\tau_{\rm S}})/\tau_{\rm S}\simeq1/\tau_{\rm S}$ である。
+$2p$ の原子1個あたりの率は $A_{2p1s}/\tau_{\rm S}$ で、$n_{2p}=3n_{2s}$ だから、$2s$ の原子1個あたりに直すと3倍して
+\begin{equation}
+  \Lambda_\alpha=3\,\frac{A_{2p1s}}{\tau_{\rm S}}=\frac{8\pi H}{\lambda_\alpha^3\,n_{1s}} .
+\end{equation}
+自然放出率 $A$ が消えた。逃げ出す速さを決めるのは原子の性質ではなく、膨張の速さと、波長の3乗の体積にある水素の数である。
+$\lambda_\alpha=\dfrac{2\pi\hbar c}{\frac34\epsilon_0}=\dfrac{8\pi\hbar c}{3\epsilon_0}$ を入れると
+\begin{equation}
+  \Lambda_\alpha=\frac{8\pi H}{n_{1s}}\,\frac{(3\epsilon_0)^3}{(8\pi)^3(\hbar c)^3}=\frac{H\,(3\epsilon_0)^3}{(8\pi)^2(\hbar c)^3\,n_{1s}},
+\end{equation}
+\eqref{eq:Lalpha} である。
+
+\section{模型の限界}
+本書の模型は、(i) $n\ge3$ の準位が $n=2$ と平衡にあるとし、(ii) $T_b=T_\gamma$ とし、(iii) ヘリウムを入れない。
+多くの準位を追う計算と比べると、再結合の主要部では\pct{xe-class-main}\%以内で合うが、残留電離度は \pct{xe-class-z700}〜\pct{xe-class-z100}\% 大きい。
+$z\lesssim150$ では、バリオンが光子より冷たくなるので再結合がさらに進むはずだが、(ii) のために反映されない。
+CMB の温度への影響は小さく、低い $\ell$ の偏光にだけ現れる（\S\ref{sec:class}）。

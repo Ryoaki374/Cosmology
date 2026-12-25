@@ -1,116 +1,421 @@
 % 第13章 パラメータ依存性の定量分析
-\section{パラメータ依存性の定量分析}
-\label{ch:ch13_params}
+\chapter{パラメータ依存性の定量分析}
+\label{ch:params}
 
-\paragraph{この章で導くこと（入力→出力）}
-各パラメータを fiducial から動かしたときの $C_\ell$ 応答を、(i) 物理機構、
-(ii) 解析スケーリング、(iii) 数値（NB6 の図と\%表）の3点セットで与える。要求仕様
-（README §1.4）の必須トピック $\tau$・$z_*$・$z_{\rm re}$・$\sum m_\nu$ を扱う。
+\paragraph{この章の入力と出力}
+入力は、パラメータ $p$ から $C_\ell$ を計算するこれまでの道具である。出力は、$p$ を動かしたときの応答を、
+機構・解析式・数値の3つで説明したもの、そして「CMB だけで何が決まり、何が決まらないか」の表である。
+新しい導出は、再電離による抑制 \eqref{eq:reion_supp}、$\tau(z_{\rm re})$ の式 \eqref{eq:tau_zre}、
+再結合期への応答 \eqref{eq:dlnl_dlnz}、質量のあるニュートリノの方程式 \eqref{eq:mnu_hier} である。
 
-\subsection{方法論}
-応答は比 $C_\ell^{\rm new}/C_\ell^{\rm fid}$ または対数微分
-$\partial\ln C_\ell/\partial\ln p$ で測る。何を固定するか（$\theta_*$ 固定 vs $h$ 固定）の
-宣言が本質的である。本書の自前計算は \texttt{scripts/make\_param\_study.py}、
-質量ニュートリノは背景を自前実装し（\texttt{massive\_nu.py}）、摂動の自由流は CLASS と
-照合する。
-
-\subsection{$A_s,n_s$}
-原始スペクトル $\mathcal P_\mathcal R=A_s(k/k_{\rm pivot})^{n_s-1}$ は線形に転送されるので、
-$C_\ell\propto A_s$ で全体振幅を一様にスケールする（ただし観測量は $A_se^{-2\tau}$ の組で、
-$\tau$ と縮退する）。$n_s$ は $k_{\rm pivot}=0.05~\mathrm{Mpc^{-1}}$（$\ell\sim700$ 付近に
-対応）まわりでスペクトルを傾け、$n_s<1$ なら大スケール（低 $\ell$）を持ち上げ小スケール
-（高 $\ell$）を下げる。対数微分は $\partial\ln C_\ell/\partial n_s=\ln(k_\ell/k_{\rm pivot})$
-（$k_\ell\approx\ell/\chi_*$）でシーソー状。\textbf{観測との含意}: $A_s$ 単独は $\tau$ と
-縮退し、低 $\ell$ EE（再電離バンプ）で破る。
-
-\subsection{$\Omega_bh^2$（バリオン）}
-バリオンを増やすと荷重 $R=3\rho_b/4\rho_\gamma$ が上がり、(i) 振動のゼロ点シフト
-$-(1+R)\Psi$ が深くなって\textbf{圧縮側（奇数）ピークが増強}、奇偶非対称
-$H_1/H_2,H_3/H_2$ が拡大（第\ref{ch:ch12_peaks}章）；(ii) 音速 $c_s=c/\sqrt{3(1+R)}$ が
-下がり音地平線 $r_s$ が縮むので\textbf{ピークがわずかに高 $\ell$ 側}へ；(iii) $n_e$ 増で
-拡散長 $k_D^{-1}$ が縮み\textbf{減衰尾がやや高め}に残る。\textbf{含意}: 奇偶比は $\Omega_bh^2$ の
-ほぼ純粋なプローブで、BBN と独立に測れる。
-
-\subsection{$\Omega_mh^2$（物質）}
-物質を増やすと等密度 $a_{\rm eq}=\Omega_{r0}/\Omega_{m0}$ が早まる。再結合が物質優勢の
-奥に入るので、(i) 放射優勢期に減衰するポテンシャル $\Phi$ の駆動（radiation driving、
-第\ref{ch:ch08_acoustic}章）が弱まり\textbf{第一ピーク高が下がる}；(ii) early ISW
-（等密度直後の $\Phi$ 残留減衰）も減る；(iii) $\chi_*$ と $r_s$ が変わり $\theta_*$ も動く。
-\textbf{含意}: 第一ピーク高（駆動）と $\theta_*$ の組で $\Omega_mh^2$ と $\Omega_bh^2$ を
-分離できる。
-
-\subsection{$\Omega_\Lambda$・曲率（幾何縮退）}
-$\Lambda$ と曲率 $\Omega_k$ は再結合期の物理を変えず、\emph{距離} $\chi_*$ だけを変える。
-$100\theta_*=r_s^*/\chi_*$ を一定に保つ $(\Omega_\Lambda,\Omega_k)$ の線上では一次 $C_\ell$
-（$\ell\gtrsim30$）がほぼ不変——これが\textbf{幾何学的縮退}である。破れるのは (i) late ISW
-（$\Lambda$ 優勢期の $\Phi$ 減衰）が効く $\ell\lesssim30$ と、(ii) レンズ・$H_0$ 直接測定・
-BAO との組合せのみ。\textbf{含意}: CMB 単独では $\Omega_\Lambda$ と $\Omega_k$ は縮退し、
-外部データで破る。
-
-\subsection{光学的厚み $\tau$ と再電離 $z_{\rm re}$（導出契約 S13.1）}
-再電離後の散乱で $\ell\gtrsim30$ の全ピークが一様に $e^{-2\tau}$ で抑制される。
-地平線スケールを超える低 $\ell$ は抑制されない。\texttt{cmbcore} の tanh 再電離
-（$z_{\rm re}=8$, $\tau=0.069$）で（図 F6.4）:
+\section{応答の測り方}
+\label{sec:method}
+パラメータを変えたスペクトルは、基準との比 $C_\ell/C_\ell^{\rm fid}$ で見る。微小な変化には対数微分
 \begin{equation}
-  \frac{\Delta\mathcal D_{500}}{\mathcal D_{500}}=-12.89\%
-  \quad\text{vs}\quad e^{-2\tau}-1=-12.91\%,
+  R_p(\ell)\equiv\frac{\partial\ln\mathcal D_\ell}{\partial\ln p}
+  \label{eq:response}
 \end{equation}
-と\textbf{$0.1\%$ 以内で一致}する（仕様 F6.4 合格）。瞬間再電離では
-$\tau(z_{\rm re})$ が解析式で与えられ、$z_{\rm re}=7.7\Rightarrow\tau\approx0.054$。
-$A_se^{-2\tau}$ の縮退は偏光 EE 再電離バンプ（付録E、振幅 $\propto\tau^2$）で破れる。
-
-\subsection{再結合期 $z_*$ のずれ（導出契約）}
-原始ヘリウム量・微細構造定数・エネルギー注入により $z_*$ がずれる思考実験。
-\texttt{Recombination(recomb\_shift)} で Peebles 係数の温度引数を一括スケールすると
-（$T_b\times1.05$、図 F6.6）、
+を使う。NB6 は $p$ を $\pm2\%$, $\pm4\%$ のように等間隔 $h$（$\ln p$ の刻み）で動かした4点から、4次精度の差分
 \begin{equation}
-  z_*:1082\to1032,\qquad \ell_1:220\to210,
+  R_p\simeq\frac{-f_{+2}+8f_{+1}-8f_{-1}+f_{-2}}{12h},\qquad f_i=\ln\mathcal D_\ell(\ln p+ih)
+  \label{eq:stencil}
 \end{equation}
-すなわち $z_*$ が下がると $r_s$ が伸び $\theta_*$ が増し $\ell_1$ が低 $\ell$ へ動く
-（$\ell_1\propto1/\theta_*$）。可視度幅の変化は減衰尾にも効く。
+で計算し、2点だけの差分と比べて誤差を確かめている。
 
-\subsection{ニュートリノ質量 $\sum m_\nu$（導出契約 S13.2）}
-非相対論化は $z_{\rm nr}\simeq1890\,(m_\nu/\mathrm{eV})$ で、$\sum m_\nu\lesssim0.6$~eV
-では再結合時はほぼ相対論的。一次効果は (a) $\theta_*$・$\chi_*$ を通じた背景幾何、
-(b) 後期 ISW、(c) レンズ平滑化の減少、(d) 物質パワー抑制 $\Delta P/P\approx-8f_\nu$
-（自由流長）。
+もっと大事なのは、\textbf{何を固定したか}を必ず書くことである。本章では、断らない限り $\omega_b=\Omega_{b0}h^2$、
+$\omega_c=\Omega_{c0}h^2$、$h$、$A_s$、$n_s$、$\tau$ を独立変数にとり、動かすもの以外を固定する。平坦なので
+$\Omega_{\Lambda0}$ は残りから決まる。$h$ の代わりに観測で精密に決まっている $\theta_*$ を固定することもある。
+その場合は $h$ が一緒に動く。同じ「$\sum m_\nu$ を増やす」でも、固定するものが違えば結果は別物になる。
 
-\texttt{cmbcore} は\textbf{質量ニュートリノの背景を厳密に実装}する
-（\texttt{massive\_nu.py}）。共動運動量 $q$ の Fermi--Dirac 分布
-$f_0(q)=[e^{q c/k_BT_\nu}+1]^{-1}$（$T_\nu=(4/11)^{1/3}T_{\rm CMB}$）に対し、共動エネルギー
-$\varepsilon=\sqrt{(qc)^2+(amc^2)^2}$ を運動量積分してエネルギー密度を得る。無次元
-$x\equiv qc/k_BT_\nu$、$y(a)\equiv amc^2/k_BT_\nu$ とおくと
+山の特徴を表す5つの数、$\ell_1,\ H_1,\ H_2/H_1,\ H_3/H_1,\ \mathcal D_{1400}/H_1$ を追う
+（\code{analytic.spectrum\_features}）。
+
+\section{振幅と傾き $A_s,\ n_s$}
+\label{sec:As_ns}
+方程式は線形なので $C_\ell\propto A_s$ は厳密に成り立ち、形は変わらない。傾きは \eqref{eq:PR}, \eqref{eq:cl} から
 \begin{equation}
-  \frac{\rho_{\rm ncdm}(a)}{\rho_{\rm crit,0}}
-  =A\,a^{-4}\!\int_0^\infty\! x^2\sqrt{x^2+y(a)^2}\,f_0(x)\,dx,
-  \qquad
-  A=\frac{N_{\rm ncdm}\,(7/8)(4/11)^{4/3}\Omega_{\gamma0}}{\int_0^\infty x^3 f_0\,dx},
-  \label{eq:rho_ncdm}
+  \frac{\partial\ln C_\ell}{\partial n_s}\simeq\ln\frac{\ell}{k_{\rm p}\chi_*},\qquad k_{\rm p}\chi_*=\val{l-pivot}
 \end{equation}
-規格化 $A$ は相対論極限（$y\to0$、$\sqrt{x^2+y^2}\to x$）で1質量種が1無質量種
-$(7/8)(4/11)^{4/3}\Omega_{\gamma0}a^{-4}$ に一致するよう定めた（$\int x^3f_0=7\pi^4/120$）。
-非相対論極限（$y\gg1$）では $\sqrt{x^2+y^2}\to y\propto a$ なので積分が $\propto a$ となり
-$\rho_{\rm ncdm}\propto a^{-3}$（物質的）へ移行する。今日の値は
-$\Omega_{\rm ncdm}h^2\approx\sum m_\nu/93~\mathrm{eV}$ を再現し、平坦条件で
-$\Omega_\Lambda$ が減るため $H(z)$ と距離が変わる（$h$ 固定で
-$\sum m_\nu=0.06/0.12/0.30$~eV に対し $\Omega_\Lambda{:}\,0.686\!\to\!0.684\!\to\!0.679$、
-$100\theta_*{:}\,1.034\!\to\!1.040$）。$\mathcal H$ には
-$E=(\mathcal H/H_0)^2$ の項 $a^2\rho_{\rm ncdm}/\rho_{\rm crit,0}$ として入る。
+となる。$\ell\simeq700$ を軸に、$n_s$ を上げれば右が上がり左が下がる。
+
+\cmbfig{NB6_01_ns}{$n_s$ を変えたスペクトルと基準との比。比は $\ell=k_{\rm p}\chi_*$ でほぼ 1 になり、そのまわりで回転する。}
+
+\paragraph{観測での縮退} 広い範囲の $\ell$ を使えば $n_s$ はよく決まる。ただし減衰の尾を変えるもの（ヘリウム、$N_{\rm eff}$）とは
+混ざる。$A_s$ は $\tau$ と縮退する（\S\ref{sec:tau}）。
+
+\section{バリオン密度 $\Omega_{b0}h^2$}
+\label{sec:omega_b}
+\paragraph{機構と解析式}
+$\omega_b$ を増やすと3つのことが起こる。
+\begin{enumerate}
+\item $\Rs\propto\omega_b$ が増え、振動の中心が圧縮側へずれる（\eqref{eq:odd_even}）。奇数番の山が高く、偶数番が低くなる。
+\item 音速 $c_s\propto(1+\Rs)^{-1/2}$ が下がり、$r_s$ が縮む。山は右へ動く。
+\item 電子が増えて平均自由行程が短くなり、$k_D$ が大きくなる。減衰は弱まる。
+\end{enumerate}
+
+\paragraph{数値}
+$\omega_b$ を $+10\%$ すると、$H_1$ は \pct{omega-b-up-H1}\%、$H_2/H_1$ は \pct{omega-b-up-H2H1}\%、$H_3/H_1$ は
+\pct{omega-b-up-H3H1}\%、$\ell_1$ は \pct{omega-b-up-l1}\% 変わる。1と2は予想通りの符号である。3の効果は、図の上では一様な
+持ち上がりとしては見えない。高い $\ell$ では山の横ずれと奇偶の変化のほうが大きい。
+
+\cmbfig{NB6_02_omega_b}{$\Omega_{b0}h^2$ を変えたスペクトル（上）と比（下）。他の5つのパラメータは固定。
+第1ピークが上がり第2ピークが下がる。比が細かく波打つのは山の横ずれのためである。}
+
+\paragraph{観測での縮退} $H_2/H_1$ を動かすのはほぼ $\omega_b$ と $n_s$ だけで、$n_s$ は全体の傾きから別に決まる。
+CMB だけで $\omega_b$ は1\%の精度で決まり、軽元素の量から求めた値と独立に比べられる。
+
+\section{物質密度 $\Omega_{c0}h^2$}
+\label{sec:omega_c}
+\paragraph{機構と解析式}
+$\omega_m$ を増やすと等密度が早まる（$1+z_{\rm eq}=\Omega_{m0}/\Omega_{r0}\propto\omega_m$）。
+\begin{enumerate}
+\item 放射優勢期に地平線へ入る波長が減り、駆動（\S\ref{sec:driving}）が弱まる。$H_1$ が下がる。
+\item 再結合の時点で残る放射が減り、早期 ISW が弱まる。これも $H_1$ を下げる。
+\item $r_s$ も $\chi_*$ も縮む。$r_s\propto\omega_m^{-1/4}$ 程度、$\chi_*$ は $h$ 固定で $\omega_m^{-0.4}$ 程度なので、
+差し引きで山は少し左へ動く。
+\end{enumerate}
+
+\paragraph{数値}
+$\omega_c$ を $+10\%$ すると、$H_1$ は \pct{omega-c-up-H1}\%、早期 ISW だけのスペクトルの最大値は \pct{omega-c-up-eisw}\%、
+$H_2/H_1$ は \pct{omega-c-up-H2H1}\%、$H_3/H_1$ は \pct{omega-c-up-H3H1}\%、$\ell_1$ は \pct{omega-c-up-l1}\% 変わる。
+
+\cmbfig{NB6_03_omega_c}{$\Omega_{c0}h^2$ を変えたスペクトルと比。CDM が増えると第1ピークが下がり、第3ピークは相対的に上がる。}
+\cmbfig[0.75]{NB6_04_early_isw}{早期 ISW 単独のスペクトルの変化。物質が多いほど、再結合のあとに残る放射が少なく、効果は弱い。}
+
+\paragraph{観測での縮退} $H_2/H_1$ は $\omega_c$ にほとんど反応せず、$H_3/H_1$ は反応する。2つを合わせて $\omega_b$ と $\omega_c$ を
+別々に決められる。CDM が存在しなければ第3ピークは第2ピークよりずっと低くなるはずで、観測された第3ピークの高さは
+CDM の直接の証拠になっている。
+
+\section{曲率と$\Lambda$: 幾何学的縮退}
+\label{sec:curvature}
+$\omega_b,\omega_c$ を固定すれば、再結合までの物理（$r_s,k_D,z_{\rm eq}$、源関数）は $\Lambda$ や曲率によらない。
+どちらも、再結合のころにはエネルギーの無視できる割合しかないからである。変わるのは、最終散乱面までの角径距離
+だけである。曲率があるとき \eqref{eq:Sk} の $S_k(\chi_*)$ が $\chi_*$ に代わるので、$\theta_*=r_s/S_k(\chi_*)$ を一定に保つように
+$h$ を調整すれば、$C_\ell$ は $\ell\gtrsim30$ でほとんど変わらない。これが\textbf{幾何学的縮退}\index{きかかくてきしゆくたい@幾何学的縮退}である。
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+$\Omega_{k0}$ & 必要な $h$ & $\ell>30$ の最大の変化 & $\ell=2$ の変化 \\
+\midrule
+$-0.05$ & \val{curv-m0-05-h} & \pct{curv-m0-05-max-l30}\% & \pct{curv-m0-05-l2}\% \\
+$-0.02$ & \val{curv-m0-02-h} & \pct{curv-m0-02-max-l30}\% & \pct{curv-m0-02-l2}\% \\
+$+0.01$ & \val{curv-p0-01-h} & \pct{curv-p0-01-max-l30}\% & \pct{curv-p0-01-l2}\% \\
+$+0.02$ & \val{curv-p0-02-h} & \pct{curv-p0-02-max-l30}\% & \pct{curv-p0-02-l2}\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\Omega_{k0}$ をわずか数\%動かすだけで $h$ は大きく変わるが、$\ell>30$ の違いは1\%程度にとどまる。
+
+\cmbfig{NB6_05_curvature}{$\theta_*$ を固定して曲率を変えたスペクトル（CLASS）。$\ell>30$ では線が重なる。
+低い $\ell$ の違いは、$\Lambda$ の量が変わって後期 ISW が変わるためで、cosmic variance の帯の中に隠れる。}
+
+\paragraph{観測での縮退} 一次異方性は「長さ $r_s$ がどの角度に見えるか」しか教えない。縮退を破るには、手前の宇宙を測る別の情報、
+レンズ効果、バリオン音響振動（BAO）、$H_0$ の直接測定が要る。
+
+\section{光学的厚み $\tau$ と再電離の時期 $z_{\rm re}$}
+\label{sec:tau}
+\subsection{$\e^{-2\tau}$ の抑制}
+\contract{S13.1}
+再電離で放出された電子が、最終散乱面からの光の一部 $1-\e^{-\tau}$ を散乱する。$\tau$ は再電離から今日までの光学的厚みとする。
+\eqref{eq:los} の源を、再結合期の部分と再電離期の部分に分ける。再結合期の $\gvis$ と $\e^{-\tau(x)}$ は、
+光が再電離期を通り抜ける確率 $\e^{-\tau}$ だけ小さくなるので
+\begin{equation}
+  \Theta_\ell=\e^{-\tau}\,\Theta_\ell^{\rm (rec)}+\Theta_\ell^{\rm (re)},\qquad
+  \Theta_\ell^{\rm (re)}=\int_{\rm re}\gvis\left[\Theta_0+\Psi+\cdots\right]j_\ell\,\dd x .
+\end{equation}
+\textbf{短い波長}（$k\eta_{\rm re}\gg1$）では、再電離のころの単極子 $\Theta_0$ は 0 になっている。その場の電子には、
+あらゆる方向から、山も谷もない平均された光が届くからである。電子の運動によるドップラー項も、山と谷を通り抜ける間に
+打ち消し合う。よって $\Theta_\ell^{\rm (re)}\simeq0$ で
+\begin{equation}
+  C_\ell\;\longrightarrow\;\e^{-2\tau}\,C_\ell .
+  \label{eq:reion_supp}
+\end{equation}
+\textbf{長い波長}（$k\eta_{\rm re}\ll1$）では、再電離のころの電子から見える範囲の中で温度はまだ一様で、
+$[\Theta_0+\Psi]$ は最終散乱面の値と同じである。散乱されて失われた分 $1-\e^{-\tau}$ が、同じ温度の光で補われる。
+\begin{equation}
+  \Theta_\ell\simeq\left[\e^{-\tau}+(1-\e^{-\tau})\right]\Theta_\ell^{\rm (rec)}=\Theta_\ell^{\rm (rec)}
+\end{equation}
+となり、抑制されない。境目は再電離のころの地平線で、
+$\ell\sim(\eta_0-\eta_{\rm re})/\eta_{\rm re}$、つまり数〜20 である。
+
+\cmbfig{NB6_06_tau}{$\tau$ を変えたスペクトルと、基準（$\tau=0$）との比。$\ell>30$ では \eqref{eq:reion_supp} の一定値（破線）に
+なり、低い $\ell$ では 1 に戻る。}
+
+数値では、$\tau=0.054$ のとき $\ell=500$ の比は \val{tau-0-054-suppression-500} で、$\e^{-2\tau}$ との差は 0.1\% より小さい。
+$\ell\gtrsim30$ では $A_s$ と $\tau$ は $A_s\e^{-2\tau}$ の積でしか現れない。
+
+\subsection{$\tau$ と $z_{\rm re}$ の関係}
+\contract{S13.3}
+水素がある時刻 $z_{\rm re}$ に一気に電離され、その後 $n_e=n_{{\rm H}0}(1+z)^3$ とする。$\dd t=-\dd z/[(1+z)H]$ から
+\begin{equation}
+  \tau=\int cn_e\sigma_T\,\dd t=c\,\sigma_Tn_{{\rm H}0}\int_0^{z_{\rm re}}\frac{(1+z)^2}{H(z)}\dd z,\qquad
+  H=H_0\sqrt{\Omega_{m0}(1+z)^3+\Omega_{\Lambda0}} .
+\end{equation}
+$u=\Omega_{m0}(1+z)^3+\Omega_{\Lambda0}$ とおくと $\dd u=3\Omega_{m0}(1+z)^2\dd z$ なので、積分は $\int u^{-1/2}\dd u$ になって
+\begin{equation}
+  \tau(z_{\rm re})=\frac{2\,c\,\sigma_Tn_{{\rm H}0}}{3H_0\Omega_{m0}}
+  \left[\sqrt{\Omega_{m0}(1+z_{\rm re})^3+\Omega_{\Lambda0}}-1\right] .
+  \label{eq:tau_zre}
+\end{equation}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$z_{\rm re}$ & 6 & 8 & 10 & 15 \\
+$\tau$ & \val{tau-zre-6} & \val{tau-zre-8} & \val{tau-zre-10} & \val{tau-zre-15} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \begin{numreality}
-背景実装は CLASS（フル ncdm）の unlensed TT 応答 $C_\ell(\sum m_\nu)/C_\ell(0)$ と
-整合する（NB6 / \texttt{scripts/make\_massive\_nu.py}）。$\theta_*$ 固定の unlensed TT は
-$\sum m_\nu\lesssim0.3$~eV で数\% 以内に留まり、「CMB 単独では質量に鈍く、レンズ・
-LSS との組合せが要る」ことを数値で立証する。摂動レベルの自由流（$q$ グリッド階層に
-よる $P(k)$ 抑制）は TT への寄与が小さく、第2版の拡張項目とする。
+$\tau=0.054$ になるのは $z_{\rm re}=\val{z-re-for-tau-0-054}$ である。Planck の論文は $z_{\rm re}=7.7$ と書いているが、
+\eqref{eq:tau_zre} に入れると $\tau=\val{tau-zre-7-7}$ になる。違いはヘリウムで、本書は $Y_p=0$、つまりバリオンがすべて水素と
+しているので電子が多い。$Y_p=0.245$ とし、ヘリウムの1つ目の電子も一緒に電離されるとすれば、電子は約18\%減って両者は合う。
 \end{numreality}
 
-\subsection{まとめ: 応答行列}
-パラメータ→特徴量の応答を一表にまとめると、$\theta_*$（$\to\ell_1$）はよく決まり、
-$\Omega_\Lambda$/曲率や $A_se^{-2\tau}$、$\sum m_\nu$ は縮退として残る。これが
-「CMB だけで何が決まり、何が縮退か」の答えである。
+\cmbfig{NB6_08_zre}{$z_{\rm re}$ を変えたスペクトルと、$\tau(z_{\rm re})$ の数値積分（点）と式 \eqref{eq:tau_zre}（線）。}
 
+\subsection{偏光のバンプ}
+再電離のころの電子は、再結合期から $\eta_{\rm re}-\eta_*$ だけ離れた面を見ている。地平線程度の波長では、そこに四重極
+\begin{equation}
+  \Theta_2(\eta_{\rm re},k)\simeq[\Theta_0+\Psi]_*\,j_2\big[k(\eta_{\rm re}-\eta_*)\big]
+\end{equation}
+が見え、散乱光は偏光する。$j_2$ の最初の山 $k(\eta_{\rm re}-\eta_*)\simeq3.3$ を $\ell\simeq k(\eta_0-\eta_{\rm re})$ で写すと、
+$EE$ のバンプは
+\begin{equation}
+  \ell_{\rm bump}\simeq3.3\,\frac{\eta_0-\eta_{\rm re}}{\eta_{\rm re}-\eta_*}\sim5
+\end{equation}
+に来る。$\eta\propto\sqrt a$ から、位置は $\sqrt{1+z_{\rm re}}$ に比例して右へ動く。偏光の振幅は散乱された割合 $\tau$ に比例するので、
+高さの目安は $\tau^2$ である。数値の指数は \val{bump-slope} で、2 より小さい。
+
+2 からのずれは、四重極の大きさのせいではない。ゆらぎがほぼスケール不変なので、電子の見る四重極の2乗平均は
+再電離の時期によらずほぼ等しい。効くのは散乱の\emph{期間}である。$\tau$ を大きくするには再電離を早めるしかなく、
+散乱は長い時間に広がる。離れた時刻の電子は別の四重極を見るので、偏光の寄与は振幅では足し合わされず、一部が打ち消し合う。
+同じ $\tau$ を一瞬に集めた場合に比べたバンプの高さは、$z_{\rm re}=15$ では約 \val{bump-coherence-z15} 倍になる。
+
+\cmbfig{NB6_07_ee_bump}{低い $\ell$ の $EE$。再電離がなければここには信号がほとんどない。$\tau$ を上げるとバンプが高くなり、右へ動く。}
+
+\paragraph{観測での縮退} 温度だけでは $A_s\e^{-2\tau}$ しか決まらない。$EE$ のバンプが $\tau$ を単独で決め、縮退を破る。
+信号が小さく $\ell<10$ の前景放射にも弱いので、$\tau$ は6つのパラメータの中で最も精度が悪い（約13\%）。
+
+\section{再結合の時期 $z_*$}
+\label{sec:zstar}
+もし再結合が標準理論と違う時期に起きたら、何が見えるだろうか。微細構造定数が違っていたり、再結合期にエネルギーが
+余分に注ぎ込まれたりすると、そうなる。
+
+\paragraph{解析式}
+山の位置は $\ell_m\propto\chi_*/r_s(x_*)$ である。$x_*$ を動かすと、\eqref{eq:chi} と \eqref{eq:rs} から
+$\dd\chi_*/\dd x_*=-c/\Hc_*$、$\dd r_s/\dd x_*=c_s/\Hc_*$。$\ln(1+z_*)=-x_*$ なので
+\begin{equation}
+  \frac{\partial\ln\ell_1}{\partial\ln(1+z_*)}\simeq\frac{c}{\Hc_*\chi_*}+\frac{c_s(x_*)}{\Hc_*\,r_s(x_*)} .
+  \label{eq:dlnl_dlnz}
+\end{equation}
+第1項は最終散乱面が遠くなる効果、第2項は音波の走る時間が短くなる効果で、第2項が9割以上を占める。
+値は \val{dlnl1-dlnz-analytic} である。
+
+\paragraph{数値}
+\code{Params(recomb\_shift=s)} は、Peebles の方程式の係数に入れる温度を $(1+s)$ 倍にする。$s=+0.05$ では、
+水素から見て宇宙が実際より熱いので、再結合が遅れる。
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$s$ & $z_*$ & $r_s$ [Mpc] & $\ell_A$ & $\ell_1$ & $\sigma_z$ & $k_D$ [Mpc$^{-1}$] \\
+\midrule
+$-0.05$ & \val{early-z-star} & \val{early-r-s-Mpc} & \val{early-l-A} & \val{early-l1} & \val{early-sigma-z} & \val{early-k-D} \\
+$0$ & \val{z-star} & \val{r-s-star-Mpc} & \val{l-acoustic} & \val{l1-peak} & \val{delta-z-visibility} & \val{k-D-star-invMpc} \\
+$+0.05$ & \val{late-z-star} & \val{late-r-s-Mpc} & \val{late-l-A} & \val{late-l1} & \val{late-sigma-z} & \val{late-k-D} \\
+\bottomrule
+\end{tabular}
+\end{center}
+数値から求めた微分は \val{dlnl1-dlnz-numeric} で、\eqref{eq:dlnl_dlnz} と3\%で一致する。
+
+\cmbfig{NB6_09_recombination_shift}{再結合を早めた場合と遅らせた場合のスペクトル。早めると山は右へ動き、$k_D$ が大きくなって
+減衰の尾が持ち上がる。}
+
+\paragraph{観測での縮退} $r_s$ を縮める効果は、$\theta_*$ を固定すれば $h$ を上げることで打ち消せる。だから $H_0$ の測定値の
+食い違いを再結合の物理で説明しようとする提案が出てくる。ただし減衰の尾と偏光が同時に変わるので、許される幅は狭い。
+
+\section{ニュートリノ質量 $\sum m_\nu$}
+\label{sec:mnu}
+\subsection{いつ非相対論的になるか}
+ニュートリノの運動量の平均は $\langle p\rangle c\simeq3.15\,\kB T_\nu$ で（付録\ref{app:special}の Fermi 積分）、
+$\kB T_\nu=(4/11)^{1/3}\kB T_{\rm CMB}(1+z)=1.68\times10^{-4}(1+z)$ eV である。これが $m_\nu c^2$ に等しくなるのは
+\begin{equation}
+  1+z_{\rm nr}\simeq\frac{m_\nu c^2}{3.15\times1.68\times10^{-4}\,\mathrm{eV}}\simeq1890\,\frac{m_\nu c^2}{\mathrm{eV}} .
+\end{equation}
+$m_\nu<0.57$ eV なら再結合よりあとである。再結合のころのニュートリノはまだほとんど放射として振る舞い、
+CMB への効果は間接的になる。
+
+\subsection{背景の密度}
+共動運動量 $q=ap$ は保存するので、$x\equiv qc/\kB T_{\nu0}$ と $y(a)\equiv am_\nu c^2/\kB T_{\nu0}$ を使うと、
+分布は時間によらず $f_0(x)=1/(\e^x+1)$ である。エネルギー $E=\frac{\kB T_{\nu0}}{a}\sqrt{x^2+y^2}$ を積分して
+\begin{equation}
+  \frac{\rho_\nu(a)}{\rho_{\rm cr,0}}=A\,a^{-4}\int_0^\infty x^2\sqrt{x^2+y^2}\,f_0(x)\,\dd x,\qquad
+  A=\frac{N\,\frac78\left(\frac4{11}\right)^{4/3}\Omega_{\gamma0}}{\int_0^\infty x^3f_0\,\dd x},\quad
+  \int_0^\infty x^3f_0\,\dd x=\frac{7\pi^4}{120} .
+  \label{eq:rho_ncdm}
+\end{equation}
+$A$ は、$y\to0$ で $N$ 種の質量のないニュートリノに一致するように決めた。$y\gg1$ では
+$\rho_\nu\propto a^{-3}$ となり、今日の密度は $\Omega_{\nu0}h^2\simeq\sum m_\nu/93.1$ eV になる。
+
+\subsection{摂動の方程式}
+光子では、\eqref{eq:dpdeta} が $p$ によらないおかげで $p$ を消去できた。質量があると、速さ
+\begin{equation}
+  v(x,a)=\frac{x}{\varepsilon},\qquad\varepsilon\equiv\sqrt{x^2+y^2(a)}
+\end{equation}
+が運動量で違うので、$x$ ごとに解く。分布のゆらぎを $\delta f=-x\,f_0'(x)\,\cN(x,k,\mu)$ と書く
+（質量がなければ $\cN$ は \eqref{eq:N} のものに一致する）。\eqref{eq:dpdeta_massive} で $q=ap$ とすると
+\begin{equation}
+  \frac{\dd x}{\dd\eta}=-x\,\dot\Phi-\varepsilon\,\iu k\mu\Psi .
+\end{equation}
+膨張の項は $q$ の定義で吸収された。ボルツマン方程式の1次の項は
+\begin{equation}
+  -xf_0'\left[\dot\cN+\iu k\mu v\,\cN\right]+f_0'\left[-x\dot\Phi-\varepsilon\,\iu k\mu\Psi\right]=0
+  \;\Longrightarrow\;
+  \dot\cN+\iu k\mu v\,\cN=-\dot\Phi-\iu k\mu\frac\Psi v .
+\end{equation}
+\eqref{eq:streaming} と同じ射影で
+\begin{equation}
+\begin{aligned}
+  \cN_0'&=-\frac{ck}{\Hc}v\,\cN_1-\Phi',\qquad
+  \cN_1'=\frac{ck}{3\Hc}\left[v(\cN_0-2\cN_2)+\frac\Psi v\right],\\
+  \cN_\ell'&=\frac{ck}{\Hc}\frac{v}{2\ell+1}\left[\ell\,\cN_{\ell-1}-(\ell+1)\cN_{\ell+1}\right],\qquad
+  \cN_{\ell_{\max}^\nu}'=\frac{ck}{\Hc}v\,\cN_{\ell_{\max}^\nu-1}-\frac{c(\ell_{\max}^\nu+1)}{\Hc\,\eta}\cN_{\ell_{\max}^\nu}
+\end{aligned}
+\label{eq:mnu_hier}
+\end{equation}
+を得る。$v=1$ で \eqref{eq:N} に戻る。質量があると伝わる速さは $v$ 倍に遅くなり、重力の効き目は $1/v$ 倍に強くなる。
+
+重力の源には、密度 $\delta\rho=\int x^2\varepsilon\,\delta f$ と異方性応力 $\int x^2\frac{x^2}{\varepsilon}\delta f$ が入る。
+\eqref{eq:G1} の $4\Omega_{\nu0}\cN_0$ と \eqref{eq:G2} の $\Omega_{\nu0}\cN_2$ を、それぞれ
+\begin{equation}
+  S_0=\sum_qw_q\,\varepsilon_q\,\cN_0(x_q),\qquad S_2=\sum_qw_q\frac{x_q^2}{4\varepsilon_q}\,\cN_2(x_q)
+  \label{eq:mnu_sources}
+\end{equation}
+で置き換える。求積点と重みは
+\begin{equation}
+  \int_0^\infty x^2(-xf_0')\,g(x)\,\dd x=\int_0^\infty x^3\e^{-x}\,\frac{g(x)}{(1+\e^{-x})^2}\dd x
+  \simeq\sum_q\frac{w_q^{\rm GL}}{(1+\e^{-x_q})^2}\,g(x_q),\qquad w_q=\frac{A\,w_q^{\rm GL}}{(1+\e^{-x_q})^2}
+\end{equation}
+で決める。$w_q^{\rm GL}$ は重み関数 $x^3\e^{-x}$ の一般化 Gauss--Laguerre 求積の重みで、8点で足りる。質量がないとき
+$\int x^3(-xf_0')\dd x=4\int x^3f_0\,\dd x$ なので $\sum_qw_qx_q=4\Omega_\nu$ となり、\eqref{eq:G1} の係数4が正しく再現される。
+
+\begin{numreality}
+初期（$x=-18$）には $v=1$ なので、初期条件は質量のない場合と同じでよい。\code{cmbcore} は、質量を1種に集めて
+$m_\nu=\sum m_\nu$ とし、残りを質量なしとする。$\sum m_\nu=0.06,\ 0.12,\ 0.3,\ 0.6$ eV のすべてで、質量なしとの比は
+同じ仮定の CLASS と \pct{mnu-vs-class-max}\% 以内で一致する。
+
+背景の密度だけを変えて摂動を質量なしのまま解くと、膨張の速さと重力源がかみ合わなくなり、偽の後期 ISW が低い $\ell$ に
+10\% 以上も現れる。質量は必ず両方に入れる。
+\end{numreality}
+
+\cmbfig{NB6_12_mnu_cmbcore}{\code{cmbcore} の質量ニュートリノの計算と CLASS の比較。質量なしとの比を重ねてある。}
+
+\subsection{CMBへの効果}
+\begin{enumerate}
+\item[(a)] \textbf{距離。} 今日の物質が $\Omega_{\nu0}$ だけ増え、平坦条件で $\Omega_{\Lambda0}$ が減る。$h$ を固定すれば
+$\chi_*$ が縮み、山が左へ動く。
+\item[(b)] \textbf{低い $\ell$。} $\theta_*$ を固定すると $h$ が下がり、$\Lambda$ が減るので後期 ISW が変わる。
+\item[(c)] \textbf{レンズ。} 構造の成長が抑えられ、山の平滑化（\S\ref{sec:lensing}）が弱まる。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$\sum m_\nu$ [eV] & $h$ 固定: $\ell<30$ & $h$ 固定: $\ell>30$ & $\theta_*$ 固定: $\ell<30$ & $\theta_*$ 固定: $\ell>30$ \\
+\midrule
+0.06 & \pct{mnu-0-06-h-low}\% & \pct{mnu-0-06-h-high}\% & \pct{mnu-0-06-theta-low}\% & \pct{mnu-0-06-theta-high}\% \\
+0.12 & \pct{mnu-0-12-h-low}\% & \pct{mnu-0-12-h-high}\% & \pct{mnu-0-12-theta-low}\% & \pct{mnu-0-12-theta-high}\% \\
+0.3 & \pct{mnu-0-3-h-low}\% & \pct{mnu-0-3-h-high}\% & \pct{mnu-0-3-theta-low}\% & \pct{mnu-0-3-theta-high}\% \\
+0.6 & \pct{mnu-0-6-h-low}\% & \pct{mnu-0-6-h-high}\% & \pct{mnu-0-6-theta-low}\% & \pct{mnu-0-6-theta-high}\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+表は、質量なしとの比の最大の変化（CLASS、レンズなし、縮退した3種）である。$h$ を固定したときの変化のほとんどは
+山の横ずれで、$\theta_*$ を合わせ直すと高い $\ell$ では1桁小さくなる。
+
+\cmbfig{NB6_10_mnu}{$\sum m_\nu$ を変えたスペクトルの比（CLASS）。左右で、$h$ を固定した場合と $\theta_*$ を固定した場合を比べる。}
+
+\subsection{自由流と構造の抑制}
+\contract{S13.2}
+非相対論的になったニュートリノの熱速度は $v_{\rm th}\simeq3.15\,\kB T_{\nu0}/(a\,m_\nu c^2)$ で、宇宙が膨張する時間のうちに
+\begin{equation}
+  \lambda_{\rm fs}\sim\frac{v_{\rm th}\,c}{\Hc}\propto\frac{1}{a\,\Hc}
+\end{equation}
+だけ（共動で）動く。物質優勢では $\Hc\propto a^{-1/2}$ なので $\lambda_{\rm fs}\propto a^{-1/2}$ と縮み続け、最大になるのは
+非相対論的になった瞬間、値は当時のハッブル長である。これより短い波長の密度のむらには、ニュートリノは留まれない。
+
+小スケールでは、物質のうち $f_\nu\equiv\Omega_{\nu0}/\Omega_{m0}$ が膨張には効くのに、重力で集まらない。CDM とバリオンの成長は
+\begin{equation}
+  \ddot\delta+\Hh\dot\delta=\tfrac32\Hh^2(1-f_\nu)\,\delta,\qquad\delta\propto a^{p},\qquad
+  p=\frac{-1+\sqrt{1+24(1-f_\nu)}}{4}\simeq1-\tfrac35f_\nu
+\end{equation}
+と、少し遅くなる（$\Hh=2/\eta$ を使った）。非相対論的になった時刻 $a_{\rm nr}$ から今日までこれが続くと、
+$P(k)\propto(1-f_\nu)^2\delta^2$ は
+\begin{equation}
+  \frac{\Delta P}{P}\simeq-f_\nu\left[2+\tfrac65\ln\frac{a_0}{a_{\rm nr}}\right]\sim-8f_\nu
+  \label{eq:P_suppression}
+\end{equation}
+だけ下がる。$m_\nu=0.1$ eV なら $\ln(1+z_{\rm nr})=5.2$ で、括弧は 8.3 になる。対数なので質量にはゆるくしか依存しない。
+
+この式は「全物質 $\Omega_{m0}h^2$ を固定する」場合のものである。$\sum m_\nu=0.12$ eV（$f_\nu=\val{mnu-0-12-f-nu}$）の抑制を CLASS で
+計算すると、$\Omega_{m0}h^2$ 固定で \pct{mnu-0-12-P-om}\%、$\Omega_{c0}h^2$ 固定で \pct{mnu-0-12-P-oc}\% になる。
+$\Omega_{c0}h^2$ を固定すると物質の総量が増えるので、抑制は小さく見える。
+
+\cmbfig{NB6_11_mnu_lensing_pk}{レンズ効果への影響（左）と物質パワースペクトルの抑制（右）。質量が増えると $P(k)$ が小スケールで下がり、
+レンズによる山の平滑化が弱まる。}
+
+\paragraph{観測での縮退} $\theta_*$ を固定すると一次異方性はほとんど変わらないので、CMB だけでは $\sum m_\nu$ と $h$ が縮退する。
+レンズ効果と BAO を加えると $\sum m_\nu<0.12$ eV という強い上限が得られる。
+
+\section{まとめ: 応答行列}
+\label{sec:matrix}
+\cmbfig{NB6_13_response}{応答行列 $\partial\ln\mathcal D_\ell/\partial\ln p$（基準は $\tau=0.054$）。縦縞は山の横ずれ、一様な色は振幅の変化を表す。
+$\tau$ の行は $\ell>30$ で一様で、$A_s$ の行と区別がつかない。}
+
+特徴を表す数の応答 $\partial\ln X/\partial\ln p$ は次の通りである。
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$p$ & $\ell_1$ & $H_1$ & $H_2/H_1$ & $H_3/H_1$ & $\mathcal D_{1400}/H_1$ \\
+\midrule
+$\Omega_{b0}h^2$ & \val{dln-l1-dln-omega-b} & \val{dln-H1-dln-omega-b} & \val{dln-H2H1-dln-omega-b} & \val{dln-H3H1-dln-omega-b} & \val{dln-tail-dln-omega-b} \\
+$\Omega_{c0}h^2$ & \val{dln-l1-dln-omega-c} & \val{dln-H1-dln-omega-c} & \val{dln-H2H1-dln-omega-c} & \val{dln-H3H1-dln-omega-c} & \val{dln-tail-dln-omega-c} \\
+$h$ & \val{dln-l1-dln-h} & \val{dln-H1-dln-h} & \val{dln-H2H1-dln-h} & \val{dln-H3H1-dln-h} & \val{dln-tail-dln-h} \\
+$n_s$ & \val{dln-l1-dln-n-s} & \val{dln-H1-dln-n-s} & \val{dln-H2H1-dln-n-s} & \val{dln-H3H1-dln-n-s} & \val{dln-tail-dln-n-s} \\
+$\tau$ & \val{dln-l1-dln-tau} & \val{dln-H1-dln-tau} & \val{dln-H2H1-dln-tau} & \val{dln-H3H1-dln-tau} & \val{dln-tail-dln-tau} \\
+$A_s$ & 0 & 1 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{intuition}
+行を見比べると、何が決まり、何が決まらないかが読める。$H_2/H_1$ はバリオンに、$H_3/H_1$ は CDM に、尾は $n_s$ に反応する。
+$h$ の行は $\ell_1$ と尾にしか値がなく、どちらも山の横ずれ1つに帰着する。だから $h$ は、他のパラメータがそろって初めて、
+$\theta_*$ を通して決まる。$\tau$ の行は $H_1$ だけで、$A_s$ と平行である。
+\end{intuition}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+パラメータ & CMB の温度だけで & 縮退を破るもの \\
+\midrule
+$\theta_*$ & 0.03\% で決まる & 不要 \\
+$\Omega_{b0}h^2,\ \Omega_{c0}h^2,\ n_s$ & 1\%前後で決まる & 偏光でさらに改善 \\
+$A_s,\ \tau$ & $A_s\e^{-2\tau}$ だけ & $EE$ のバンプ、レンズ \\
+$h,\ \Omega_{\Lambda0},\ \Omega_{k0}$ & $\theta_*$ を保つ組み合わせが残る & 平坦性の仮定、BAO、レンズ \\
+$\sum m_\nu$ & $h$ と縮退する & レンズ、BAO \\
+\bottomrule
+\end{tabular}
+\end{center}
+平坦な宇宙を仮定した Planck 2018 の値は $\Omega_{b0}h^2=0.0224$、$\Omega_{c0}h^2=0.120$、$h=0.674$、$n_s=0.965$、
+$\tau=0.054$、$\ln(10^{10}A_s)=3.04$ で、本書の基準宇宙に使っている。
+
+\FloatBarrier
 \paragraph{演習}
-(1) NB6 で $z_{\rm re}$ を変え $\tau$ と $\ell=500$ 抑制率の関係を確かめよ。
-(2) $\partial\ln\ell_1/\partial\ln z_*$ を数値から評価し解析予測と比べよ。
-(3) 幾何縮退を $100\theta_*$ 一定線上で図示せよ。
+\begin{enumerate}
+\item 応答行列から、$\ell_1$ を動かさない $(\Omega_{c0}h^2,h)$ の組み合わせを求めよ。よく引用される $\Omega_{m0}h^3=$ 一定と比べよ。
+\item $\Omega_{b0}h^2$ を $+10\%$ したとき、$A_s$ と $n_s$ の調整でどこまで元に戻せるか、応答行列の最小二乗で調べよ。
+\item スケール不変な $\cP_\cR$ では、$j_2[k(\eta-\eta_*)]$ の2乗平均で決まる四重極が時刻 $\eta$ によらないことを示せ。
+それでも $EE$ のバンプの高さが $\tau^2$ より緩く増えるのはなぜか。
+\item 3種のニュートリノの質量が等しいとき、$\sum m_\nu=0.6$ eV の $z_{\rm nr}$ を求め、再結合より前か後かを述べよ。
+\end{enumerate}

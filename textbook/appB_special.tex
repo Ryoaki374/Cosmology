@@ -1,29 +1,76 @@
 % 付録B 特殊関数公式集
-\section*{付録B\quad 特殊関数公式集}
-\addcontentsline{toc}{section}{付録B\quad 特殊関数公式集}
+\chapter{特殊関数公式集}
+\label{app:special}
 
-\paragraph{Legendre 多項式}
-直交性 $\int_{-1}^{1}P_\ell(\mu)P_{\ell'}(\mu)\,d\mu=\frac{2}{2\ell+1}\delta_{\ell\ell'}$。
-本書の多重極展開 $\Theta(\mu)=\sum_\ell(-i)^\ell(2\ell+1)P_\ell(\mu)\Theta_\ell$ は
-$\Theta_\ell=\frac{i^\ell}{2}\int_{-1}^1 P_\ell(\mu)\Theta(\mu)\,d\mu$ と逆変換される。
+\section{Legendre多項式}
+生成関数 $\dfrac{1}{\sqrt{1-2\mu t+t^2}}=\sum_\ell P_\ell(\mu)t^\ell$ で定義する。
+$P_0=1$, $P_1=\mu$, $P_2=\frac12(3\mu^2-1)$, $P_3=\frac12(5\mu^3-3\mu)$。
+\begin{align}
+  \int_{-1}^1P_\ell P_{\ell'}\,\dd\mu&=\frac{2}{2\ell+1}\delta_{\ell\ell'}, &
+  (2\ell+1)\mu P_\ell&=(\ell+1)P_{\ell+1}+\ell P_{\ell-1}, &
+  P_\ell(-\mu)&=(-1)^\ell P_\ell(\mu).
+\end{align}
+漸化式は、生成関数を $t$ で微分した $(1-2\mu t+t^2)\,\partial_tG=(\mu-t)\,G$ の両辺で $t^\ell$ の係数を比べれば出る。
 
-\paragraph{Rayleigh（平面波）展開}
+加法定理は
 \begin{equation}
-  e^{ik\mu r}=\sum_{\ell=0}^{\infty}(2\ell+1)i^\ell P_\ell(\mu)\,j_\ell(kr).
+  P_\ell(\hn\cdot\hn')=\frac{4\pi}{2\ell+1}\sum_{m=-\ell}^\ell Y_{\ell m}(\hn)Y^*_{\ell m}(\hn') .
 \end{equation}
-これが第\ref{ch:ch10_los}章の視線積分で $\mu$ 依存をベッセル関数に変換する核心。
+右辺を $\hk$ のまわりの方位角で平均すると $m=0$ だけが残り、$P_\ell(\hp\cdot\hp')\to P_\ell(\hk\cdot\hp)P_\ell(\hk\cdot\hp')$ となる
+（\S\ref{sec:collision} で使った）。
 
-\paragraph{球ベッセル関数}
-漸化式 $j_{\ell-1}(x)+j_{\ell+1}(x)=\frac{2\ell+1}{x}j_\ell(x)$、漸近形
-$j_\ell(x)\to\frac{1}{x}\sin(x-\ell\pi/2)$（$x\gg\ell$）、$j_\ell(x)\approx
-\frac{x^\ell}{(2\ell+1)!!}$（$x\ll\ell$、指数的に小）。後者から $\Theta_\ell(k)$ は
-$k\chi_*\lesssim\ell$ で抑制され、$\ell\approx k\chi_*$ が主寄与となる。
-
-\paragraph{SW プラトーで使う積分（第\ref{ch:ch12_peaks}章 S12.1）}
+\section{球ベッセル関数}
+$j_\ell(z)$ は、球対称な波の方程式
 \begin{equation}
-  \int_0^\infty j_\ell^2(u)\,\frac{du}{u}=\frac{1}{2\ell(\ell+1)}.
+  \frac{\dd^2u}{\dd z^2}+\frac2z\frac{\dd u}{\dd z}+\left[1-\frac{\ell(\ell+1)}{z^2}\right]u=0
+  \label{eq:bessel_eq}
 \end{equation}
-\textit{略証}: $\int_0^\infty j_\ell(u)j_{\ell'}(u)\frac{du}{u}
-=\frac{\delta_{\ell\ell'}}{2\ell(2\ell+1)}\cdot\frac{2\ell+1}{...}$ の閉形式から従う。
-スケール不変 $n_s=1$ のとき、$C_\ell\propto\int\frac{dk}{k}|\Theta_\ell|^2$ の SW 項に
-これを代入すると $\ell(\ell+1)C_\ell=$ 一定（低 $\ell$ プラトー）が得られる。
+の、原点で有限な解である。$j_0=\dfrac{\sin z}{z}$、$j_1=\dfrac{\sin z}{z^2}-\dfrac{\cos z}{z}$。
+\begin{align}
+  j_{\ell-1}+j_{\ell+1}&=\frac{2\ell+1}{z}j_\ell, & (2\ell+1)j_\ell'&=\ell j_{\ell-1}-(\ell+1)j_{\ell+1},\\
+  j_\ell&\simeq\frac{z^\ell}{(2\ell+1)!!}\quad(z\ll\ell), & j_\ell&\simeq\frac1z\sin\!\left(z-\frac{\ell\pi}2\right)\quad(z\gg\ell).
+\end{align}
+$z\ll\ell$ で非常に小さいことが、$\Theta_\ell(k)$ が $k<\ell/\chi_*$ で 0 になる理由である。
+
+\paragraph{平面波の展開}
+$\e^{\iu\mu z}$ を $P_\ell(\mu)$ で展開した係数を $c_\ell(z)=\frac12\int_{-1}^1P_\ell\,\e^{\iu\mu z}\dd\mu$ とする。
+$\e^{\iu\mu z}$ は波の方程式の解なので、$c_\ell$ は \eqref{eq:bessel_eq} を満たし、原点で有限だから $c_\ell\propto j_\ell$。比例係数は
+$z\to0$ の最低次で決まる。$\frac12\int P_\ell\frac{(\iu\mu z)^\ell}{\ell!}\dd\mu=\iu^\ell\dfrac{z^\ell}{(2\ell+1)!!}$ なので
+\begin{equation}
+  \e^{\iu\mu z}=\sum_\ell\iu^\ell(2\ell+1)P_\ell(\mu)\,j_\ell(z).
+  \label{eq:rayleigh}
+\end{equation}
+
+\section{$\int_0^\infty j_\ell^2(u)\,\dd u/u$ の証明}
+$f_\ell(u)\equiv j_\ell(u)$ の満たす \eqref{eq:bessel_eq} に $2u^2j_\ell'$ を掛けると、全微分になる。
+\begin{align}
+  \frac{\dd}{\dd u}\Big[u^2j_\ell'^2\Big]&=2u^2j_\ell'j_\ell''+2uj_\ell'^2
+  =-2uj_\ell'^2-2\left[u^2-\ell(\ell+1)\right]j_\ell j_\ell',\notag\\
+  \frac{\dd}{\dd u}\Big[u^2j_\ell^2\Big]&=2uj_\ell^2+2u^2j_\ell j_\ell' .\notag
+\end{align}
+2式を足して $0$ から $\infty$ まで積分する。$\ell\ge1$ なら
+\begin{equation}
+  \Big[u^2(j_\ell'^2+j_\ell^2)-\ell(\ell+1)j_\ell^2\Big]_0^\infty=1=2\int_0^\infty u\left(j_\ell^2-j_\ell'^2\right)\dd u .
+  \label{eq:bessel_id1}
+\end{equation}
+左辺は、$u\to\infty$ で $u^2(j_\ell^2+j_\ell'^2)\to\sin^2+\cos^2=1$、$u\to0$ で 0 となることによる。
+次に $j_\ell$ そのものを掛ける。\eqref{eq:bessel_eq} に $u\,j_\ell$ を掛けて積分すると
+\begin{equation}
+  \int_0^\infty\left(u\,j_\ell j_\ell''+2j_\ell j_\ell'+u\,j_\ell^2\right)\dd u=\ell(\ell+1)\int_0^\infty\frac{j_\ell^2}{u}\dd u .
+\end{equation}
+部分積分で $\int u\,j_\ell j_\ell''=\big[u\,j_\ell j_\ell'\big]-\int j_\ell j_\ell'-\int u\,j_\ell'^2$、また
+$\int j_\ell j_\ell'\,\dd u=\frac12[j_\ell^2]_0^\infty=0$（$\ell\ge1$）なので、左辺は $\int u(j_\ell^2-j_\ell'^2)\dd u$ になる。
+\eqref{eq:bessel_id1} からこれは $\frac12$ で、
+\begin{equation}
+  \int_0^\infty\frac{j_\ell^2(u)}{u}\,\dd u=\frac{1}{2\ell(\ell+1)}\qquad(\ell\ge1).
+\end{equation}
+
+\section{Bose積分とFermi積分}
+$\dfrac{1}{\e^x\mp1}=\sum_{n\ge1}(\pm1)^{n-1}\e^{-nx}$ を項別に積分して
+\begin{equation}
+  \int_0^\infty\frac{x^{s-1}}{\e^x-1}\dd x=\Gamma(s)\zeta(s),\qquad
+  \int_0^\infty\frac{x^{s-1}}{\e^x+1}\dd x=\left(1-2^{1-s}\right)\Gamma(s)\zeta(s).
+\end{equation}
+$\zeta(3)=1.2021$、$\zeta(4)=\pi^4/90$ から、エネルギー密度の積分（$s=4$）は $\pi^4/15$ と $\frac78\cdot\frac{\pi^4}{15}=\frac{7\pi^4}{120}$、
+数密度の積分（$s=3$）は $2\zeta(3)$ と $\frac32\zeta(3)$ になる。Fermi 粒子の平均エネルギーは
+$\dfrac{7\pi^4/120}{\frac32\zeta(3)}\,\kB T=3.15\,\kB T$、光子は $2.70\,\kB T$ である。

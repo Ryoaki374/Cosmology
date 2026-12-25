@@ -1,25 +1,42 @@
 % 付録C ガウシアン確率場の統計
-\section*{付録C\quad ガウシアン確率場の統計}
-\addcontentsline{toc}{section}{付録C\quad ガウシアン確率場の統計}
+\chapter{ガウシアン確率場の統計}
+\label{app:gaussian}
 
-\paragraph{ガウシアン場と Wick の定理}
-原始ゆらぎ $\mathcal R(\mathbf k)$ が平均ゼロのガウシアンなら、奇数次相関は消え、
-偶数次は2点相関の積に分解する（Wick の定理）。例えば
-$\langle\mathcal R_1\mathcal R_2\mathcal R_3\mathcal R_4\rangle
-=\langle\mathcal R_1\mathcal R_2\rangle\langle\mathcal R_3\mathcal R_4\rangle+(\text{2 perm})$。
-したがって2点相関＝パワースペクトル $\mathcal P_\mathcal R$ が統計のすべてを決める。
-
-\paragraph{調和空間}
-$a_{\ell m}=4\pi(-i)^\ell\int\frac{d^3k}{(2\pi)^3}\mathcal R(\mathbf k)
-\frac{\Theta_\ell}{\mathcal R}Y^*_{\ell m}(\hat k)$（第\ref{ch:ch11_cl}章）も、線形変換ゆえ
-ガウシアンで、$\langle a_{\ell m}a^*_{\ell'm'}\rangle=C_\ell\delta_{\ell\ell'}\delta_{mm'}$。
-
-\paragraph{推定量 $\hat C_\ell$ とその分散}
-観測者は $2\ell+1$ 個の $a_{\ell m}$ から $\hat C_\ell=\frac{1}{2\ell+1}\sum_m|a_{\ell m}|^2$
-を作る。ガウシアン性と Wick から $\langle\hat C_\ell\rangle=C_\ell$、
+\section{実空間と Fourier 空間}
+確率場 $\cR(\vx)$ が統計的に一様なら、相関 $\xi(\mathbf r)=\langle\cR(\vx)\cR(\vx+\mathbf r)\rangle$ は $\vx$ によらない。
+Fourier 変換 \eqref{eq:fourier} の逆変換を入れると
 \begin{equation}
-  \mathrm{Var}(\hat C_\ell)=\frac{2}{2\ell+1}C_\ell^2
-  \;\Rightarrow\;\frac{\Delta C_\ell}{C_\ell}=\sqrt{\frac{2}{2\ell+1}},
+  \langle\cR(\vk)\cR^*(\vk')\rangle=\int\dd^3x\,\dd^3r\,\e^{-\iu(\vk-\vk')\cdot\vx}\,\e^{\iu\vk'\cdot\mathbf r}\,\xi(\mathbf r)
+  =(2\pi)^3\delta^3(\vk-\vk')\,P_\cR(k),
 \end{equation}
-が従う。これが cosmic variance（第\ref{ch:ch11_cl}章 S11.3）で、低 $\ell$ では理論と
-観測の比較における本質的な下限となる。
+$P_\cR(\vk)=\int\dd^3r\,\e^{-\iu\vk\cdot\mathbf r}\xi(\mathbf r)$ となる。一様性がデルタ関数を、等方性が $|\vk|$ だけの依存を与える。
+逆に、球対称な $P_\cR$ の角度の積分を実行すると
+\begin{equation}
+  \xi(r)=\int\frac{\dd^3k}{(2\pi)^3}P_\cR\,\e^{\iu\vk\cdot\mathbf r}=\int_0^\infty\frac{\dd k}{k}\,\cP_\cR(k)\,\frac{\sin kr}{kr},
+  \qquad\cP_\cR=\frac{k^3}{2\pi^2}P_\cR .
+\end{equation}
+
+\section{Wickの定理}
+平均 0 のガウス変数の組 $X_i$ では、偶数個の積の平均は、2個ずつの組に分けるすべての方法の和になる（奇数個なら 0）。
+\begin{equation}
+  \langle X_1X_2X_3X_4\rangle=\langle X_1X_2\rangle\langle X_3X_4\rangle+\langle X_1X_3\rangle\langle X_2X_4\rangle+\langle X_1X_4\rangle\langle X_2X_3\rangle .
+  \label{eq:wick}
+\end{equation}
+生成関数 $\langle\e^{\sum t_iX_i}\rangle=\exp\left(\frac12\sum_{ij}t_it_j\langle X_iX_j\rangle\right)$ の $t_1t_2t_3t_4$ の係数を比べると出る。
+したがってガウス場の統計は、2点の相関、つまり $\cP_\cR$ ですべて決まる。$a_{\ell m}$ は $\cR$ の線形結合 \eqref{eq:alm_k} なので、
+これもガウス変数である。
+
+\section{$\hat C_\ell$ の分散}
+\eqref{eq:wick} で $X=(a_{\ell m},a^*_{\ell m},a_{\ell m'},a^*_{\ell m'})$ とし、$a^*_{\ell m}=(-1)^ma_{\ell,-m}$ を使うと
+\begin{equation}
+  \langle|a_{\ell m}|^2|a_{\ell m'}|^2\rangle=C_\ell^2\left(1+\delta_{mm'}+\delta_{m,-m'}\right).
+\end{equation}
+右辺第1項は平均の2乗なので、分散には残りの2項が効く。$m=0$ では2項とも効き、$m\ne0$ では $m'=\pm m$ の2つが効くので、
+どの $m$ も同じ重み 2 を与え、$\sum_{mm'}\to2(2\ell+1)$ となる。これが \eqref{eq:cv} である。
+$\hat C_\ell$ は自由度 $2\ell+1$ のカイ2乗分布に従い、$\ell$ が小さいほど左右非対称になる。
+
+空の割合 $f_{\rm sky}$ と、測定の雑音 $N_\ell$（ビームの広がりを補正したもの）があるときは
+\begin{equation}
+  \Delta C_\ell\simeq\sqrt{\frac{2}{(2\ell+1)f_{\rm sky}}}\,(C_\ell+N_\ell)
+\end{equation}
+となる。

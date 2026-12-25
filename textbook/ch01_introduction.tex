@@ -1,104 +1,293 @@
-% 第1章 FLRW計量と膨張宇宙（仕様 01_textbook_spec.md §第1章）
-\section{FLRW計量と膨張宇宙}
-\label{ch:ch01_introduction}
+% 第1章 FLRW計量と膨張宇宙
+\chapter{FLRW計量と膨張宇宙}
+\label{ch:background}
 
-\paragraph{この章で導くこと（入力→出力）}
-一様等方性の仮定（入力）から FLRW 計量を書き下し、Einstein 方程式から
-Friedmann 方程式（出力 S1.1）を導く。連続の式から各成分のスケーリング
-（S1.2）、ヌル測地線から赤方偏移 $1+z=1/a$（S1.3）を得て、
-$\Lambda$CDM 背景の $\mathcal H(x)$ と共形時間 $\eta(x)$（S1.4）を計算可能にする。
-最終的に、$C_\ell$ の射影で用いる共動角径距離 $\chi(z_*)$ を数値評価する。
+\paragraph{この章の入力と出力}
+入力は「宇宙は大きなスケールで一様かつ等方である」という仮定と Einstein 方程式である。
+出力は、膨張率 $\Hc(x)$、共形時間 $\eta(x)$、最終散乱面までの距離 $\chi_*$ を計算する式である。
+後の章で使う背景量は、すべてこの章の式から出る。
 
-\subsection{宇宙原理と観測的根拠}
-CMB の温度等方性は $\Delta T/T \sim 10^{-5}$ であり、これが本書全体の出発点
-である「一様等方な背景＋微小摂動」という描像を正当化する。背景宇宙を本章で、
-摂動を第\ref{ch:ch04_gauge}章以降で扱う。
+\section{宇宙原理と観測的根拠}
+CMB の温度は、天球のどの方向でも $2.7255$~K で、方向による違いは双極子を除いて $10^{-5}$ しかない。
+双極子（$10^{-3}$）は、太陽系が CMB の静止系に対して動いていることによるドップラー効果である。
+銀河の分布も、数百 Mpc より大きな体積で平均すると一様に近づく。そこで本書は、
+\begin{quote}
+宇宙 ＝ 一様等方な背景 ＋ 振幅 $10^{-5}$ 程度の摂動
+\end{quote}
+と分ける。この仮定を\textbf{宇宙原理}（cosmological principle）\index{うちゆうげんり@宇宙原理}と呼ぶ。
+第\ref{ch:background}〜\ref{ch:recombination}章で背景を、第\ref{ch:gauge}章から摂動を扱う。
 
-\subsection{FLRW計量}
-最大対称な3次元空間を空間切断にもつ時空の計量は、計量符号 $(-,+,+,+)$ で
+\section{FLRW計量}
+一様等方な3次元空間は、曲率がどこでも同じ空間である。曲率が正の場合を作ってみる。
+4次元ユークリッド空間の座標を $(\vx,w)$ とし、半径 $1/\sqrt k$ の球面
+$\vx^2+w^2=1/k$ を考える。線素は $\dd l^2=\dd\vx^2+\dd w^2$ である。球面の式を微分すると
+$\vx\cdot\dd\vx+w\,\dd w=0$ だから、
 \begin{equation}
-  \mathrm ds^2 = -c^2\,\mathrm dt^2
-  + a^2(t)\left[\frac{\mathrm dr^2}{1-k r^2}
-  + r^2\,\mathrm d\Omega^2\right],
+  \dd w^2=\frac{(\vx\cdot\dd\vx)^2}{w^2}=\frac{k(\vx\cdot\dd\vx)^2}{1-k\vx^2}.
+\end{equation}
+極座標では $\vx\cdot\dd\vx=r\,\dd r$、$\dd\vx^2=\dd r^2+r^2\dd\Omega^2$ なので、
+\begin{equation}
+  \dd l^2=\dd r^2\left(1+\frac{kr^2}{1-kr^2}\right)+r^2\dd\Omega^2
+  =\frac{\dd r^2}{1-kr^2}+r^2\dd\Omega^2 .
+\end{equation}
+$k<0$ は双曲空間、$k=0$ は平坦な空間になる。式の形は $k$ の符号によらない。
+
+時間方向は、等方性のため $\dd t\,\dd x^i$ の項を持てない（あれば特別な方向ができる）。
+また一様性のため、$\dd t^2$ の係数は場所によらず、時間座標の取り方で $-c^2$ にそろえられる。
+残る自由度は空間全体の倍率 $a(t)$ だけである。
+\begin{equation}
+  \dd s^2=-c^2\dd t^2+a^2(t)\left[\frac{\dd r^2}{1-kr^2}+r^2\dd\Omega^2\right].
   \label{eq:flrw}
 \end{equation}
-と書ける。本書は主筋で平坦 $k=0$ を採り、曲率は第13章で復活させる。
+これが \textbf{FLRW計量}\index{FLRWけいりよう@FLRW計量}で、$a(t)$ を\textbf{スケール因子}
+（scale factor）\index{すけるいんし@スケール因子}と呼ぶ。今日を $a_0=1$ とする。
+$r$ は膨張とともに動く\textbf{共動座標}（comoving coordinate）で、銀河は平均としてこの座標に静止する。
+本書の主筋は $k=0$ で、曲率は第\ref{ch:params}章で復活させる。
 
-\subsection{赤方偏移（導出契約 S1.3）}
-光子はヌル測地線 $ds^2=0$ を進む。計量\eqref{eq:flrw}（$k=0$）で動径方向に進む光子は
-$c\,dt=a\,dr$。4元運動量 $P^\mu=dx^\mu/d\lambda$ のヌル測地線方程式 $\mu=0$ 成分
+\section{測地線と赤方偏移}
+\contract{S1.3}
+光子の4元運動量を $P^\mu=\dd x^\mu/\dd\lambda$（$x^0=ct$）とする。平坦な計量では、ヌル条件
+$g_{\mu\nu}P^\mu P^\nu=0$ から
 \begin{equation}
-  \frac{dP^0}{d\lambda}+\Gamma^0_{ij}P^iP^j=0,\qquad \Gamma^0_{ij}=\frac{a\dot a}{c^2}\delta_{ij}
+  (P^0)^2=a^2\delta_{ij}P^iP^j\equiv p^2 .
 \end{equation}
-にヌル条件 $P^0=|\mathbf P|/c$（背景）を入れると $\dot P^0/P^0=-\dot a/a$、すなわち
-固有運動量 $p\equiv|\mathbf P|\propto1/a$。光子のエネルギー $E=pc\propto1/a$、振動数
-$\nu\propto1/a$ なので波長は $\lambda\propto a$。放出時 $a$、観測時 $a_0=1$ として
-\begin{equation}
-  1+z \equiv \frac{\lambda_{\rm obs}}{\lambda_{\rm emit}}=\frac{a_0}{a}=\frac{1}{a}.
-\end{equation}
-これが宇宙論的赤方偏移で、CMB は $z_*\approx\valzstar$ の最終散乱面から来た光である。
+$p$ は、共動座標に静止した観測者が測る運動量の大きさである（エネルギーは $E=pc$）。
 
-\subsection{Friedmann方程式（導出契約 S1.1）}
-計量 \eqref{eq:flrw} の Christoffel 記号・Ricci テンソルを計算し（全成分は付録Aの表）、
-Einstein 方程式 $G_{\mu\nu}=\frac{8\pi G}{c^4}T_{\mu\nu}$ の $00$ 成分から
+測地線方程式の時間成分には $\Gamma^0_{ij}$ が要る。計量が対角で、$g_{ij}=a^2\delta_{ij}$ が時間だけに依存するので、
 \begin{equation}
-  H^2 \equiv \left(\frac{\dot a}{a}\right)^2
-  = \frac{8\pi G}{3}\rho - \frac{k c^2}{a^2},
-  \label{eq:friedmann}
+  \Gamma^0_{ij}=-\tfrac12g^{00}\,\partial_0g_{ij}=\frac12\frac1c\frac{\dd(a^2)}{\dd t}\delta_{ij}
+  =\frac{a\dot a}{c}\delta_{ij},\qquad \Gamma^0_{00}=\Gamma^0_{0i}=0 .
+  \label{eq:gamma0ij}
 \end{equation}
-空間成分との組み合わせから加速度方程式
-$\ddot a/a = -\tfrac{4\pi G}{3}(\rho+3p/c^2)$ を得る。
+したがって
+\begin{equation}
+  \frac{\dd P^0}{\dd\lambda}=-\Gamma^0_{ij}P^iP^j=-\frac{a\dot a}{c}\frac{p^2}{a^2}=-\frac{\dot a}{ac}\,p^2 .
+\end{equation}
+左辺は $P^0=p$ と $\dd/\dd\lambda=(\dd x^0/\dd\lambda)(1/c)\dd/\dd t=(p/c)\,\dd/\dd t$ を使うと
+$(p/c)\dot p$ である。両辺を $p^2/c$ で割ると
+\begin{equation}
+  \frac{\dot p}{p}=-\frac{\dot a}{a}\quad\Longrightarrow\quad p\propto\frac1a .
+\end{equation}
+光子の波長は $\lambda=2\pi\hbar/p\propto a$ だから、時刻 $a$ に出た光を今日 $a_0=1$ で受けると
+\begin{equation}
+  1+z\equiv\frac{\lambda_{\rm obs}}{\lambda_{\rm emit}}=\frac1a .
+  \label{eq:redshift}
+\end{equation}
+$z$ を\textbf{赤方偏移}（redshift）\index{せきほうへんい@赤方偏移}と呼ぶ。
 
 \begin{intuition}
-$H^2\propto\rho$ は「中身が多いほど速く膨張（または収縮）する」というニュートン
-的描像と一致する。曲率項 $-kc^2/a^2$ は全エネルギー（運動＋ポテンシャル）の
-符号に対応する。
+光の波長は、旅の間に宇宙が伸びたのと同じ倍率だけ伸びる。$z=1000$ から来た光は、出たときの
+$1/1001$ の振動数で届く。3000~K の可視光・赤外線の放射が、3~K のマイクロ波に見えるのはこのためである。
 \end{intuition}
 
-\subsection{構成要素とスケーリング（導出契約 S1.2）}
-共変保存則 $\nabla_\mu T^{\mu\nu}=0$ の時間成分は連続の式
-$\dot\rho + 3H(\rho+p/c^2)=0$ を与え、状態方程式 $p=w\rho c^2$ に対し
-$\rho\propto a^{-3(1+w)}$、すなわち
+\section{Einstein方程式からFriedmann方程式へ}
+\contract{S1.1}
+\eqref{eq:gamma0ij} のほかに 0 でない Christoffel 記号は
 \begin{equation}
-  \rho_r\propto a^{-4},\quad \rho_m\propto a^{-3},\quad \rho_\Lambda=\text{const}.
+  \Gamma^i_{0j}=\Gamma^i_{j0}=\tfrac12g^{ik}\partial_0g_{kj}=\frac{H}{c}\delta^i_j,\qquad H\equiv\frac{\dot a}{a}
+  \label{eq:gammai0j}
+\end{equation}
+だけである（$k=0$ の直交座標。$k\neq0$ の場合は付録\ref{app:gr}の表を見よ）。Ricci テンソル
+\begin{equation}
+  R_{\mu\nu}=\partial_\alpha\Gamma^\alpha_{\mu\nu}-\partial_\nu\Gamma^\alpha_{\mu\alpha}
+  +\Gamma^\alpha_{\alpha\beta}\Gamma^\beta_{\mu\nu}-\Gamma^\alpha_{\nu\beta}\Gamma^\beta_{\mu\alpha}
+  \label{eq:ricci}
+\end{equation}
+に代入する。
+
+\paragraph{$00$ 成分}
+$\Gamma^\alpha_{00}=0$ なので第1項と第3項は消える。第2項は $-\partial_0(3H/c)=-3\dot H/c^2$、
+第4項は $-\Gamma^i_{0j}\Gamma^j_{0i}=-3H^2/c^2$ である。$\dot H+H^2=\ddot a/a$ を使って
+\begin{equation}
+  R_{00}=-\frac{3}{c^2}\frac{\ddot a}{a}.
 \end{equation}
 
-\subsection{共形ハッブルと共形時間（導出契約 S1.4）}
-$x\equiv\ln a$、$\mathcal H\equiv aH$ とすると、平坦宇宙で
+\paragraph{$ij$ 成分}
+第1項は $\partial_0\Gamma^0_{ij}=(\dot a^2+a\ddot a)\delta_{ij}/c^2$、第2項は 0、
+第3項は $\Gamma^k_{k0}\Gamma^0_{ij}=(3H/c)(a\dot a/c)\delta_{ij}=3\dot a^2\delta_{ij}/c^2$、
+第4項は $-(\Gamma^0_{jk}\Gamma^k_{i0}+\Gamma^k_{j0}\Gamma^0_{ik})=-2\dot a^2\delta_{ij}/c^2$ である。
+曲率があると、3次元空間そのものの Ricci テンソル $2k\gamma_{ij}$ が加わる
+（$\gamma_{ij}$ は \eqref{eq:flrw} の $[\cdots]$ の計量）。合わせて
 \begin{equation}
-  \mathcal H(x) = H_0\sqrt{\Omega_{m0}e^{-x}
-  + \Omega_{r0}e^{-2x} + \Omega_{\Lambda 0}e^{2x}},
+  R_{ij}=\left[\frac{a\ddot a+2\dot a^2}{c^2}+2k\right]\gamma_{ij}.
+\end{equation}
+
+\paragraph{スカラー曲率と Einstein テンソル}
+\begin{equation}
+  R=-R_{00}+\frac{1}{a^2}\gamma^{ij}R_{ij}=6\left[\frac{\ddot a}{ac^2}+\frac{H^2}{c^2}+\frac{k}{a^2}\right],
+  \qquad
+  G_{00}=R_{00}+\tfrac12R=3\left[\frac{H^2}{c^2}+\frac{k}{a^2}\right].
+\end{equation}
+静止した完全流体では $T_{00}=\rho c^2$、$T_{ij}=p\,a^2\gamma_{ij}$ である。$G_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$ の
+$00$ 成分から \textbf{Friedmann方程式}\index{Friedmannほうていしき@Friedmann方程式}
+\begin{equation}
+  H^2=\frac{8\pi G}{3}\rho-\frac{kc^2}{a^2}
+  \label{eq:friedmann}
+\end{equation}
+を得る。$ij$ 成分は
+\begin{equation}
+  G_{ij}=R_{ij}-\tfrac12a^2\gamma_{ij}R=-\left[\frac{2a\ddot a+\dot a^2}{c^2}+k\right]\gamma_{ij}
+  \;\Longrightarrow\;
+  \frac{2\ddot a}{a}+H^2+\frac{kc^2}{a^2}=-\frac{8\pi G}{c^2}p .
+\end{equation}
+ここから \eqref{eq:friedmann} を引くと、曲率が消えて加速度の式になる。
+\begin{equation}
+  \frac{\ddot a}{a}=-\frac{4\pi G}{3}\left(\rho+\frac{3p}{c^2}\right).
+  \label{eq:accel}
+\end{equation}
+圧力も重力源になること、$p<-\rho c^2/3$ なら膨張が加速することが読み取れる。
+
+\section{構成要素とスケーリング}
+\contract{S1.2}
+$\nabla_\mu T^{\mu\nu}=0$ の $\nu=0$ 成分を書く。$T^{00}=\rho c^2$、$T^{ij}=(p/a^2)\delta^{ij}$ なので、
+\begin{equation}
+  \partial_0T^{00}+\Gamma^i_{i0}T^{00}+\Gamma^0_{ij}T^{ij}
+  =c\dot\rho+\frac{3H}{c}\rho c^2+\frac{a\dot a}{c}\frac{3p}{a^2}=0
+  \;\Longrightarrow\;
+  \dot\rho+3H\left(\rho+\frac{p}{c^2}\right)=0 .
+  \label{eq:continuity}
+\end{equation}
+状態方程式を $p=w\rho c^2$（$w$ は定数）とすると $\dd\ln\rho/\dd\ln a=-3(1+w)$、したがって
+$\rho\propto a^{-3(1+w)}$ である。
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+成分 & $w$ & $\rho$ & 意味 \\
+\midrule
+放射（光子・相対論的 $\nu$） & $1/3$ & $a^{-4}$ & 数密度 $a^{-3}$ × 赤方偏移 $a^{-1}$ \\
+物質（CDM・バリオン） & $0$ & $a^{-3}$ & 数密度の希釈のみ \\
+宇宙定数 $\Lambda$ & $-1$ & 一定 & 真空のエネルギー \\
+\bottomrule
+\end{tabular}
+\end{center}
+密度は\textbf{密度パラメータ}（density parameter）
+\begin{equation}
+  \Omega_{i0}\equiv\frac{\rho_i(a=1)}{\rho_{\rm cr,0}},\qquad \rho_{\rm cr,0}\equiv\frac{3H_0^2}{8\pi G},
+  \qquad H_0=100\,h\ \mathrm{km\,s^{-1}\,Mpc^{-1}}
+\end{equation}
+で表す。曲率は $\Omega_{k0}\equiv-kc^2/H_0^2$ と書くと \eqref{eq:friedmann} の今日の値から
+$\sum_i\Omega_{i0}+\Omega_{k0}=1$ となる。本書の基準（fiducial）値は次の通りである。
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+$h$ & $0.674$ & $\Omega_{b0}h^2$ & $0.0224$ \\
+$\Omega_{c0}h^2$ & $0.1200$ & $T_{\rm CMB}$ & $2.7255$ K \\
+$N_{\rm eff}$ & $3.046$（質量0） & $\Omega_{k0}$ & $0$ \\
+$A_s$ & $2.1\times10^{-9}$ & $n_s$ & $0.965$ \\
+\midrule
+$\Omega_{m0}$ & \val{Omega-m} & $\Omega_{\Lambda0}$ & \val{Omega-Lambda} \\
+$\Omega_{\gamma0}$ & \val{Omega-gamma} & $\Omega_{\nu0}$ & \val{Omega-nu} \\
+\bottomrule
+\end{tabular}
+\end{center}
+下段は上段から計算した値である（$\Omega_{\gamma0},\Omega_{\nu0}$ の式は第\ref{ch:thermal}章）。
+
+\section{共形ハッブル、共形時間、地平線}
+\contract{S1.4}
+本書の主な時間変数は $x\equiv\ln a$ で、断りがなければ $'\equiv\dd/\dd x$ とする。
+\textbf{共形ハッブル率}\index{きようけいはつふる@共形ハッブル率}を $\Hc\equiv aH=\dot a$ と定める。
+\eqref{eq:friedmann} に各成分を入れ、$a^2$ を掛けると
+\begin{equation}
+  \Hc(x)=H_0\sqrt{\Omega_{m0}\e^{-x}+\Omega_{r0}\e^{-2x}+\Omega_{k0}+\Omega_{\Lambda0}\e^{2x}},
+  \qquad \Omega_{r0}=\Omega_{\gamma0}+\Omega_{\nu0},
   \label{eq:Hp}
 \end{equation}
-共形時間（本書では長さ次元、$c$ 込み）は
-$\eta(x)=\int_{-\infty}^{x}\frac{c\,\mathrm dx'}{\mathcal H(x')}$。
-等密度は $a_{\rm eq}=\Omega_{r0}/\Omega_{m0}$、数値で $z_{\rm eq}\approx\valzeq$
-（\texttt{values.json} 由来のマクロ \texttt{\textbackslash valzeq}）。
+となる。根号の中を $E(x)$ と書けば $\Hc=H_0\sqrt E$ なので、微分は
+\begin{equation}
+  \Hc'=\frac{H_0^2E'}{2\Hc},\qquad
+  \Hc''=\frac{H_0^2E''}{2\Hc}-\frac{(\Hc')^2}{\Hc},\qquad
+  \begin{aligned}
+  E'&=-\Omega_{m0}\e^{-x}-2\Omega_{r0}\e^{-2x}+2\Omega_{\Lambda0}\e^{2x},\\
+  E''&=\Omega_{m0}\e^{-x}+4\Omega_{r0}\e^{-2x}+4\Omega_{\Lambda0}\e^{2x}
+  \end{aligned}
+  \label{eq:dHp}
+\end{equation}
+と解析的に書ける。質量のあるニュートリノを入れるときの項は \S\ref{sec:mnu} で足す。
+
+\textbf{共形時間}（conformal time）\index{きようけいしかん@共形時間}$\eta$ は、光が進める共動距離で測った時間である。
+$\dd\eta=c\,\dd t/a$ とし（本書では $c$ を含めて長さの次元を持たせる）、$\dd t=\dd x/H$ を使うと
+\begin{equation}
+  \eta(x)=\int_0^t\frac{c\,\dd t'}{a}=\int_{-\infty}^x\frac{c\,\dd x'}{\Hc(x')},\qquad
+  t(x)=\int_{-\infty}^x\frac{\dd x'}{H(x')} .
+  \label{eq:eta}
+\end{equation}
+$\eta(x)$ は、宇宙の始まりから時刻 $x$ までに信号が届いた共動距離でもある。これを
+\textbf{粒子的地平線}（particle horizon）\index{ちへいせん@地平線}と呼ぶ。これに対し $c/\Hc$ は
+\textbf{ハッブル地平線}で、「いまの膨張率で決まる因果的な長さ」である。波数 $k$ のゆらぎは
+$ck=\Hc$ となる時刻に「地平線に入る」という。
+
+\paragraph{放射＋物質の解析解}
+$\Lambda$ が無視できる時代には $\Hc=H_0\sqrt{\Omega_{m0}a+\Omega_{r0}}/a$ だから
+\begin{equation}
+  \eta=\frac{c}{H_0}\int_0^a\frac{\dd a'}{\sqrt{\Omega_{m0}a'+\Omega_{r0}}}
+  =\frac{2c}{H_0\sqrt{\Omega_{m0}}}\left[\sqrt{a+a_{\rm eq}}-\sqrt{a_{\rm eq}}\right],
+  \qquad a_{\rm eq}\equiv\frac{\Omega_{r0}}{\Omega_{m0}} .
+  \label{eq:eta_rm}
+\end{equation}
+$a_{\rm eq}$ は $\rho_r=\rho_m$ となる\textbf{等密度時}（equality）\index{とうみつとし@等密度時}で、基準宇宙では
+$z_{\rm eq}=\val{z-eq}$ である。$a\ll a_{\rm eq}$ では平方根を展開して $\eta\propto a$、$a\gg a_{\rm eq}$ では
+$\eta\propto a^{1/2}$、すなわち
+\begin{equation}
+  a\propto\eta\ (\text{放射優勢}),\qquad a\propto\eta^2\ (\text{物質優勢}).
+\end{equation}
+
+\cmbfig{NB1_01_densities}{各成分の密度の進化。横軸は $a$、縦軸は今日の臨界密度を単位とした $\rho_i$ で、
+両対数で直線の傾きが $-4$（放射）、$-3$（物質）、$0$（$\Lambda$）になる。縦線は放射と物質が等しくなる
+$a_{\rm eq}$（$z_{\rm eq}=\val{z-eq}$）と、物質と $\Lambda$ が等しくなる $z=\val{z-Lambda}$。
+再結合（$z_*=\val{z-star}$）は $a_{\rm eq}$ から 3 倍ほど膨張しただけの時刻で、放射はまだ無視できない。}
+
+\cmbfig{NB1_02_hubble}{共形ハッブル率 $\Hc/H_0$ と、各時代の漸近形 $\e^{-x},\ \e^{-x/2},\ \e^{x}$。
+$\Hc$ は減速膨張の間は減り、$\Lambda$ が効き始めると増える。$c/\Hc$ がハッブル地平線なので、
+地平線は最近まで広がり続け、いまは縮み始めている。}
+
+\cmbfig{NB1_03_horizon}{共形時間 $\eta$（粒子的地平線）とハッブル地平線 $c/\Hc$。水平線は
+$k=10,100,1000\,H_0/c$ の波長に対応し、$c/\Hc$ と交わる点が地平線に入る時刻である。
+$k=1000H_0/c$ は放射優勢期に、$k=10H_0/c$ は再結合よりずっと後に入る。この違いが、
+第\ref{ch:acoustic}章で振動するモードと凍結したままのモードを分ける。}
 
 \begin{numreality}
-式 \eqref{eq:Hp} は \texttt{cmbcore.background.BackgroundCosmology.Hp} に
-そのまま実装されており、$\eta(x),t(x)$ は ODE を後退/前進積分して
-\texttt{CubicSpline} 化される。本章の全数値（$z_{\rm eq}$, $\eta_0$, $\chi(z_*)$）は
-\texttt{scripts/make\_values.py} が生成する \texttt{values.json} から差し込まれる。
+\eqref{eq:Hp}, \eqref{eq:dHp} は \code{background.BackgroundCosmology} の \code{Hp}, \code{dHp}, \code{ddHp} に
+そのまま入っている。$\eta(x)$ は $x=-20$ から常微分方程式 $\eta'=c/\Hc$ を積分して求める。初期値は
+放射優勢の解 $\eta=c/\Hc$（\eqref{eq:eta_rm} の $a\ll a_{\rm eq}$ の極限）である。$t$ も同様で、放射優勢では
+$t=1/(2H)$ から始める。
 \end{numreality}
 
-\subsection{距離}
-共動距離 $\chi(x)=\eta_0-\eta(x)$。最終散乱面までの共動角径距離 $\chi(z_*)$ は
-$C_\ell$ の角度射影 $\ell\sim k\chi$ を決める基本量であり、本書の fiducial
-宇宙では $\chi(z_*)\approx 13.9$\,Gpc（第11章・第14章で使用）。
+\section{距離}
+今日の観測者に時刻 $x$ の光が届くまでの\textbf{共動距離}（comoving distance）は
+\begin{equation}
+  \chi(x)=\int_t^{t_0}\frac{c\,\dd t'}{a}=\eta_0-\eta(x)
+  \label{eq:chi}
+\end{equation}
+である。天体の共動サイズ $L$ を見込む角度は、平坦なら $\theta=L/\chi$ となる。固有サイズ $aL$ で書いた
+$\theta=aL/d_A$ から\textbf{角径距離}（angular diameter distance）は $d_A=a\chi$ である。
+曲率があると、球面 $\chi=$ 一定の面積が変わり、$\chi$ を
+\begin{equation}
+  S_k(\chi)=\begin{cases}
+  \dfrac{\sinh(\kappa\chi)}{\kappa} & (\Omega_{k0}>0)\\[2mm]
+  \chi & (\Omega_{k0}=0)\\[1mm]
+  \dfrac{\sin(\kappa\chi)}{\kappa} & (\Omega_{k0}<0)
+  \end{cases}
+  \qquad \kappa=\frac{H_0}{c}\sqrt{|\Omega_{k0}|}
+  \label{eq:Sk}
+\end{equation}
+に置き換える（\eqref{eq:flrw} の $\dd r/\sqrt{1-kr^2}=\dd\chi$ を解くと $r=S_k(\chi)$）。
 
-\begin{figure}[ht]\centering
-  \includegraphics[width=0.78\linewidth]{bg_density_fractions.png}
-  \caption{密度分率 $\Omega_i(x)$ の進化（\texttt{cmbcore}, NB1）。放射優勢から物質優勢、
-  さらに $\Lambda$ 優勢への遷移と等密度 $z_{\rm eq}$（縦線）を示す。}
-  \label{fig:bg}
-\end{figure}
+最終散乱面（$z_*=\val{z-star}$、第\ref{ch:recombination}章）までの共動距離は
+\begin{equation}
+  \chi_*=\eta_0-\eta_*=\val{eta0-Mpc}-\val{eta-star-Mpc}=\val{chi-star-Mpc}\Mpc\simeq\val{chi-star-Gpc}\ \mathrm{Gpc}
+\end{equation}
+である。以後、天球上の多重極 $\ell$ と波数の対応 $\ell\simeq k\chi_*$ に、この値を使い続ける。
+宇宙年齢は \val{age-Gyr}~Gyr、最終散乱の時刻は約 \val{t-star-kyr}~千年である。
 
 \paragraph{まとめ}
-背景宇宙は $\mathcal H(x)$ ひとつで記述され、そこから $\eta,\chi,z_{\rm eq}$ が
-すべて計算できる。次章ではこの背景上で熱史を組み立てる。
+背景は $\Hc(x)$ 一つで決まり、$\eta$、$\chi$、$z_{\rm eq}$ はその積分や根として求まる。
+次章では、この膨張の中で粒子の分布がどう冷えるかを調べる。
 
+\FloatBarrier
 \paragraph{演習}
-(1) 物質優勢で $\eta\propto a^{1/2}$ を示せ。
-(2) $z_{\rm eq}$ の $\Omega_m h^2$ 依存を求めよ。
-(3) NB1 で $\Omega_\Lambda$ を変え $\eta_0$ の変化を調べよ。
+\begin{enumerate}
+\item 物質優勢の宇宙で $\eta\propto a^{1/2}$ を \eqref{eq:eta} から直接導け。NB1 の数値で傾きを確かめよ。
+\item $z_{\rm eq}$ が $\Omega_{m0}h^2$ に比例することを示し、比例係数を求めよ。なぜ $h$ 単独には依存しないのか。
+\item NB1 で $\Omega_{\Lambda0}$ を 0 にした平坦な宇宙を作り、$\eta_0$ と宇宙年齢がどちらへ変わるか予想してから計算せよ。
+\item \eqref{eq:friedmann} を時間微分し、\eqref{eq:continuity} を使って \eqref{eq:accel} が出ることを確かめよ。
+\end{enumerate}
