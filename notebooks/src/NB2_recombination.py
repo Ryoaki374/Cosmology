@@ -99,8 +99,8 @@ l.set_ylabel(r"$\tilde g(x)$")
 r.plot(np.exp(-xz) - 1, gz)
 r.axvspan(z2, z1, color=FAINT, alpha=0.6, lw=0)
 r.axvline(rec.z_star(), color=MUTED, lw=0.9)
-label(r, (z1 + z2) / 2, 0.35, f"FWHM = {z1 - z2:.0f}\n" + r"($\sigma_z$ = %.0f)"
-      % analytic.visibility_width(rec), ha="center")
+label(r, 1575, 2.4, f"shaded: FWHM\n= {z1 - z2:.0f}\n" + r"($\sigma_z$ = %.0f)"
+      % analytic.visibility_width(rec))
 label(r, rec.z_star() - 12, 5.05, r"$z_*$")
 r.set_xlim(1600, 700)
 r.set_ylim(0, 5.4)
@@ -153,7 +153,7 @@ for w, c in zip(wb, ramp(3)):
 ax.set_xlim(2000, 1)
 ax.set_xlabel("$1+z$")
 ax.set_ylabel(r"$X_e$")
-ax.legend(loc="lower left")
+ax.legend(loc="upper right")
 save("NB2_05_freezeout")
 plt.show()
 slope = np.polyfit(np.log(wb), np.log(res), 1)[0]

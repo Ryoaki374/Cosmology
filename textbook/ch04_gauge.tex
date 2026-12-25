@@ -1,82 +1,173 @@
 % 第4章 計量摂動とゲージ
-\section{計量摂動とゲージ}
-\label{ch:ch04_gauge}
+\chapter{計量摂動とゲージ}
+\label{ch:gauge}
 
-\paragraph{この章で導くこと（入力→出力）}
-摂動の SVT 分解を最小限示し（入力）、ゲージ自由度を理解した上で conformal
-Newtonian ゲージを\emph{理由つきで}固定する（出力 S4.1）。速度・密度ゆらぎの符号
-規約をここで一意に定め、第\ref{ch:ch05_einstein}--\ref{ch:ch06_boltzmann}章と
-\texttt{cmbcore} の実装を整合させる。
+\paragraph{この章の入力と出力}
+入力は平坦な FLRW 計量に小さなずれを加えた、最も一般的な計量である。出力は、
+(1) 座標の取り替えで摂動がどう変わるか、(2) それを使って固定した計量 \eqref{eq:metric}、
+(3) 密度・速度・曲率ゆらぎ $\cR$ の定義と符号である。符号はここで決め、以後は変えない。
 
-\subsection{なぜ摂動論か}
-CMB のゆらぎは $\Delta T/T\sim10^{-5}$ であり、対応する計量・密度ゆらぎも
-$\lesssim10^{-4}$。よって背景＋1次摂動の線形理論が再結合期まで（小スケールの
-非線形成長を除き）正当化される。本書は1次摂動のみを扱う。
+\section{なぜ1次の摂動で足りるか}
+CMB の温度ゆらぎは $10^{-5}$ なので、同じ時代の計量のゆらぎ $\Psi,\Phi$ も $10^{-5}$ 程度である。
+1次の量に比べて2次の量は $10^{-5}$ 倍しかない。再結合のころ、CDM の密度ゆらぎは小スケールで
+$10^{-3}$〜$10^{-2}$ まで育っているが、それでも2次の項は1\%以下である。
+現在の宇宙では $k\gtrsim0.1\Mpci$ で $\delta\sim1$ となり1次の計算は破れるが、CMB の温度に効くのは
+主に再結合のころなので、この破れは（レンズ効果を除いて）本書の結果に影響しない。
 
-\subsection{計量摂動の SVT 分解}
-一般の計量摂動 $\delta g_{\mu\nu}$ は、空間回転の既約表現でスカラー(S)・
-ベクトル(V)・テンソル(T)に分解できる。1次では三者は独立に発展し、ベクトルは
-減衰、テンソルは原始重力波（本書の主筋外、\textbf{発展}）。スカラーは4つの自由度を
-持つが、ゲージ固定で物理的な2つに減る。
+1次に限ると方程式は線形になり、Fourier 変換
+\begin{equation}
+  f(\vx)=\int\frac{\dd^3k}{(2\pi)^3}\,f(\vk)\,\e^{\iu\vk\cdot\vx},\qquad \partial_i\to\iu k_i
+  \label{eq:fourier}
+\end{equation}
+で波数ごとに独立に解ける。振幅にも比例するので、初期振幅を 1 として解き、最後に実際の大きさを掛ければよい。
+
+\section{計量摂動の一般形}
+座標時間を共形時間 $\eta$（長さの次元、第\ref{ch:background}章）とする。計量は対称な $4\times4$ 行列なので、
+ずれは 10 個の関数で表される。空間の回転に対する性質で分けると
+\begin{itemize}
+\item \textbf{スカラー}型（4個）: 関数1つの微分で書けるもの、
+\item \textbf{ベクトル}型（4個）: 発散のないベクトル2本、
+\item \textbf{テンソル}型（2個）: 横波でトレースのないテンソル、
+\end{itemize}
+となる。回転対称な背景のまわりの線形方程式は、異なる型を混ぜない（SVT分解）
+\index{SVTふんかい@SVT分解}。密度のゆらぎと結びつくのはスカラー型だけなので、本書はスカラー型だけを扱う。
+\begin{equation}
+  \dd s^2=a^2\Big\{-(1+2A)\dd\eta^2+2\,\partial_iB\,\dd\eta\,\dd x^i
+  +\big[(1+2D)\delta_{ij}+2\,\partial_i\partial_jE\big]\dd x^i\dd x^j\Big\}.
+  \label{eq:metric_general}
+\end{equation}
 
 \begin{advanced}
-ベクトル摂動は能動的源がなければ $\propto a^{-2}$ で減衰する。テンソル摂動（重力波）は
-B モード偏光を生むが、TT スペクトルへの寄与は無視できる。本書はスカラーのみ扱う。
+ベクトル型は源がなければ膨張で $a^{-2}$ に減衰するので、初期ゆらぎとしては残らない。
+テンソル型は重力波で、インフレーションが作った分が残っていれば $\ell\lesssim100$ の温度と、偏光の $B$ モードに現れる。
+観測の上限から、温度への寄与はスカラー型の数\%以下である。
 \end{advanced}
 
-\subsection{ゲージ変換（導出契約 S4.1）}
-無限小座標変換 $x^\mu\to x^\mu+\xi^\mu$ のもとで計量・物質の摂動は
+\section{ゲージ変換}
+\contract{S4.1}
+\subsection{変換則}
+背景の時空と、ずれた実際の時空との間で「どの点とどの点を対応させるか」には自由がある。座標を
 \begin{equation}
-  \delta g_{\mu\nu}\to\delta g_{\mu\nu}-\nabla_\mu\xi_\nu-\nabla_\nu\xi_\mu,\qquad
-  \delta\rho\to\delta\rho-\dot{\bar\rho}\,\xi^0,
+  \tilde x^\mu=x^\mu+\xi^\mu,\qquad \xi^0=T(\eta,\vx),\quad \xi^i=\partial_iL(\eta,\vx)
 \end{equation}
-と変換する（$\xi^\mu=(\xi^0,\xi^i)$、$\xi^i=\partial^i\xi$ がスカラー部）。
-すなわち\textbf{密度ゆらぎはゲージ依存}である。
+と1次の量だけずらすと、同じ時空でも摂動の値が変わる。これを\textbf{ゲージ変換}
+（gauge transformation）\index{けえしへんかん@ゲージ変換}という。
+
+まず密度のようなスカラー量で見る。同じ時空点での値は座標によらないので
+$\tilde\rho(\tilde x)=\rho(x)$ である。$\tilde\rho=\bar\rho+\widetilde{\delta\rho}$、$\rho=\bar\rho+\delta\rho$ と分け、
+$\bar\rho(\eta+T)=\bar\rho(\eta)+\dot{\bar\rho}\,T$ と展開すると（この章では $\dot{}\equiv\partial/\partial\eta$）
+\begin{equation}
+  \widetilde{\delta\rho}=\delta\rho-\dot{\bar\rho}\,T .
+  \label{eq:gauge_rho}
+\end{equation}
+
+計量では $g_{\mu\nu}(x)=\dfrac{\partial\tilde x^\alpha}{\partial x^\mu}\dfrac{\partial\tilde x^\beta}{\partial x^\nu}
+\tilde g_{\alpha\beta}(\tilde x)$ を1次まで展開して
+\begin{equation}
+  \widetilde{\delta g}_{\mu\nu}=\delta g_{\mu\nu}-\xi^\lambda\partial_\lambda\bar g_{\mu\nu}
+  -\bar g_{\lambda\nu}\,\partial_\mu\xi^\lambda-\bar g_{\mu\lambda}\,\partial_\nu\xi^\lambda .
+  \label{eq:gauge_g}
+\end{equation}
+背景は $\bar g_{00}=-a^2$、$\bar g_{ij}=a^2\delta_{ij}$ である。$\Hh\equiv\dot a/a=\Hc/c$ と書いて成分ごとに計算する。
+\begin{itemize}
+\item $00$: $-2a^2\tilde A=-2a^2A+2a^2\Hh T+2a^2\dot T$。
+\item $0i$: $a^2\partial_i\tilde B=a^2\partial_iB+a^2\partial_iT-a^2\partial_i\dot L$。
+\item $ij$: $2a^2(\tilde D\delta_{ij}+\partial_i\partial_j\tilde E)=2a^2(D\delta_{ij}+\partial_i\partial_jE)-2a^2\Hh T\delta_{ij}-2a^2\partial_i\partial_jL$。
+\end{itemize}
+したがって
+\begin{equation}
+  \tilde A=A-\dot T-\Hh T,\quad
+  \tilde B=B+T-\dot L,\quad
+  \tilde D=D-\Hh T,\quad
+  \tilde E=E-L .
+  \label{eq:gauge_metric}
+\end{equation}
+物質の速度（光速を単位とする）$\beta^i=\dd x^i/\dd\eta$ は、$\tilde x^i=x^i+\partial_iL$ を時間微分して
+\begin{equation}
+  \tilde\beta^i=\beta^i+\partial_i\dot L .
+  \label{eq:gauge_v}
+\end{equation}
 
 \begin{intuition}
-\textbf{ゲージ依存の具体例}。時間スライス（同時刻面）を $\xi^0$ だけずらすと、各点の
-背景密度が $\dot{\bar\rho}\,\xi^0$ だけ変わるので、観測される $\delta\rho$ もその分動く。
-極端には「密度が一様な面」を選べば $\delta\rho=0$（$\xi^0=\delta\rho/\dot{\bar\rho}$）に
-できてしまう。超地平線では $\delta\rho/\bar\rho$ がゲージで $O(1)$ も変わりうるため、
-「どの面で測った密度か」を宣言せずに摂動を語るのは無意味である。一方、計量の曲率に
-基づく $\mathcal R$（下記）はゲージ不変で、物理的な「ゆらぎの大きさ」を担う。
+\eqref{eq:gauge_rho} は「密度ゆらぎは座標の選び方で変わる」ことを示す。極端な例として、完全に一様な宇宙でも、
+時刻の目盛りを場所ごとに少しずらせば、同じ時刻の面の上で密度は一様でなくなる。
+逆に $T=\delta\rho/\dot{\bar\rho}$ と選べば、本物のゆらぎがあっても $\widetilde{\delta\rho}=0$ にできる。
+どの面の上で測ったかを言わずに「密度ゆらぎの大きさ」を語ることはできない。
 \end{intuition}
 
-物理は変換で不変なゲージ不変量、または残留自由度のないゲージで固定して扱う。本書は
-後者（conformal Newtonian）を採る。
+\cmbfig{SCH_04_gauge_slices}{同じ物理状況を2つの時間スライスで見た図。密度の濃い所は背景より遅れた時刻の姿をしている。
+左の切り方では等時刻面の上に密度ゆらぎが見え、右のように面を場所ごとに $T(\vx)$ だけずらすと密度ゆらぎは消え、
+代わりに面そのものが曲がる。物理は同じで、摂動の割り振りだけが変わる。}
 
-\subsection{conformal Newtonian ゲージの固定}
-スカラー摂動の2自由度を使い、計量を
+\subsection{conformal Newtonian ゲージ}
+2つの任意関数 $T,L$ を使って、4つの関数のうち2つを消せる。$L=E$ と選ぶと $\tilde E=0$、続けて
+$T=\dot L-B=\dot E-B$ と選ぶと $\tilde B=0$ になる。$k\neq0$ のモードについては $T$ も $L$ も完全に決まり、
+自由は残らない。これが \textbf{conformal Newtonian ゲージ}\index{conformal Newtonianけえし@conformal Newtonian ゲージ}で、
+残った2つを $\Psi=\tilde A$、$\Phi=\tilde D$ と書く。
 \begin{equation}
-  ds^2=-(1+2\Psi)\,c^2dt^2+a^2(t)(1+2\Phi)\,\delta_{ij}\,dx^idx^j,
+  \dd s^2=a^2(\eta)\left[-(1+2\Psi)\dd\eta^2+(1+2\Phi)\,\delta_{ij}\dd x^i\dd x^j\right]
+  =-(1+2\Psi)c^2\dd t^2+a^2(1+2\Phi)\,\delta_{ij}\dd x^i\dd x^j .
   \label{eq:metric}
 \end{equation}
-に固定する（Dodelson/Callin 規約、`00` §3.1）。この形は非対角・非等方成分を持たず
-残留ゲージ自由度がない。$\Psi$ はニュートンポテンシャル（時間成分）、$\Phi$ は空間
-曲率摂動で、異方性応力が無視できるとき $\Phi\simeq-\Psi$（第\ref{ch:ch05_einstein}章）。
+このゲージを選ぶ理由は3つある。残りの自由がないこと、計量が対角で計算が短いこと、
+そして小スケールで $\Psi$ がニュートンの重力ポテンシャル（$c^2$ 単位）に、$\Phi\simeq-\Psi$ が空間の曲がりに
+一致して意味が読みやすいことである（第\ref{ch:einstein}章）。物質の集まる所（重力井戸）では $\Psi<0,\ \Phi>0$ となる。
 
 \begin{numreality}
-Ma \& Bertschinger の $(\psi,\phi)$ とは\textbf{符号規約が異なる}（付録A の対応表）。
-\texttt{cmbcore} は式\eqref{eq:metric} の $(\Psi,\Phi)$ をそのまま用いる。
+文献によって $\Phi$ の符号と、どちらの文字が時間成分かが違う。本書と \code{cmbcore} は
+\eqref{eq:metric}（Dodelson, Callin と同じ）を使う。Ma \& Bertschinger (1995) の $\phi$ とは
+$\Phi=-\phi$ の関係にある（付録\ref{app:gr}の対応表）。
 \end{numreality}
 
-\subsection{ゲージ不変量 $\mathcal R$}
-共動曲率ゆらぎ $\mathcal R$ は超地平線で保存する量で（第\ref{ch:ch07_initial}章）、
-原始スペクトル $\mathcal P_\mathcal R$ の規格化に使う。Newtonian ゲージ変数では
-$\mathcal R=\Phi-\frac{\mathcal H}{k}v$ 型（本書符号）で表され、断熱初期条件を
-$\mathcal R=1$ に規格化する（第\ref{ch:ch11_cl}章の規格化監査）。
+\section{流体変数の定義}
+\label{sec:fluid_vars}
+成分 $i$ の密度コントラストを $\delta_i\equiv\delta\rho_i/\bar\rho_i$ とする。
+エネルギー運動量テンソルの運動量成分は、4元速度 $u^\mu$（$u^0=(1-\Psi)/a$、$u_i=a\beta_i$）から
+\begin{equation}
+  T^0{}_i=(\bar\rho c^2+\bar P)\,\beta_i
+\end{equation}
+である。スカラー型の速度は勾配で書けるので、Fourier 空間では $\vk$ の方向を向く。そこで
+\begin{equation}
+  \boldsymbol\beta=\iu\hk\,v,\qquad\text{すなわち}\qquad \partial_i\beta_i=\iu\vk\cdot\iu\hk\,v=-kv
+  \label{eq:vdef}
+\end{equation}
+とスカラー速度 $v$ を定める。$\iu$ をつけるのは、すべての変数の方程式を実数にするためである。
+$v>0$ は物質が集まってくる流れ（発散が負）を表す。
 
-\subsection{流体変数の定義}
-密度コントラスト $\delta_i\equiv\delta\rho_i/\bar\rho_i$、速度 $v_i$ を
-$T^0{}_i=(\bar\rho+\bar p)v_i$、スカラー速度 $v$ を $v_i=-\frac{ik_i}{k}v$ で定義する
-（`03_numerics_spec.md` と一致）。光子は輝度 $\Theta$ の多重極で表し、
-$v_\gamma=-3\Theta_1$ の関係を持つ（第\ref{ch:ch06_boltzmann}章）。
+\section{曲率ゆらぎ $\cR$}
+\contract{S4.2}
+初期条件は、時間によらない量で与えたい。時刻の面を、どの点でも物質の流れに直交するように
+（運動量 $T^0{}_i$ が 0 になるように）選び、その面の空間曲率を測ったものが
+\textbf{共動曲率ゆらぎ}（comoving curvature perturbation）$\cR$\index{きよくりつゆらき@曲率ゆらぎ}である。
+
+Newtonian ゲージの $\Phi$ と $v$ で書いてみる。$u_i$ は一般のゲージで $u_i=a(\beta_i+\partial_iB)$ である。
+$\beta_i=\partial_iV$ とおくと、\eqref{eq:gauge_metric}, \eqref{eq:gauge_v} から $V+B$ は変換で $V+B+T$ に変わる
+（$\dot L$ は打ち消し合う）。Newtonian ゲージ（$B=0$）から出発し、新しい面で $u_i=0$ となるには
+$T=-V$ と選べばよい。\eqref{eq:vdef} と $\beta_i=\iu k_iV$ から $V=v/k$ なので、
+\begin{equation}
+  \cR\equiv\tilde D=\Phi-\Hh T=\Phi+\frac{\Hc}{ck}\,v .
+  \label{eq:R}
+\end{equation}
+ここで $v$ は全成分の運動量から決まる平均速度
+$(\bar\rho+\bar P/c^2)v=\sum_i(\bar\rho_i+\bar P_i/c^2)v_i$ である。
+地平線よりずっと長い波長では、断熱的なゆらぎの $\cR$ は時間変化しない。証明は第\ref{ch:initial}章で行う。
+
+\begin{numreality}
+\eqref{eq:R} の符号は速度の定義 \eqref{eq:vdef} とセットで決まる。速度を $\boldsymbol\beta=-\iu\hk v$ と定めた文献では
+$\cR=\Phi-(\Hc/ck)v$ となる。本書の方程式系（第\ref{ch:boltzmann}章）は $\delta_c'=(ck/\Hc)v_c-3\Phi'$ の符号を
+使っていて、これは \eqref{eq:vdef} の定義と整合する。
+\end{numreality}
 
 \paragraph{まとめ}
-SVT 分解からスカラー2自由度を取り出し、conformal Newtonian ゲージ\eqref{eq:metric} を
-固定、$\delta_i,v_i,\mathcal R$ の符号規約を確定した。
+スカラー型の4つの関数のうち2つは座標の選び方で消せる。残りを $\Psi,\Phi$ とする計量 \eqref{eq:metric} に固定し、
+速度を $\boldsymbol\beta=\iu\hk v$、曲率ゆらぎを $\cR=\Phi+(\Hc/ck)v$ と定めた。
 
 \paragraph{演習}
-(1) $\delta\rho$ のゲージ変換則から一様密度ゲージで $\delta\rho=0$ を示せ。
-(2) 式\eqref{eq:metric} に残留ゲージ自由度がないことを確認せよ。
-(3) Ma\&Bertschinger 規約との符号対応を付録A で確かめよ。
+\begin{enumerate}
+\item \eqref{eq:gauge_metric} から、$\Psi_{\rm B}\equiv A-\frac1a\frac{\partial}{\partial\eta}\left[a(\dot E-B)\right]$ が
+ゲージ変換で変わらないことを示せ（Bardeen 変数）。Newtonian ゲージでは何になるか。
+\item 放射優勢の宇宙で $\delta\rho/\bar\rho=0$ となる面を選ぶには、時刻を何だけずらせばよいか。
+\item $k=0$（空間的に一様）のとき、Newtonian ゲージに残る自由を1つ挙げよ。
+\item $\boldsymbol\beta=\iu\hk v$ のとき、密度の高い所へ流れ込む流れで $v$ の符号が正になることを、
+$\delta\propto\cos(kx)$ の例で確かめよ。
+\end{enumerate}

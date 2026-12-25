@@ -1,0 +1,63 @@
+% 付録H 導出契約の充足表
+\chapter{導出契約の充足表}
+\label{app:contracts}
+
+本書の設計書（\code{01\_textbook\_spec.md}）は、章ごとに「必ず導出する結果」を番号で定めている。下の表は、それぞれをどこで導き、
+どう確かめたかを示す。\code{scripts/audit\_textbook.py} が、設計書のすべての番号が本文にあることを検査する。
+
+\newcommand{\ct}[1]{\S\ref{contract:#1}, p.\pageref{contract:#1}}
+\begin{longtable}{llp{0.36\linewidth}p{0.28\linewidth}}
+\toprule
+番号 & 場所 & 結果 & 確認 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+S1.1 & \ct{S1.1} & Friedmann 方程式 \eqref{eq:friedmann}, \eqref{eq:accel} & 演習 1-4 \\
+S1.2 & \ct{S1.2} & 赤方偏移 \eqref{eq:redshift} & \\
+S1.3 & \ct{S1.3} & $\Hc$ とその微分 \eqref{eq:Hp}, \eqref{eq:dHp} & \code{test\_background} \\
+S1.4 & \ct{S1.4} & 共形時間と極限 \eqref{eq:eta} & \code{test\_background}, NB1 \\
+S2.1 & \ct{S2.1} & エネルギー密度 \eqref{eq:rho_rel} & NB0 \\
+S2.2 & \ct{S2.2} & $T_\nu=(4/11)^{1/3}T_\gamma$ \eqref{eq:Tnu} & \\
+S2.3 & \ct{S2.3} & $\Omega_{\gamma0},\Omega_{\nu0}$ \eqref{eq:Omega_gamma}, \eqref{eq:Omega_nu} & \code{test\_background} \\
+S3.1 & \ct{S3.1} & Saha の式 \eqref{eq:saha} & NB2 \\
+S3.2 & \ct{S3.2} & Peebles の方程式 \eqref{eq:peebles}, 付録\ref{app:peebles} & CLASS と 2\% 以内 \\
+S3.3 & \ct{S3.3} & $\tau,\gvis$ と規格化 \eqref{eq:gtilde} & \code{test\_recombination} \\
+S4.1 & \ct{S4.1} & ゲージ変換 \eqref{eq:gauge_metric} & 演習 4-1 \\
+S4.2 & \ct{S4.2} & $\cR$ の定義と符号 \eqref{eq:R} & NB3 で $\cR=1$ \\
+S5.1 & \ct{S5.1} & 摂動 Einstein 方程式 \eqref{eq:G1}, \eqref{eq:G2} & 付録\ref{app:gr} \\
+S5.2 & \ct{S5.2} & 異方性応力 \eqref{eq:sigma} & \\
+S5.3 & \ct{S5.3} & Poisson 方程式の極限 & \\
+S6.1 & \ct{S6.1} & 光子の運動量の変化 \eqref{eq:dpdeta} & \\
+S6.2 & \ct{S6.2} & 衝突項 \eqref{eq:collision} & 付録\ref{app:pol} \\
+S6.3 & \ct{S6.3} & 階層方程式 \eqref{eq:P1}--\eqref{eq:P4} & \code{test\_perturbations} \\
+S6.4 & \ct{S6.4} & CDM の式 \eqref{eq:M12} & 同上 \\
+S6.5 & \ct{S6.5} & バリオンの式 \eqref{eq:M34} & 演習 6-2 \\
+S7.1 & \ct{S7.1} & 初期条件 \eqref{eq:ic} & \code{test\_perturbations} \\
+S7.2 & \ct{S7.2} & $\cR'=0$ & \figref{NB3_08_curvature} \\
+S8.1 & \ct{S8.1} & 振動子方程式 \eqref{eq:osc}, \eqref{eq:osc_x} & NB7 \\
+S8.2 & \ct{S8.2} & WKB 解と中心のずれ \eqref{eq:wkb}, \eqref{eq:baryon_shift} & \figref{NB7_01_wkb} \\
+S8.3 & \ct{S8.3} & 放射優勢の $\Phi$ \eqref{eq:phi_rad} & \figref{NB7_02_radiation_potential} \\
+S9.1 & \ct{S9.1} & 減衰率と $k_D$ \eqref{eq:kD} & \figref{NB7_03_damping} \\
+S10.1 & \ct{S10.1} & 形式解 \eqref{eq:formal} & \\
+S10.2 & \ct{S10.2} & 視線積分 \eqref{eq:los}, \eqref{eq:source} & \code{test\_spectrum} \\
+S10.3 & \ct{S10.3} & $\Theta_0+\Psi=\frac13\Psi$ \eqref{eq:sw} & NB4 \\
+S11.1 & \ct{S11.1} & $C_\ell$ の定義 \eqref{eq:alm} & \\
+S11.2 & \ct{S11.2} & $C_\ell$ の積分 \eqref{eq:cl} & CLASS と \pct{class-TT-max}\% 以内 \\
+S11.3 & \ct{S11.3} & cosmic variance \eqref{eq:cv} & 付録\ref{app:gaussian} \\
+S12.1 & \ct{S12.1} & プラトーの高さ \eqref{eq:sw_plateau} & \figref{NB7_05_sw_plateau} \\
+S13.1 & \ct{S13.1} & $\e^{-2\tau}$ の抑制 \eqref{eq:reion_supp} & \figref{NB6_06_tau} \\
+S13.2 & \ct{S13.2} & $\Delta P/P\simeq-8f_\nu$ \eqref{eq:P_suppression} & \figref{NB6_11_mnu_lensing_pk} \\
+S13.3 & \ct{S13.3} & $\tau(z_{\rm re})$ \eqref{eq:tau_zre} & \figref{NB6_08_zre} \\
+\end{longtable}
+
+\section*{設計書や文献と違えた点}
+\begin{description}
+\item[速度の符号] 設計書 4.6 節の $v_i=-\iu\hat k_iv$ は、方程式 $\delta'=+(ck/\Hc)v-3\Phi'$ と合わない。本書は $+\iu\hat k_iv$ とする
+（\eqref{eq:vdef}）。
+\item[ドップラー項] 設計書は $\mu v_b$ と書くが、Fourier 空間では $\iu\mu v_b$ でなければ \eqref{eq:P2} が出ない。
+\item[減衰の係数] 設計書は偏光を無視した $\frac89$ を使う。本書は偏光を解くので $\frac{16}{15}$ である。
+\item[初期の $\Theta_0$] Callin (2006) は $\Theta_0=\frac12\Phi$ とする。ニュートリノがあると \eqref{eq:sh_phi} を満たさないので、$-\frac12\Psi$ を使う。
+\item[$\tau$ と $z_{\rm re}$] 設計書は $z_{\rm re}=7.7\to\tau\simeq0.054$ とするが、これはヘリウムを含む宇宙の値である（\S\ref{sec:tau}）。
+\item[最終散乱面の厚み] 設計書の $\Delta z\simeq80$ は半値全幅ではなく標準偏差である。
+\end{description}

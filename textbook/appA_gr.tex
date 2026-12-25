@@ -1,43 +1,98 @@
 % 付録A 一般相対論の計算詳細と規約対応表
-\section*{付録A\quad 一般相対論の計算詳細と規約対応表}
-\addcontentsline{toc}{section}{付録A\quad 一般相対論の計算詳細と規約対応表}
+\chapter{一般相対論の計算詳細と規約対応表}
+\label{app:gr}
 
-\paragraph{背景 Christoffel 記号}
-FLRW 計量 $ds^2=a^2(\eta)[-d\eta^2+\delta_{ij}dx^idx^j]$（共形時間, $\mathcal H=a'/a$）の
-非零成分は
+\section{背景（曲率を含む）}
+第\ref{ch:background}章の計量 \eqref{eq:flrw} で、$x^0=ct$、空間は $(r,\theta,\varphi)$ とする。
+空間部分を $\gamma_{ij}=\mathrm{diag}\left(\frac{1}{1-kr^2},r^2,r^2\sin^2\theta\right)$ と書くと、0 でない Christoffel 記号の全成分は
 \begin{equation}
-  \Gamma^0_{00}=\mathcal H,\quad \Gamma^0_{ij}=\mathcal H\delta_{ij},\quad
-  \Gamma^i_{0j}=\mathcal H\delta^i_j.
+\begin{aligned}
+  \Gamma^0_{ij}&=\frac{a\dot a}{c}\gamma_{ij}, & \Gamma^i_{0j}&=\frac{\dot a}{ca}\delta^i_j, &
+  \Gamma^r_{rr}&=\frac{kr}{1-kr^2},\\
+  \Gamma^r_{\theta\theta}&=-r(1-kr^2), & \Gamma^r_{\varphi\varphi}&=-r(1-kr^2)\sin^2\theta, &
+  \Gamma^\theta_{r\theta}&=\Gamma^\varphi_{r\varphi}=\frac1r,\\
+  \Gamma^\theta_{\varphi\varphi}&=-\sin\theta\cos\theta, & \Gamma^\varphi_{\theta\varphi}&=\cot\theta . &&
+\end{aligned}
+\end{equation}
+曲率テンソルは
+\begin{equation}
+  R_{00}=-\frac{3\ddot a}{c^2a},\qquad
+  R_{ij}=\left[\frac{a\ddot a+2\dot a^2}{c^2}+2k\right]\gamma_{ij},\qquad
+  R=6\left[\frac{\ddot a}{c^2a}+\frac{\dot a^2}{c^2a^2}+\frac{k}{a^2}\right].
+\end{equation}
+$2k\gamma_{ij}$ は、曲率一定の3次元空間の Ricci テンソルである。上の $\Gamma^r_{rr}$ 以下だけを使って
+$\theta\theta$ 成分を計算すると
+\begin{equation}
+  \partial_r\Gamma^r_{\theta\theta}-\partial_\theta\Gamma^\varphi_{\theta\varphi}
+  +\Gamma^r_{\theta\theta}\big(\Gamma^r_{rr}+\Gamma^\varphi_{r\varphi}-\Gamma^\theta_{r\theta}\big)-\cot^2\theta
+  =-1+3kr^2+\frac{1}{\sin^2\theta}-kr^2-\cot^2\theta=2kr^2
+\end{equation}
+となり、確かに $2k\gamma_{\theta\theta}$ に等しい。
+
+\section{conformal Newtonianゲージの1次の量}
+計量 \eqref{eq:metric}、$\dot{}=\partial_\eta$、$\Hh=\dot a/a=\Hc/c$。Christoffel 記号の全成分は \eqref{eq:christoffel} にある。
+
+\paragraph{$R_{0i}$ の計算}
+\begin{align*}
+  \partial_\alpha\Gamma^\alpha_{0i}&=\partial_i\dot\Psi+\partial_i\dot\Phi, &
+  -\partial_i\Gamma^\alpha_{0\alpha}&=-\partial_i\dot\Psi-3\partial_i\dot\Phi,\\
+  \Gamma^\alpha_{\alpha\beta}\Gamma^\beta_{0i}&=5\Hh\,\partial_i\Psi+3\Hh\,\partial_i\Phi, &
+  -\Gamma^\alpha_{i\beta}\Gamma^\beta_{0\alpha}&=-3\Hh\,\partial_i\Psi-3\Hh\,\partial_i\Phi .
+\end{align*}
+和は $-2\partial_i\dot\Phi+2\Hh\,\partial_i\Psi$ で、\eqref{eq:R0i} になる。
+
+\paragraph{$R_{ij}$ の計算}
+\begin{align*}
+  \partial_0\Gamma^0_{ij}&=\delta_{ij}\big[\dot{\Hh}+2\dot{\Hh}(\Phi-\Psi)+2\Hh(\dot\Phi-\dot\Psi)+\ddot\Phi\big],\\
+  \partial_k\Gamma^k_{ij}&=2\,\partial_i\partial_j\Phi-\delta_{ij}\nabla^2\Phi,\\
+  -\partial_j\Gamma^\alpha_{i\alpha}&=-\partial_i\partial_j(\Psi+3\Phi),\\
+  \Gamma^\alpha_{\alpha0}\Gamma^0_{ij}&=\delta_{ij}\big[4\Hh^2+8\Hh^2(\Phi-\Psi)+7\Hh\dot\Phi+\Hh\dot\Psi\big],\\
+  -\Gamma^\alpha_{j\beta}\Gamma^\beta_{i\alpha}&=-\delta_{ij}\big[2\Hh^2+4\Hh^2(\Phi-\Psi)+4\Hh\dot\Phi\big].
+\end{align*}
+和が \eqref{eq:Rij} である。
+
+\paragraph{スカラー曲率}
+\begin{equation}
+  a^2\,\delta R=6\ddot\Phi+18\Hh\dot\Phi-6\Hh\dot\Psi-2\nabla^2\Psi-4\nabla^2\Phi-12(\dot{\Hh}+\Hh^2)\Psi .
 \end{equation}
 
-\paragraph{摂動 Christoffel（conformal Newtonian, スカラー）}
-計量\eqref{eq:metric} の1次摂動の代表成分は
-\begin{align}
-  \delta\Gamma^0_{00}&=\Psi', & \delta\Gamma^0_{0i}&=\partial_i\Psi, &
-  \delta\Gamma^i_{00}&=\partial_i\Psi, \notag\\
-  \delta\Gamma^0_{ij}&=\big[\Phi'-2\mathcal H(\Psi-\Phi)... \big]\delta_{ij}, &
-  \delta\Gamma^i_{0j}&=\Phi'\delta^i_j,
-\end{align}
-（残りは付録の全成分表に従う；本書の数値実装は Ricci まで解析計算した結果である
-G1, G2（第\ref{ch:ch05_einstein}章）を直接用いる）。
+\paragraph{背景の式を共形時間で}
+\eqref{eq:friedmann}, \eqref{eq:accel} は $k=0$ で
+\begin{equation}
+  \Hh^2=\frac{8\pi Ga^2}{3c^2}\rho,\qquad
+  \dot{\Hh}=-\frac{4\pi Ga^2}{3c^2}\left(\rho+\frac{3P}{c^2}\right),\qquad
+  \Hh^2-\dot{\Hh}=\frac{4\pi Ga^2}{c^2}\left(\rho+\frac{P}{c^2}\right).
+  \label{eq:bg_conformal}
+\end{equation}
 
-\paragraph{規約対応表（符号込み）}
-本書（Dodelson/Callin 系）と Ma \& Bertschinger（MB, synchronous/conformal Newtonian）の
-主要変数の対応:
+\section{Bardeen変数との関係}
+一般のスカラー計量 \eqref{eq:metric_general} から作った
+\begin{equation}
+  \Psi_{\rm B}=A-\frac1a\frac{\partial}{\partial\eta}\big[a(\dot E-B)\big],\qquad
+  \Phi_{\rm B}=D-\Hh(\dot E-B)
+\end{equation}
+は、変換 \eqref{eq:gauge_metric} で $\dot E-B\to\dot E-B-T$ となるため不変である（Bardeen 変数）。
+Newtonian ゲージでは $\Psi_{\rm B}=\Psi$、$\Phi_{\rm B}=\Phi$ となる。
+
+\section{規約対応表}
 \begin{center}
-\begin{tabular}{lll}
-\hline
-量 & 本書 & Ma \& Bertschinger \\
-\hline
-時間ポテンシャル & $\Psi$ & $\psi$ \\
-空間曲率ポテンシャル & $\Phi$ & $-\phi$ \\
-計量符号 & $(-,+,+,+)$ & $(-,+,+,+)$ \\
-温度多重極 & $\Theta_\ell$ & $F_{\gamma\ell}/4$ \\
-バリオン光子比（音速） & $R_s=3\rho_b/4\rho_\gamma$ & $R$ \\
-結合係数（実装） & $R=1/R_s$ & --- \\
-\hline
+\begin{tabular}{llll}
+\toprule
+量 & 本書・Callin & Dodelson & Ma \& Bertschinger \\
+\midrule
+計量の符号 & $(-,+,+,+)$ & $(-,+,+,+)$ & $(-,+,+,+)$ \\
+時間成分 & $\Psi$ & $\Psi$ & $\psi$ \\
+空間成分 & $\Phi$ & $\Phi$ & $-\phi$ \\
+光子の多重極 & $\Theta_\ell$ & $\Theta_\ell$ & $F_{\gamma\ell}/4$ \\
+$\nu$ の多重極 & $\cN_\ell$ & $\mathcal N_\ell$ & $F_{\nu\ell}/4$ \\
+偏光の多重極 & $\ThP_\ell$ & $\Theta_{P\ell}$ & $G_{\gamma\ell}/4$ \\
+速度 & $\boldsymbol\beta=\iu\hk v$ & $\mathbf v=\hk v_{\rm D},\ v_{\rm D}=\iu v$ & $\theta=\iu\vk\cdot\mathbf v=-kv$ \\
+バリオン・光子比 & $\Rs=3\rho_b/4\rho_\gamma$ & $R$ & $1/R$ \\
+結合係数 & $R=4\rho_\gamma/3\rho_b$ & $1/R$ & $R$ \\
+光学的厚みの微分 & $\tau'<0$ & $\dot\tau<0$ & $\dot\kappa=an_e\sigma_T>0$ \\
+異方性応力 & \eqref{eq:G2} の $\Theta_2,\cN_2$ & $\Theta_2,\mathcal N_2$ & $\sigma_\gamma=F_{\gamma2}/2=2\Theta_2$ \\
+\bottomrule
 \end{tabular}
 \end{center}
-特に空間曲率ポテンシャルは\textbf{符号が反転}する（$\Phi_{\rm book}=-\phi_{\rm MB}$）ため、
-MB の式を引用する際は符号変換が必要。異方性応力が無視できるとき本書は
-$\Phi\simeq-\Psi$、MB は $\phi\simeq\psi$。
+MB の式を使うときは $\phi=-\Phi$、$\psi=\Psi$、$\theta=-kv$ と置き換える。たとえば MB の
+$k^2\phi+3\Hh(\dot\phi+\Hh\psi)=4\pi Ga^2\delta T^0{}_0$（$c=1$）は、この置き換えで \eqref{eq:E00} になる。

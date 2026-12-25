@@ -1,80 +1,186 @@
 % 第12章 音響ピークの解剖学
-\section{音響ピークの解剖学}
-\label{ch:ch12_peaks}
+\chapter{音響ピークの解剖学}
+\label{ch:peaks}
 
-\paragraph{この章で導くこと（入力→出力）}
-第\ref{ch:ch08_acoustic}--\ref{ch:ch10_los}章の解析理解と第\ref{ch:ch11_cl}章の射影を
-合成し、スペクトルの全特徴（SW プラトー・ピーク位置・奇偶非対称・減衰尾・ISW）を
-一つずつ指差し確認する。本章は本書の「卒業写真」である。
+\paragraph{この章の入力と出力}
+第\ref{ch:acoustic}〜\ref{ch:cl}章の結果を組み合わせ、スペクトルの特徴を1つずつ説明する。出力は、山の位置の式 \eqref{eq:peak_pos}、
+奇数番と偶数番の山の高さの差、低 $\ell$ のプラトーの高さ \eqref{eq:sw_plateau}、減衰の尾の位置である。
 
-\subsection{ピーク位置の公式}
-音響振動の位相 $kr_s(\eta_*)$ が極値をとる波数が、$j_\ell(k\chi_*)$ の射影で多重極に
-写る。位相シフト $\phi_m$（駆動とニュートリノ由来、$\phi_1\approx0.27$）を含めて
+\cmbfig{SCH_12_annotated_spectrum}{注釈つきのスペクトル。左から、Sachs--Wolfe プラトーと後期 ISW、早期 ISW に支えられた第1ピーク（圧縮）、
+第2ピーク（膨張）、第3ピーク（圧縮）、Silk 減衰の尾。この章の各節が、この図のどこかに対応する。}
+
+\section{項ごとの分解}
+\cmbfig{NB5_02_decomposition}{源の各項だけで計算した $\mathcal D_\ell$。山を作るのは SW 項、谷を埋めるのはドップラー項である。
+早期 ISW と後期 ISW は $z=30$ で分けた。項どうしは干渉するので、足しても合計にはならない。}
+
+$\Theta_\ell$ は \eqref{eq:source} の4項の和で、$C_\ell$ はその2乗だから、
 \begin{equation}
-  \ell_m\simeq(m-\phi_m)\,\frac{\pi\chi_*}{r_s^*}=(m-\phi_m)\,\ell_A,\qquad
-  \ell_A\equiv\frac{\pi\chi_*}{r_s^*}.
+  C_\ell=\sum_iC_\ell^{ii}+2\sum_{i<j}C_\ell^{ij}
 \end{equation}
-\texttt{cmbcore} では $\ell_A\approx304$、$r_s^*\approx143.4$~Mpc、$\chi_*\approx13.89$~Gpc
-で、第一ピーク $\ell_1\approx220$ を再現する（\texttt{analytic.acoustic\_scale}、NB7）。
+と交差項が出る。SW 項とドップラー項の交差項は小さい（$j_\ell$ と $j_\ell'$ の積が $k$ の積分で平均される）。
+早期 ISW と SW の交差項は大きい。最終散乱面のすぐ手前で生じるので、ほぼ同じ $j_\ell$ がかかるからである。
 
-\subsection{奇数ピークと偶数ピーク}
-WKB 解 $\Theta_0+(1+R)\Psi\simeq[\Theta_0(0)+(1+R)\Psi]\cos(kr_s)$（第\ref{ch:ch08_acoustic}章）
-の平衡点が $-(1+R)\Psi$ にずれていることが鍵である。$\Psi<0$（井戸）なので
-$-(1+R)\Psi>0$ で、振動は\emph{圧縮側に偏って}いる。観測量は実効温度 $\Theta_0+\Psi$ の
-2乗で、最大圧縮（$\cos=+1$、奇数番 $m=1,3,\dots$）では振幅が
-$[\Theta_0(0)+(1+R)\Psi]+\ldots$ と大きく、最大希薄（$\cos=-1$、偶数番）では小さい。
-振幅差は $\propto R\Psi$ なので、$R\propto\Omega_bh^2$ を上げると第1/第2、第3/第2 の
-ピーク高比 $H_1/H_2,H_3/H_2$ が拡大する。
+\section{山の位置}
+\label{sec:peak_position}
+源が $\cos kr_s(x_*)$ なら、極値は $kr_s=m\pi$（$m=1,2,\dots$）に来る。$\ell\simeq k\chi_*$ と合わせると
+$\ell_m=m\,\pi\chi_*/r_s=m\,\ell_A$ となる。実際の山はこれより左にずれるので、ずれを $\phi_m$ として
+\begin{equation}
+  \ell_m=(m-\phi_m)\,\ell_A,\qquad \ell_A=\frac{\pi\chi_*}{r_s(x_*)}=\val{l-acoustic}
+  \label{eq:peak_pos}
+\end{equation}
+と書く。$\phi_m$ の中身は2つある。
+\begin{enumerate}
+\item \textbf{源の位相。} 放射による駆動のため、振動は $\cos kr_s$ より少し先へ進む。\code{cmbcore} の $[\Theta_0+\Psi](x_*)$ の
+極値は、$kr_s/\pi=\val{src-phase-1},\ \val{src-phase-2},\ \val{src-phase-3}$ にあり、$m$ からのずれは 0.1 強である。
+ニュートリノのない純粋な放射優勢でも、\eqref{eq:driving} から $\Theta_0+\Psi$ の最初の極値は $y=\pi$ ではなく $2.78$ に来る
+（演習 8-4）。自由に流れるニュートリノは音波より速く進むので、その重力も位相を進める側に働く。
+\item \textbf{射影。} 1つの $\ell$ には $k>\ell/\chi_*$ のゆらぎが混ざる（\S\ref{sec:kernel}）。逆に見れば、波数 $k$ の山は
+$\ell<k\chi_*$ へにじむ。にじみは片側だけなので、山は左へ動く。第1ピークでは早期 ISW も低い $\ell$ 側を持ち上げる。
+\end{enumerate}
+2つを合わせた $\phi_m$ には、Doran \& Lilley (2002) のフィット式がある。$\omega_b=\Omega_{b0}h^2$、
+$r_\star=\rho_r/\rho_m|_{z_*}=\dfrac{0.042}{\Omega_{m0}h^2}\dfrac{z_*}{10^3}$ として
+\begin{equation}
+\begin{aligned}
+  \bar\varphi&=(1.466-0.466n_s)\,a_1r_\star^{a_2}, &
+  \phi_1&=\bar\varphi,\quad \phi_2=\bar\varphi+\delta_2,\quad\phi_3=\bar\varphi+\delta_3,\\
+  a_1&=0.286+0.626\,\omega_b, & a_2&=0.1786-6.308\,\omega_b+174.9\,\omega_b^2-1168\,\omega_b^3,\\
+  \delta_2&=c_0-c_1r_\star-c_2r_\star^{-c_3}+0.05(n_s-1), & \delta_3&=10-d_1r_\star^{d_2}+0.08(n_s-1),\\
+  c_0&=-0.1+0.213\,\e^{-52\omega_b}, & c_1&=0.063\,\e^{-3500\omega_b^2}+0.015,\\
+  c_2&=6\times10^{-6}+0.137(\omega_b-0.07)^2, & c_3&=0.8+70\,\omega_b,\\
+  d_1&=9.97+3.3\,\omega_b, & d_2&=0.0016+0.196\,\omega_b+2.25\times10^{-5}/\omega_b .
+\end{aligned}
+\label{eq:doran}
+\end{equation}
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$m$ & $\phi_m$ & 予言 \eqref{eq:peak_pos} & \code{cmbcore} & CLASS & 種類 \\
+\midrule
+1 & \val{phi-1} & \val{l1-predicted} & \val{l1-peak} & \val{class-l1-peak} & 圧縮 \\
+2 & \val{phi-2} & \val{l2-predicted} & \val{l2-peak} & \val{class-l2-peak} & 膨張 \\
+3 & \val{phi-3} & \val{l3-predicted} & \val{l3-peak} & \val{class-l3-peak} & 圧縮 \\
+\bottomrule
+\end{tabular}
+\end{center}
+フィット式（\code{analytic.peak\_shifts}）の予言は数値と1〜2しか違わない。
 
 \begin{intuition}
-井戸の中の光子バリオン流体は、重力で「落ち込む」圧縮（奇数ピーク）が、圧力で「跳ね返る」
-希薄化（偶数ピーク）より\emph{重さ}（バリオン）の分だけ強い。だから第1ピーク（圧縮）は
-高く、第2ピーク（希薄）は相対的に低い。バリオンが多いほどこの非対称が際立つ——これが
-$\Omega_bh^2$ を CMB だけで測れる理由である。
+第1ピークは「再結合までにちょうど1回だけ縮みきったゆらぎ」である。それより長い波長は縮む途中で写真に撮られ、
+短い波長は縮んで、膨らんで、を繰り返した途中で撮られる。山の番号は、再結合までに経験した半周期の数を数えている。
 \end{intuition}
 
-\subsection{SW プラトーと積分 SW（導出契約 S12.1）}
-低 $\ell$ では SW 公式 $\Theta_0+\Psi=\Psi/3$（第\ref{ch:ch10_los}章）と
-$\int_0^\infty j_\ell^2(u)\,du/u=1/[2\ell(\ell+1)]$（付録B）から、
-$n_s=1$ で $\ell(\ell+1)C_\ell/2\pi\simeq$ 一定のプラトーが導かれる。これに二種の
-積分 SW（ISW）が乗る:
+\section{奇数番と偶数番}
+
+\eqref{eq:odd_even} によると、圧縮の極大（奇数番）の振幅は $2\Rs+\frac13$、膨張の極大（偶数番）は $\frac13$ に比例する。
+$\Rs(x_*)=\val{R-s-star}$ ではずいぶん大きな差になるが、これは $\Psi$ が一定の場合の話である。実際には、第2ピーク以降のモードは
+放射優勢期に地平線へ入るので $\Psi$ が減衰し、バリオンが沈む井戸も浅い。それでも差は残り、山の高さの比
+\begin{equation}
+  \frac{H_2}{H_1}=\val{H2-over-H1},\qquad \frac{H_3}{H_1}=\val{H3-over-H1}
+\end{equation}
+では、減衰を受けているはずの第3ピークが第2ピークとほぼ同じ高さになる。$\Rs\propto\Omega_{b0}h^2$ なので、$H_2/H_1$ が
+バリオン量の目盛りになる（\S\ref{sec:omega_b}）。
+
+\section{低い$\ell$: Sachs--WolfeプラトーとISW}
+\contract{S12.1}
+\subsection{プラトーの高さ}
+地平線より長い波長では \eqref{eq:sw} から $\Theta_\ell=-\frac15\cR\,j_\ell(k\chi_*)$。\eqref{eq:cl} に入れ、$u=k\chi_*$、
+$\cP_\cR=A_s(u/k_{\rm p}\chi_*)^{n_s-1}$ とすると
+\begin{equation}
+  C_\ell=\frac{4\pi A_s}{25}\,(k_{\rm p}\chi_*)^{1-n_s}\int_0^\infty u^{n_s-2}j_\ell^2(u)\,\dd u .
+\end{equation}
+$n_s=1$ では $\int_0^\infty j_\ell^2\,\dd u/u=\dfrac{1}{2\ell(\ell+1)}$（付録\ref{app:special}で証明）なので
+\begin{equation}
+  \frac{\ell(\ell+1)}{2\pi}C_\ell=\frac{A_s}{25}\qquad\Longrightarrow\qquad
+  \mathcal D_\ell=\frac{A_sT_{\rm CMB}^2}{25}=\val{sw-plateau-uK2}\muKK .
+  \label{eq:sw_plateau}
+\end{equation}
+$\ell$ によらない。$\mathcal D_\ell$ を縦軸にする理由の1つである。$n_s\neq1$ では
+\begin{equation}
+  \int_0^\infty u^{n_s-2}j_\ell^2\,\dd u=\frac{\sqrt\pi}{4}\,
+  \frac{\Gamma\!\left(\frac{3-n_s}2\right)\Gamma\!\left(\ell+\frac{n_s-1}2\right)}
+       {\Gamma\!\left(\frac{4-n_s}2\right)\Gamma\!\left(\ell+\frac{5-n_s}2\right)}
+  \label{eq:sw_gamma}
+\end{equation}
+となり、$\ell^{n_s-1}$ に比例してゆるく傾く。
+
+\subsection{ISW}
+源の ISW 項は $\e^{-\tau}(\Psi'-\Phi')\simeq2\Psi'$ で、ポテンシャルが変化する時代だけ寄与する。
+物質優勢の間はポテンシャルが一定なので、寄与は両端に分かれる。
+\begin{description}
+\item[早期 ISW] 再結合の時点では放射がまだ残っていて（$z_*=\val{z-star}$ に対して $z_{\rm eq}=\val{z-eq}$）、そのあとも
+ポテンシャルがしばらく浅くなり続ける。効くのは地平線に入った直後の波長で、$\ell\simeq100$〜$300$。SW 項と同じ符号で重なり、
+第1ピークを高くする。
+\item[後期 ISW] $\Lambda$ が効き始めると、膨張が速くて構造の成長が追いつかず、$\Phi\propto D/a$（$D$ は成長率）が減る。
+小スケールでは光が多くの山と谷を通り抜けて打ち消し合うので、寄与は $\ell\lesssim10$ に限られる。$\ell=2$ では、
+単独で $\val{D2-isw-late}\muKK$ になる。
+\end{description}
+
+\cmbfig{NB7_05_sw_plateau}{低い $\ell$ のスペクトルと解析式。点線は \eqref{eq:sw_plateau}、破線は $n_s=0.965$ とした \eqref{eq:sw_gamma}、
+もう1本の点線は $z_*$ に残る放射の補正（$|\Theta_0+\Psi|$ が $\cR/5$ の \val{sw-boost} 倍）を入れたもの。数値の全体は $\ell\simeq10$ で
+$\val{D10-total}\muKK$ と、同じ程度になる。$\ell\simeq30$ から先は第1ピークへの上り坂である。}
+
+\section{減衰の尾}
+短い波長は Silk 減衰（第\ref{ch:damping}章）と、最終散乱面の厚みによるぼかし \eqref{eq:landau} で消える。どちらも
+$\e^{-k^2/\text{一定}}$ なので、スペクトルでは $\e^{-2(\ell/\ell_D)^2}$ の形で効く。$\ell_D=k_D\chi_*=\val{l-D}$ で、
+振幅の2乗が $1/\e$ になるのは $\ell=\ell_D/\sqrt2=\val{l-D-power}$ である。減衰の強さは再結合前の平均自由行程で決まるので、
+尾の高さは $\Omega_{b0}h^2$、ヘリウム量、相対論的な粒子の数 $N_{\rm eff}$ に敏感になる。
+
+\section{偏光の山}
+\eqref{eq:tc8_15}, \eqref{eq:Pi_tc} から、源は
+$\Pi=\frac52\Theta_2=-\frac43\frac{ck}{\Hc\tau'}\Theta_1$ で、速度 $\Theta_1\propto\sin kr_s$ に比例する。よって
 \begin{itemize}
-  \item \textbf{early ISW}: 等密度期直後にポテンシャルが残留減衰し、地平線進入直後の
-  モードを増強 → 第一ピークをわずかに持ち上げる；
-  \item \textbf{late ISW}: $\Lambda$ 優勢期にポテンシャルが減衰し、最低 $\ell$ を持ち上げる。
+\item $EE$ の山は $|\sin kr_s|$ の極大、つまり $TT$ の山と山の間に来る。
+\item $TE$ は $\cos kr_s\sin kr_s=\frac12\sin2kr_s$ に比例し、2倍の細かさで正負に振動する。
+\item 振幅は平均自由行程と波長の比 $k/|\dot\tau|$ だけ小さく、温度の数\%である。短い波長ほど比が大きいので、
+$EE$ は高い $\ell$ まで伸びる。
 \end{itemize}
-両者はソースの $e^{-\tau}(\Psi'-\Phi')$ 項（式\eqref{eq:source}）に由来する。
+偏光は最終散乱面でしか作られない（再電離を除く）ので、ISW やドップラー項に汚されず、山がはっきり分かれる。
 
-\subsection{減衰尾}
-Silk 減衰スケール $k_D$（第\ref{ch:ch09_damping}章, $k_D\approx0.14$~Mpc$^{-1}$）と
-可視度幅により、$\ell\gtrsim1000$ で指数的に減衰する。本書は\textbf{偏光を実装}している
-ため減衰係数は標準の $16/15$（偏光無視なら $8/9$ で減衰不足）となり、CLASS の
-減衰尾と $<1.5\%$ で一致する（第\ref{ch:ch14_numerics}章・付録E）。
+\section{レンズ効果}
+\label{sec:lensing}
+最終散乱面からの光は、手前の物質の重力で平均 $2.5$ 分角ほど曲げられる。見える温度は $\tilde T(\hn)=T(\hn+\nabla\varphi)$、
+$\varphi$ は視線に沿ったポテンシャルの重み付き積分である。曲がり方は数度の範囲でそろっているので、
+見えるものは、少し引き伸ばしたり縮めたりした空のつぎはぎになる。伸びた場所では山が低い $\ell$ に、縮んだ場所では高い $\ell$ に動く。
+全天で平均すると、\textbf{山は低く、谷は浅くなり}、減衰の尾には大スケールの電力が流れ込む。
 
-\begin{intuition}
-音響ピークは「再結合の瞬間に振動が凍結したスナップショット」である。地平線に入った
-順にモードが振動を始めるので、ちょうど半周期・1周期…で凍結したモードが交互に
-圧縮（高温）・希薄（低温）のピークを作る。第一ピークは「1回だけ最大圧縮して止まった」
-モードに対応し、その角度サイズが $\theta_*$、多重極が $\ell_1\approx220$ である。
-\end{intuition}
+\begin{advanced}
+平らな空の近似で $T(\boldsymbol\ell)$ と $\varphi(\boldsymbol\ell)$ を展開すると、$\varphi$ の2次までで
+\begin{equation}
+  \tilde C_\ell=(1-\ell^2R)\,C_\ell+\int\frac{\dd^2\ell'}{(2\pi)^2}\left[\boldsymbol\ell'\cdot(\boldsymbol\ell-\boldsymbol\ell')\right]^2
+  C^{\varphi\varphi}_{|\boldsymbol\ell-\boldsymbol\ell'|}\,C_{\ell'},\qquad
+  R=\frac{1}{4\pi}\int\frac{\dd\ell}{\ell}\,\ell^4C_\ell^{\varphi\varphi}
+\end{equation}
+となる。第1項で失われた電力が、第2項で $\Delta\ell\sim60$ の幅に広がって戻る。\code{cmbcore} はレンズ効果を含まない。
+本書で効果の大きさを示す図は CLASS による（\figref{NB8_02_neglected_physics}, \figref{NB6_11_mnu_lensing_pk}）。
+\end{advanced}
 
-\subsection{総合図解}
-図 F11.1 / F5.1 の $\mathcal D_\ell$ に上記を重ねると、低 $\ell$ プラトー（SW＋late ISW）、
-第一ピーク（音響圧縮＋early ISW）、奇偶非対称、減衰尾、という全要素が一望できる。
-ピーク位置・SW プラトー・$k_D$ はいずれも独立な解析公式（NB7）と数値が整合する。
+\section{過去の観測者が見る空}
+\label{sec:past}
+スケール因子が $a_{\rm obs}$ の時代に観測者がいたとする。\eqref{eq:los} の導出で、積分を $\eta_0$ ではなく $\eta(x_{\rm obs})$ で止めればよい。
+光学的厚みもその時刻から数えるので、$\e^{-\tau}$ と $\gvis$ が $\e^{\tau(x_{\rm obs})}$ 倍になる。
+\begin{equation}
+  \Theta_\ell(x_{\rm obs},k)=\int_{-\infty}^{x_{\rm obs}}\e^{\tau(x_{\rm obs})}\,\tilde S(k,x)\,j_\ell\big[k(\eta(x_{\rm obs})-\eta(x))\big]\,\dd x .
+  \label{eq:past}
+\end{equation}
+最終散乱面で起きたことは同じで、距離だけが違う。山の位置は $\ell_1(a_{\rm obs})\simeq\ell_1\,\chi_*(a_{\rm obs})/\chi_*(1)$ となる。
 
-\begin{numreality}
-\texttt{cmbcore} の fiducial スペクトルは CLASS（同一物理設定）と全 $\ell\le1500$ で
-$<1.5\%$ 一致し（第\ref{ch:ch14_numerics}章）、本章の各特徴（$\ell_1\approx\vallone$、
-$k_D\approx\valkD\,\mathrm{Mpc^{-1}}$、SW プラトー $\sim10^3\,\mu K^2$）が実装で再現される
-ことを保証する。
-\end{numreality}
+\cmbfig{NB5_06_past_observers}{過去の観測者が見るスペクトル。$a_{\rm obs}=1,\ 0.1,\ 0.01$ で第1ピークは
+$\ell=\val{l1-observer-1},\ \val{l1-observer-0p1},\ \val{l1-observer-0p01}$ にある。最終散乱面が近いほど同じ音地平線が
+大きな角度に見え、山は低い $\ell$ に来る。Callin (2006) 系の標準計算の再現。}
+
+未来の観測者には限界がある。加速膨張のため $\eta$ は有限の値に近づき、$\chi_*$ は今日の1.3倍ほどで頭打ちになる。
 
 \paragraph{まとめ}
-$\ell_A,\phi_m$ でピーク位置、$R$ で奇偶非対称、SW＋ISW で低 $\ell$、$k_D$ で減衰尾、と
-スペクトルの全特徴を要素分解した。
+\begin{itemize}
+\item 山の位置は $(m-\phi_m)\ell_A$。ずれは駆動による源の位相と射影から来る。
+\item 奇数番の山は圧縮で、バリオンが多いほど高い。
+\item 低い $\ell$ は $A_sT_{\rm CMB}^2/25$ のプラトーに ISW が重なったもの、高い $\ell$ は拡散で減衰する。
+\end{itemize}
 
 \paragraph{演習}
-(1) $\ell_1=(1-\phi_1)\ell_A$ に数値を入れ $\ell_1$ を求めよ。
-(2) NB5 で第二/第一ピーク高比 $H_2/H_1$ を測り $\Omega_bh^2$ 依存を論ぜよ。
-(3) late ISW が効く $\ell$ 範囲を $\Lambda$ 優勢開始時刻から見積もれ。
+\begin{enumerate}
+\item NB5 の項別の CSV を使い、第1ピークの高さのうち SW と早期 ISW の交差項が占める割合を求めよ。
+\item NB7 で $\Omega_{c0}h^2$ を $\pm10\%$ 変えたとき、\eqref{eq:doran} の予言がどこまで合うか調べよ。
+\item \eqref{eq:sw_gamma} で $n_s=1$ とおくと $1/[2\ell(\ell+1)]$ に戻ることを確かめよ。
+\item $a_{\rm obs}=0.5$ の観測者の第1ピークを予想し、NB5 で確かめよ。後期 ISW は今日と比べてどうなるか。
+\end{enumerate}

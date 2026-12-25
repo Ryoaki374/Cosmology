@@ -178,6 +178,20 @@ def run_class(settings, lensed=False, pk=False):
     return out, meta
 
 
+def run_ionization(settings, z_max=1600):
+    """Free-electron fraction of CLASS on a redshift grid."""
+    from classy import Class
+    M = Class()
+    M.set({k: v for k, v in settings.items() if k not in PERTURBATION_KEYS})
+    M.compute(["thermodynamics"])
+    th = M.get_thermodynamics()
+    order = np.argsort(th["z"])
+    z = np.arange(0, z_max + 1, 10.0)
+    xe = np.exp(np.interp(z, th["z"][order], np.log(th["x_e"][order])))
+    M.struct_cleanup()
+    return {"z": z, "Xe": xe}
+
+
 #: Inputs that CLASS rejects as unused when only the background is computed.
 PERTURBATION_KEYS = ("output", "modes", "lensing", "n_s", "A_s", "k_pivot",
                      "l_max_scalars", "P_k_max_1/Mpc")
@@ -212,6 +226,8 @@ def nu_settings(m, fixed):
                        reio_parametrization="reio_camb", tau_reio=0.054)
     if m > 0:
         s.update(N_ur=0.00441, N_ncdm=1, deg_ncdm=3, m_ncdm=m / 3.0)
+    if fixed == "om":                       # h and Omega_m h^2 fixed
+        s["omega_cdm"] -= m / 93.14
     if fixed == "theta":
         massless = {k: v for k, v in s.items()
                     if k not in ("N_ncdm", "deg_ncdm", "m_ncdm")}
@@ -223,6 +239,7 @@ def nu_settings(m, fixed):
 def class_runs():
     A = class_settings(Params.fiducial())
     runs = {"settingA_fiducial": lambda: run_class(A)}
+    runs["ionization_A"] = lambda: run_ionization(A)
     runs["settingB_fiducial"] = lambda: run_class(class_settings(
         Params.fiducial(), output="tCl,pCl,lCl", lensing="yes", YHe=None,
         reio_parametrization="reio_camb", tau_reio=0.054), lensed=True)
@@ -252,6 +269,9 @@ def class_runs():
                     return run_class(nu_settings(m, fixed),
                                      lensed=lensed, pk=not lensed)
                 runs[f"mnu_{m:g}_{fixed}_{tag}"] = nu
+    for m in (0.06, 0.12, 0.3, 0.6):
+        runs[f"mnu_{m:g}_om_unlensed"] = lambda m=m: run_class(
+            nu_settings(m, "om"), pk=True)
     return runs
 
 

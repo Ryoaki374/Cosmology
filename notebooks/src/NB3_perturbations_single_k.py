@@ -9,7 +9,9 @@
 # 3. ポテンシャルの減衰と曲率ゆらぎ $\mathcal R$ の保存を確認する
 #
 # F3.1〜F3.6 は Callin (2006) 系の標準計算の再現で、スライドと同じ旧 WMAP パラメータ
-# `Params.callin2006()`（$\Omega_b=0.046,\ \Omega_m=0.224,\ h=0.7,\ n_s=1$）を使う。
+# `Params.callin2006()`（$\Omega_b=0.046,\ \Omega_{\rm CDM}=0.224,\ h=0.7,\ n_s=1$）を使う。
+# Callin とスライドが $\Omega_m$ と書く 0.224 は CDM だけの密度で、バリオンは含まない
+# （$\Omega_\Lambda=0.72995$ から分かる）。本書の $\Omega_m$ では $0.270$ にあたる。
 
 # %%
 import numpy as np
@@ -134,15 +136,19 @@ ax.legend(loc="lower left")
 save("NB3_04_scales")
 plt.show()
 at = lambda n, z: float(modes[n]["Theta0"](-np.log(1 + z)))
-print(f"k=10:    Theta0 の変化 (z=1e6 -> z_*) = {at(10, rec.z_star()) / at(10, 1e6) - 1:+.1%}")
+zs = rec.z_star()
+print(f"k=10:    Theta0 の変化 (z=1e6 -> z_*) = {at(10, zs) - at(10, 1e6):+.3f} "
+      f"({at(10, zs) / at(10, 1e6) - 1:+.0%})")
+P10 = lambda z: float(modes[10]["Phi"](-np.log(1 + z)))
+print(f"         -(Phi の変化)                = {P10(1e6) - P10(zs):+.3f}")
 xr = np.linspace(-9, rec.x_star(), 4000)
 late = xr > rec.x_star() - 0.3
 osc = np.abs(modes[10000]["Theta0"](xr) + modes[10000]["Psi"](xr))
 print(f"k=10^4:  再結合直前の振幅 / それ以前の最大振幅 = {osc[late].max() / osc.max():.1e}")
 
 # %% [markdown]
-# **何を読み取るか** $k=10H_0/c$ は再結合時にまだ地平線の外なのでほとんど動かない（変化は等密度期の
-# ポテンシャル低下 9/10 による）。$k=10^4H_0/c$ は拡散長より短いので、再結合を待たず消える。
+# **何を読み取るか** $k=10H_0/c$ は再結合時にまだ地平線の外なので振動しない。わずかな増加は
+# $\Theta_0'=-\Phi'$、つまり放射優勢から物質優勢へ移るときのポテンシャルの低下をそのまま写したものである。$k=10^4H_0/c$ は拡散長より短いので、再結合を待たず消える。
 
 # %% [markdown]
 # ## F3.5 CDM の成長開始（スライド p.25）

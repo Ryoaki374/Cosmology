@@ -1,7 +1,8 @@
 """Linear perturbations / Boltzmann hierarchy (``03_numerics_spec.md`` §3).
 
 Scalar perturbations in the conformal-Newtonian gauge, with the photon
-temperature and E-mode polarization hierarchies and massless neutrinos. For each
+temperature and E-mode polarization hierarchies, massless neutrinos and, if
+``Sigma_mnu > 0``, one neutrino hierarchy per comoving momentum. For each
 wavenumber ``k`` the system is integrated in a tight-coupling phase followed by
 the full hierarchy, from ``x_start`` to ``x=0``.
 """
@@ -38,7 +39,8 @@ class PerturbationSolver:
     def __init__(self, bg: BackgroundCosmology, rec: Recombination,
                  params: Params, lmax: int = 8, lmax_nu: int = 10,
                  x_start: float = -18.0, n_x: int = 2000,
-                 rtol: float = 1e-8, atol: float = 1e-10) -> None:
+                 rtol: float = 1e-8, atol: float = 1e-10,
+                 n_q: int = 8) -> None:
         self.bg = bg
         self.rec = rec
         self.p = params
@@ -49,13 +51,20 @@ class PerturbationSolver:
         self.rtol = rtol
         self.atol = atol
         self._coef_table = None  # built on first use by _coefficients()
+        # Massive neutrinos: momentum nodes x_q = qc/(k_B T_nu) and weights.
+        nu = params._massive
+        self.n_q = n_q if nu is not None else 0
+        if self.n_q:
+            self._xq, self._wq = nu.quadrature(n_q)
+            self._yq = nu.m_eV / nu.T_nu             # y(a) = a * _yq
 
     # --- variable layout -------------------------------------------------------
     # Full system state vector:
     #   [delta_c, v_c, delta_b, v_b, Phi,
     #    Theta_0..Theta_lmax,            (temperature)
     #    ThetaP_0..ThetaP_lmax,          (E-mode polarization)
-    #    N_0..N_lmax_nu]
+    #    N_0..N_lmax_nu,                 (massless neutrinos)
+    #    N_0(q)..N_lmax_nu(q) for each momentum q (only if Sigma_mnu > 0)]
     def _idx(self):
         i = {}
         i["delta_c"], i["v_c"], i["delta_b"], i["v_b"], i["Phi"] = 0, 1, 2, 3, 4
@@ -66,16 +75,67 @@ class PerturbationSolver:
         base += self.lmax + 1
         i["N"] = base
         base += self.lmax_nu + 1
+        i["Nq"] = base          # massive neutrinos, (n_q, lmax_nu + 1) block
+        base += self.n_q * (self.lmax_nu + 1)
         i["n_full"] = base
         return i
 
     # --- algebraic closure for Psi --------------------------------------------
-    def _Psi(self, x, Phi, Theta2, N2, k):
-        """(G2): :math:`\\Psi=-\\Phi-\\frac{12H_0^2}{c^2k^2a^2}(\\Omega_\\gamma\\Theta_2+\\Omega_\\nu\\mathcal N_2)`."""
+    def _Psi(self, x, Phi, Theta2, N2, k, massive=0.0):
+        """(G2): :math:`\\Psi=-\\Phi-\\frac{12H_0^2}{c^2k^2a^2}(\\Omega_\\gamma\\Theta_2+\\Omega_\\nu\\mathcal N_2)`.
+
+        ``massive`` is the massive-neutrino part of the bracket.
+        """
         p = self.p
         a = np.exp(x)
         return -Phi - 12.0 * p.H0 ** 2 / (const.c ** 2 * k ** 2 * a ** 2) \
-            * (p.Omega_gamma * Theta2 + p.Omega_nu * N2)
+            * (p.Omega_gamma * Theta2 + p.Omega_ur * N2 + massive)
+
+    # --- massive neutrinos (one hierarchy per momentum) ------------------------
+    def _massive_velocity(self, x):
+        """:math:`x_q/\\epsilon` with :math:`\\epsilon=\\sqrt{x_q^2+y^2}`, y = a m c^2/k_B T_nu."""
+        y = np.exp(np.asarray(x, dtype=float))[..., None] * self._yq
+        return self._xq / np.sqrt(self._xq ** 2 + y ** 2)
+
+    def _massive_sources(self, x, Nq):
+        """Density and stress of the massive neutrinos.
+
+        Returns ``(S0, S2)`` that replace :math:`4\\Omega_\\nu\\mathcal N_0` in (G1)
+        and :math:`\\Omega_\\nu\\mathcal N_2` in (G2). ``Nq`` has shape
+        ``(n_q, lmax_nu + 1, ...)``.
+        """
+        if not self.n_q:
+            return 0.0, 0.0
+        v = self._massive_velocity(x)                  # (..., n_q)
+        wx = self._wq * self._xq
+        w0 = np.moveaxis(wx / v, -1, 0)                # w_q epsilon
+        w2 = np.moveaxis(0.25 * wx * v, -1, 0)         # w_q x_q^2 / (4 epsilon)
+        if w0.ndim < Nq.ndim - 1:                      # matrix argument, scalar x
+            w0, w2 = w0[:, None], w2[:, None]
+        return np.sum(w0 * Nq[:, 0], axis=0), np.sum(w2 * Nq[:, 2], axis=0)
+
+    def _massive_rhs(self, x, Nq, ckH, eta_Hp, Psi, Phip):
+        """Hierarchy for :math:`\\delta f=-x f_0'\\,\\mathcal N(x_q)` (eq. for each q).
+
+        :math:`\\mathcal N_0'=-\\frac{ck}{\\mathcal H}v\\,\\mathcal N_1-\\Phi'`,
+        :math:`\\mathcal N_1'=\\frac{ck}{3\\mathcal H}[v(\\mathcal N_0-2\\mathcal N_2)
+        +\\Psi/v]`, then free streaming with :math:`v=x_q/\\epsilon`; for v = 1 these
+        are the massless equations (N1-N4).
+        """
+        L = self.lmax_nu
+        l = np.arange(L + 1.0)
+        v = self._massive_velocity(x)
+        kv = ckH * v
+        if Nq.ndim == 3:                       # matrix argument (Jacobian)
+            kv, v, l = kv[:, None], v[:, None], l[:, None]
+        d = np.empty_like(Nq)
+        d[:, 0] = -kv * Nq[:, 1] - Phip
+        d[:, 1] = (kv * (Nq[:, 0] - 2.0 * Nq[:, 2]) + ckH / v * Psi) / 3.0
+        kvl = kv[:, None]
+        d[:, 2:L] = kvl / (2.0 * l[2:L] + 1.0) * (
+            l[2:L] * Nq[:, 1:L-1] - (l[2:L] + 1.0) * Nq[:, 3:L+1])
+        d[:, L] = kv * Nq[:, L-1] - const.c * (L + 1.0) / eta_Hp * Nq[:, L]
+        return d
 
     # --- initial conditions (§3.2) --------------------------------------------
     def _initial_conditions(self, x0, k):
@@ -112,8 +172,9 @@ class PerturbationSolver:
         N[0] = -0.5 * Psi
         N[1] = ckH / 6.0 * Psi
         a = np.exp(x0)
-        N[2] = -(const.c ** 2 * k ** 2 * a ** 2 * (Phi + Psi)) \
-            / (12.0 * p.H0 ** 2 * p.Omega_nu)
+        if p.Omega_nu > 0.0:       # Phi + Psi = 0 without neutrinos
+            N[2] = -(const.c ** 2 * k ** 2 * a ** 2 * (Phi + Psi)) \
+                / (12.0 * p.H0 ** 2 * p.Omega_nu)
         for l in range(3, self.lmax_nu + 1):
             N[l] = ckH / ((2.0 * l + 1.0)) * N[l - 1]
 
@@ -127,6 +188,8 @@ class PerturbationSolver:
         y[i["Theta"]:i["Theta"] + self.lmax + 1] = Theta
         y[i["ThetaP"]:i["ThetaP"] + self.lmax + 1] = ThetaP
         y[i["N"]:i["N"] + self.lmax_nu + 1] = N
+        # Massive neutrinos are ultra-relativistic at x_start: same values.
+        y[i["Nq"]:] = np.tile(N, self.n_q)
         return y
 
     # --- common gravity & RHS pieces ------------------------------------------
@@ -134,8 +197,9 @@ class PerturbationSolver:
         """Coupling coefficient :math:`R=4\\Omega_{\\gamma0}/(3\\Omega_{b0})e^{-x}` (= 1/R_s)."""
         return 4.0 * self.p.Omega_gamma / (3.0 * self.p.Omega_b) * np.exp(-x)
 
-    def _Phi_prime(self, x, k, Phi, Psi, delta_c, delta_b, Theta0, N0):
-        """(G1)."""
+    def _Phi_prime(self, x, k, Phi, Psi, delta_c, delta_b, Theta0, N0,
+                   massive=0.0):
+        """(G1); ``massive`` is the massive counterpart of 4 Omega_nu N_0."""
         p = self.p
         Hp = float(self.bg.Hp(x))
         a = np.exp(x)
@@ -144,7 +208,7 @@ class PerturbationSolver:
             p.Omega_c * np.exp(-x) * delta_c
             + p.Omega_b * np.exp(-x) * delta_b
             + 4.0 * p.Omega_gamma * np.exp(-2.0 * x) * Theta0
-            + 4.0 * p.Omega_nu * np.exp(-2.0 * x) * N0
+            + (4.0 * p.Omega_ur * N0 + massive) * np.exp(-2.0 * x)
         )
         return Psi - ck2H2 / 3.0 * Phi + (p.H0 ** 2) / (2.0 * Hp ** 2) * src
 
@@ -165,8 +229,12 @@ class PerturbationSolver:
         ThP = y[i["ThetaP"]:i["ThetaP"] + self.lmax + 1]
         N = y[i["N"]:i["N"] + self.lmax_nu + 1]
 
-        Psi = self._Psi(x, Phi, Th[2], N[2], k)
-        Phip = self._Phi_prime(x, k, Phi, Psi, delta_c, delta_b, Th[0], N[0])
+        Nq = y[i["Nq"]:].reshape(self.n_q, self.lmax_nu + 1)
+        S0, S2 = self._massive_sources(x, Nq)
+
+        Psi = self._Psi(x, Phi, Th[2], N[2], k, S2)
+        Phip = self._Phi_prime(x, k, Phi, Psi, delta_c, delta_b, Th[0], N[0],
+                               S0)
 
         # Polarization source Pi = Theta_2 + ThetaP_0 + ThetaP_2.
         Pi = Th[2] + ThP[0] + ThP[2]
@@ -216,6 +284,9 @@ class PerturbationSolver:
         Ln = self.lmax_nu
         dN[Ln] = ckH * N[Ln - 1] - const.c * (Ln + 1.0) / (Hp * eta) * N[Ln]
         dy[i["N"]:i["N"] + self.lmax_nu + 1] = dN
+        if self.n_q:
+            dy[i["Nq"]:] = self._massive_rhs(x, Nq, ckH, eta * Hp, Psi,
+                                             Phip).ravel()
 
         dy[i["Phi"]] = Phip
         return dy
@@ -259,10 +330,14 @@ class PerturbationSolver:
         return self._coef_table
 
     def _system_matrices(self, k):
-        """Constant matrices M_j(k), shape ``(10, n, n)``, of y' = sum c_j M_j y."""
+        """Constant matrices M_j(k), shape ``(10, n, n)``, of y' = sum c_j M_j y.
+
+        Covers everything except the massive neutrinos (n is the size without
+        them), whose coefficients depend on the momentum as well.
+        """
         p = self.p
         i = self._idx()
-        n = i["n_full"]
+        n = i["Nq"]
         L, Ln = self.lmax, self.lmax_nu
         T, P, Nu = i["Theta"], i["ThetaP"], i["N"]
         dc, vc, db, vb, ph = (i["delta_c"], i["v_c"], i["delta_b"], i["v_b"],
@@ -274,7 +349,7 @@ class PerturbationSolver:
         K = 12.0 * p.H0 ** 2 / (const.c ** 2 * k ** 2)
         aniso = np.zeros(n)
         aniso[T + 2] = -K * p.Omega_gamma
-        aniso[Nu + 2] = -K * p.Omega_nu
+        aniso[Nu + 2] = -K * p.Omega_ur
 
         def add_ckH_Psi(row, w):
             """Add w (ck/Hp) Psi to equation ``row``."""
@@ -289,7 +364,7 @@ class PerturbationSolver:
             M[6, row, dc] += w * 0.5 * p.Omega_c
             M[6, row, db] += w * 0.5 * p.Omega_b
             M[7, row, T] += w * 2.0 * p.Omega_gamma
-            M[7, row, Nu] += w * 2.0 * p.Omega_nu
+            M[7, row, Nu] += w * 2.0 * p.Omega_ur
 
         def add_streaming(base, lmax):
             """Free streaming of a hierarchy, including the truncation row."""
@@ -365,7 +440,42 @@ class PerturbationSolver:
         def jac(x, y):
             return (coef(x) @ M_flat).reshape(n, n)
 
-        return rhs, jac
+        if not self.n_q:
+            return rhs, jac
+
+        # Massive neutrinos add S0, S2 to (G1), (G2). The equations are linear
+        # in Psi and Phi', so the extra pieces dPsi, dPhip enter the other
+        # variables through two constant vectors.
+        i = self._idx()
+        K = 12.0 * self.p.H0 ** 2 / (const.c ** 2 * k ** 2)
+        u_Phip, u_Psi = np.zeros(n), np.zeros(n)
+        u_Phip[[i["delta_c"], i["delta_b"]]] = -3.0
+        u_Phip[i["Phi"]] = 1.0
+        u_Phip[[i["Theta"], i["N"]]] = -1.0
+        u_Psi[[i["v_c"], i["v_b"]]] = -1.0
+        u_Psi[[i["Theta"] + 1, i["N"] + 1]] = 1.0 / 3.0
+        shape = (self.n_q, self.lmax_nu + 1)
+
+        def rhs_massive(x, y):
+            matrix = y.ndim == 2
+            Nq = y[n:].reshape(shape + y.shape[1:])
+            c = coef(x)
+            ckH, em2x = c[1] * k, c[8]
+            S0, S2 = self._massive_sources(x, Nq)
+            dPsi = -K * em2x * S2
+            dPhip = dPsi + 0.5 * c[7] * S0
+            base = jac(x, y) @ y[:n] if matrix else rhs(x, y[:n])
+            base = base + np.multiply.outer(u_Phip, dPhip) \
+                + np.multiply.outer(u_Psi, ckH * dPsi)
+            Psi = -y[i["Phi"]] + dPsi - K * em2x * (
+                self.p.Omega_gamma * y[i["Theta"] + 2]
+                + self.p.Omega_ur * y[i["N"] + 2])
+            dNq = self._massive_rhs(x, Nq, ckH, const.c / c[5], Psi,
+                                    base[i["Phi"]])
+            return np.concatenate([base, dNq.reshape((-1,) + y.shape[1:])])
+
+        identity = np.eye(i["n_full"])
+        return rhs_massive, lambda x, y: rhs_massive(x, identity)
 
     # --- tight-coupling RHS ----------------------------------------------------
     # TC state: [delta_c, v_c, delta_b, v_b, Phi, Theta0, Theta1, N_0..N_lmax_nu]
@@ -374,7 +484,8 @@ class PerturbationSolver:
         i["delta_c"], i["v_c"], i["delta_b"], i["v_b"], i["Phi"] = 0, 1, 2, 3, 4
         i["Theta0"], i["Theta1"] = 5, 6
         i["N"] = 7
-        i["n_tc"] = 7 + self.lmax_nu + 1
+        i["Nq"] = 7 + self.lmax_nu + 1
+        i["n_tc"] = i["Nq"] + self.n_q * (self.lmax_nu + 1)
         return i
 
     def _tc_theta2(self, x, k, Theta1):
@@ -404,8 +515,11 @@ class PerturbationSolver:
         N = y[i["N"]:i["N"] + self.lmax_nu + 1]
         Th2 = self._tc_theta2(x, k, Th1)
 
-        Psi = self._Psi(x, Phi, Th2, N[2], k)
-        Phip = self._Phi_prime(x, k, Phi, Psi, delta_c, delta_b, Th0, N[0])
+        Nq = y[i["Nq"]:].reshape(self.n_q, self.lmax_nu + 1)
+        S0, S2 = self._massive_sources(x, Nq)
+        Psi = self._Psi(x, Phi, Th2, N[2], k, S2)
+        Phip = self._Phi_prime(x, k, Phi, Psi, delta_c, delta_b, Th0, N[0],
+                               S0)
 
         dy = np.zeros_like(y)
         R = self._R_coupling(x)
@@ -448,6 +562,9 @@ class PerturbationSolver:
         Ln = self.lmax_nu
         dN[Ln] = ckH * N[Ln - 1] - const.c * (Ln + 1.0) / (Hp * eta) * N[Ln]
         dy[i["N"]:i["N"] + self.lmax_nu + 1] = dN
+        if self.n_q:
+            dy[i["Nq"]:] = self._massive_rhs(x, Nq, ckH, eta * Hp, Psi,
+                                             Phip).ravel()
         return dy
 
     # --- tight coupling end ----------------------------------------------------
@@ -494,6 +611,7 @@ class PerturbationSolver:
         y0_tc[i_tc["Theta1"]] = y0_full[i_full["Theta"] + 1]
         y0_tc[i_tc["N"]:i_tc["N"] + nnu] = \
             y0_full[i_full["N"]:i_full["N"] + nnu]
+        y0_tc[i_tc["Nq"]:] = y0_full[i_full["Nq"]:]
 
         names = (["delta_c", "v_c", "delta_b", "v_b", "Phi"]
                  + [f"Theta{l}" for l in range(self.lmax + 1)]
@@ -569,6 +687,7 @@ class PerturbationSolver:
         y[i_full["ThetaP"]:i_full["ThetaP"] + self.lmax + 1] = ThP_full
         y[i_full["N"]:i_full["N"] + self.lmax_nu + 1] = \
             y_tc[i_tc["N"]:i_tc["N"] + self.lmax_nu + 1]
+        y[i_full["Nq"]:] = y_tc[i_tc["Nq"]:]
         return y
 
     def _collect_tc(self, cols, x_chunks, xs, Y, k):
@@ -585,9 +704,8 @@ class PerturbationSolver:
         Th2 = -8.0 * ckH / (15.0 * dtau) * Th1
         N = Y[i["N"]:i["N"] + nnu]
         Phi = Y[i["Phi"]]
-        a = np.exp(xs)
-        Psi = -Phi - 12.0 * self.p.H0 ** 2 / (const.c ** 2 * k ** 2 * a ** 2) \
-            * (self.p.Omega_gamma * Th2 + self.p.Omega_nu * N[2])
+        Nq = Y[i["Nq"]:].reshape(self.n_q, nnu, len(xs))
+        Psi = self._Psi(xs, Phi, Th2, N[2], k, self._massive_sources(xs, Nq)[1])
 
         # Polarization closures (algebraic during tight coupling).
         ThP0 = 1.25 * Th2
@@ -628,9 +746,9 @@ class PerturbationSolver:
         ThP = Y[i["ThetaP"]:i["ThetaP"] + self.lmax + 1]
         N = Y[i["N"]:i["N"] + nnu]
         Phi = Y[i["Phi"]]
-        a = np.exp(xs)
-        Psi = -Phi - 12.0 * self.p.H0 ** 2 / (const.c ** 2 * k ** 2 * a ** 2) \
-            * (self.p.Omega_gamma * Th[2] + self.p.Omega_nu * N[2])
+        Nq = Y[i["Nq"]:].reshape(self.n_q, nnu, len(xs))
+        Psi = self._Psi(xs, Phi, Th[2], N[2], k,
+                        self._massive_sources(xs, Nq)[1])
         Pi = Th[2] + ThP[0] + ThP[2]
 
         x_chunks.append(xs)

@@ -135,15 +135,16 @@ class Params:
     def callin2006(cls) -> "Params":
         """Old-WMAP preset used to reproduce the attached slides (``04`` §3.4).
 
-        ``Omega_b=0.046, Omega_m=0.224, h=0.7, massless nu, n_s=1``.
+        ``Omega_b=0.046, Omega_c=0.224, h=0.7, massless nu, n_s=1``. The symbol
+        :math:`\\Omega_m=0.224` of Callin (2006) and of the slides is the *cold
+        dark matter* density: without neutrinos (his default) it gives his
+        :math:`\\Omega_\\Lambda=0.72995` and visibility peak :math:`x=-6.984`.
         """
-        h = 0.7
-        Omega_b = 0.046
-        Omega_m = 0.224
         return cls(
-            h=h,
-            Omega_b=Omega_b,
-            Omega_c=Omega_m - Omega_b,
+            h=0.7,
+            Omega_b=0.046,
+            Omega_c=0.224,
+            T_CMB=2.725,
             n_s=1.0,
             A_s=2.1e-9,
         )

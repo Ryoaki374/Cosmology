@@ -391,12 +391,21 @@ class PowerSpectrum:
         return k_fine, np.array(rows)
 
     def _fine_k_grid(self, ks_si):
-        """Uniform fine k-grid resolving the j_l(k chi) oscillation (~2pi/chi)."""
+        """Fine k-grid resolving the j_l(k chi) oscillation (period ~2pi/chi).
+
+        Uniform with 8 samples per oscillation. At the lowest k that step is a
+        sizeable fraction of k itself, which would bias the C_ell integral over
+        ln k by 2 % at ell = 2, so there the step is limited to 2 % of k.
+        """
         chi_max = self.bg.eta0 - float(self.bg.eta(self.solver.x_start))
-        dk = (2.0 * np.pi / chi_max) / 8.0        # ~8 samples per oscillation
+        dk = (2.0 * np.pi / chi_max) / 8.0
         kmin, kmax = float(ks_si.min()), float(ks_si.max())
-        n_fine = int(np.ceil((kmax - kmin) / dk)) + 1
-        return np.linspace(kmin, kmax, max(n_fine, len(ks_si)))
+        k_join = min(max(50.0 * dk, kmin), kmax)
+        low = np.geomspace(kmin, k_join,
+                           int(np.ceil(np.log(k_join / kmin) / 0.02)) + 1)
+        n_fine = int(np.ceil((kmax - k_join) / dk)) + 1
+        return np.concatenate([low[:-1], np.linspace(k_join, kmax,
+                                                     max(n_fine, 2))])
 
     def transfer(self, ells, ks_si=None, x_los=None, verbose=False,
                  nproc=None, k_fine=None):

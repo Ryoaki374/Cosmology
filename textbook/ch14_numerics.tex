@@ -1,81 +1,186 @@
 % 第14章 数値実装の設計
-\section{数値実装の設計}
-\label{ch:ch14_numerics}
+\chapter{数値実装の設計}
+\label{ch:numerics}
 
-\paragraph{この章で導くこと（入力→出力）}
-これまでの方程式系（入力）を、読者が自分で書けるアルゴリズム（出力）に翻訳する。
-本章は \texttt{cmbcore}（`03\_numerics\_spec.md` の人間可読版）の設計解説であり、
-最後に CLASS 比較で正しさを定量検証する。
+\paragraph{この章の入力と出力}
+入力は第\ref{ch:background}〜\ref{ch:cl}章の方程式である。出力は、それを限られた時間と精度で解く手順と、
+結果が正しいことの証拠（CLASS との比較、収束試験）である。自分でコードを書く読者が、同じ失敗をしないで済むように書く。
 
-\subsection{モジュール構成と単位系}
-独立変数は $x=\ln a$、単位は SI で $c$ を明示する。
+\section{4つの段階}
+計算は4段階に分かれ、前の段階の結果だけを使う。これは Callin (2006) と Winther の講義の設計を引き継いでいる。
 \begin{center}
-\begin{tabular}{ll}
-\hline
-モジュール & 役割 \\
-\hline
-\texttt{background} & $\mathcal H,\mathcal H',\mathcal H''$（解析）、$\eta,t$ の ODE、距離、$z_{\rm eq}$ \\
-\texttt{recombination} & Saha$\to$Peebles の $X_e$、$\tau,\tilde g$、音地平線 $r_s$ \\
-\texttt{perturbations} & tight coupling＋フル Boltzmann 階層、断熱初期条件 \\
-\texttt{spectrum} & ソース関数、視線積分、$C_\ell$ \\
-\texttt{analytic} & $\ell_A,k_D,\theta_*$、ピーク位置公式 \\
-\hline
+\begin{tabular}{llll}
+\toprule
+段階 & 解く式 & 出力 & モジュール \\
+\midrule
+1 背景 & \eqref{eq:Hp}, \eqref{eq:dHp}, \eqref{eq:eta} & $\Hc,\Hc',\Hc'',\eta,t$ & \code{background} \\
+2 再結合 & \eqref{eq:saha}, \eqref{eq:peebles}, \eqref{eq:tau}, \eqref{eq:rs} & $X_e,\tau,\gvis,r_s$ & \code{recombination} \\
+3 摂動 & 第\ref{ch:boltzmann}章の一覧, \eqref{eq:tc_q} & $\tilde S(k,x),\tilde S_E(k,x)$ & \code{perturbations} \\
+4 スペクトル & \eqref{eq:los}, \eqref{eq:cl_xy} & $\Theta_\ell(k),C_\ell$ & \code{spectrum} \\
+\bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{ODE ソルバと tight coupling 切替}
-各 $k$ について \texttt{scipy.integrate.solve\_ivp}（LSODA, \texttt{rtol}$=10^{-8}$）で
-積分する。再結合前は $|\tau'|\gg ck/\mathcal H,1$ のため光子階層が硬く（stiff）なるので、
-$\Theta_0,\Theta_1$ のみを積分し $\Theta_{\ell\ge2}$ を代数的に与える
-\textbf{tight coupling 近似}（第\ref{ch:ch08_acoustic}章）を用いる。切替条件
-$|\tau'|>10,\ |\tau'|>10\,ck/\mathcal H,\ X_e>0.99$ を満たす間 TC、以後フル階層
-（$\ell_{\max}=8$ 光子、$\ell_{\max}^\nu=10$）に切り替える。切替点で状態をコピーし
-$\Theta_0,\Theta_1$ の連続性を確認する。
+\cmbfig{SCH_14_pipeline}{計算の流れ。段階1と2は $k$ によらず1度だけ計算し、スプラインにしておく。段階3は $k$ ごとに独立、
+段階4の視線積分は $\ell$ ごとに独立なので、どちらも並列に計算できる。}
 
-\subsection{視線積分の収束（粗解＋細 $k$）}
-本章の要点。$\Theta_\ell(k)=\int\tilde S\,j_\ell[k(\eta_0-\eta)]\,dx$（式 \eqref{eq:los}）の
-被積分関数はソースが再結合面に局在するため、$\Theta_\ell$ が $k$ について
+独立変数は $x=\ln a$ にそろえる。放射優勢から今日まで、変化の速さが $x$ ではほぼ一様になるからである。
+段階1と2の微分（$\Hc',\Hc'',\tau',\tau''$）は、できる限り式で計算する。スプラインの微分を繰り返すと桁を失う。
+
+\section{硬い方程式と強結合の切り替え}
+\subsection{なぜ硬いのか}
+光子の方程式には、速さ $|\tau'|$ で平衡へ戻る項がある。$x=-18$ では $|\tau'|\sim10^{7}$ なので、$\Theta_\ell$ は
+$\Delta x\sim10^{-7}$ で平衡値に落ち着く。知りたい変化は $\Delta x\sim1$ で起こる。このように、速さの桁が違う過程が
+混ざった方程式を\textbf{硬い}（stiff）\index{かたいほうていしき@硬い方程式}という。
+
+例として $y'=-\lambda(y-Y)$、$\lambda\gg1$ を考える。陽的 Euler 法では
+$y_{n+1}-Y=(1-\lambda h)(y_n-Y)$ なので、$h<2/\lambda$ でないと発散する。陰的 Euler 法では
 \begin{equation}
-  \text{周期}\ \Delta k\sim\frac{2\pi}{\chi_*}\approx4.6\times10^{-4}\,\mathrm{Mpc^{-1}},
+  y_{n+1}=y_n-\lambda h(y_{n+1}-Y)\quad\Longrightarrow\quad y_{n+1}-Y=\frac{y_n-Y}{1+\lambda h}
 \end{equation}
-で急速振動する。摂動 ODE を全 $k$ で細かく解くのは高コストだが、\textbf{ソース
-$\tilde S(k,x)$ 自体は $k$ で滑らか}である。そこで
+となり、どんな $h$ でも減衰する。刻みは、解の変化に合わせて選べばよい。代わりに、各段で連立方程式を解く必要がある。
+\code{cmbcore} は、硬さに応じて陽と陰の公式を切り替える LSODA を使う（相対誤差 $10^{-8}$、絶対誤差 $10^{-10}$）。
+
+\subsection{強結合の間}
+硬さだけなら陰解法で済むが、\eqref{eq:osc_b} の $\tau'(\Theta_1+\frac13v_b)$ は「大きい数と、ほとんど 0 の差の積」で、
+桁落ちする。だから $|\tau'|>10$、$|\tau'|>10\,ck/\Hc$、$X_e>0.99$ の間は \S\ref{sec:tc} の方程式で解き、
+高次の多重極は \eqref{eq:ic_pol} で与える。変数は 18 個、切り替えのあとは 34 個である。
+
+\subsection{行列の形で速く計算する}
+方程式系は線形なので、$\mathbf y'=\mathbf A(x;k)\,\mathbf y$ と書ける。さらに $x$ による係数は10種類しかない。
+\begin{equation}
+  \mathbf A(x;k)=\sum_{j=0}^{9}c_j(x)\,\mathbf M_j(k),\qquad
+  c_j\in\Big\{1,\ \tfrac c\Hc,\ \tfrac{c^2}{\Hc^2},\ \tau',\ \tau'R,\ \tfrac{c}{\Hc\eta},\ \tfrac{H_0^2}{\Hc^2}\e^{-x},\
+  \tfrac{H_0^2}{\Hc^2}\e^{-2x},\ \e^{-2x},\ \tfrac{c}{\Hc}\e^{-2x}\Big\} .
+  \label{eq:matrix_form}
+\end{equation}
+$\mathbf M_j$ は定数の行列で、$k$ ごとに1度作ればよい。$c_j(x)$ はスプラインの表にする。
+陰解法に必要なヤコビ行列は $\mathbf A$ そのもので、数値微分が要らない。式を1本ずつ書いた関数（\code{\_rhs\_full}）と
+同じ値になることは、テストで確かめている。
+
+\section{階層の打ち切り}
+$\ell_{\max}=8$（温度と偏光）、$\ell_{\max}^\nu=10$ で足りるのは、視線積分に必要なのが $\ell\le2$ だけだからである。
+打ち切りの影響は端から低い $\ell$ へ伝わるので、\eqref{eq:P4} で外へ逃がす。
+
+再結合の前は散乱が $\ell\ge3$ を消す。再結合のあとの $\Theta_\ell$ は $j_\ell(k(\eta-\eta_*))$ に従って高い $\ell$ へ流れ、
+$k(\eta-\eta_*)\gtrsim\ell_{\max}$ になると端に届くが、そのころの $\Pi$ は $\gvis$ が小さいので源に入らない。
+影響は重力を通じた早期 ISW にだけ残る。
+
+\section{波数と多重極の格子}
+\label{sec:grids}
+\subsection{粗い $k$ と細かい $k$}
+$\Theta_\ell(k)$ は周期 $2\pi/\chi_*\simeq4.5\times10^{-4}\Mpci$ で振動する。$k_{\max}=0.35\Mpci$ まで1周期に8点とると
+6000点を超え、摂動の方程式をそれだけ解くのは無駄である。一方、源 $\tilde S(k,x)$ の周期は $2\pi/r_s$ で、100倍近く長い。
+そこで
 \begin{enumerate}
-  \item 摂動 ODE は\textbf{粗い $k$ グリッド}（$\sim200$ 点）で解き $\tilde S(k,x)$ を得る；
-  \item $\tilde S$ を $\ln k$ 方向にスプライン補間して\textbf{細い $k$ グリッド}
-  （$\Delta k\sim2\pi/\chi_*/8$、$\sim6000$ 点）へ展開し；
-  \item 細い $k$ で式 \eqref{eq:los} と $C_\ell$ 積分を実行する。
+\item 粗い格子 $k_i=k_{\min}+(k_{\max}-k_{\min})(i/n_k)^2$（$k_{\min}=5\times10^{-5}$、$k_{\max}=0.35\Mpci$）で方程式を解き、
+\item $\tilde S$ を $\ln k$ のスプラインで細かい格子に移し、
+\item 細かい格子で \eqref{eq:los} と \eqref{eq:cl} を計算する。
 \end{enumerate}
-これは CLASS/CAMB と同じ戦略で、解像度（細 $k$）と計算コスト（粗解）を分離する。
-ベッセル表 $j_\ell$ の構築と視線積分は $\ell$ について並列化する（\texttt{los\_integral
-(nproc)}; 直列と bit 一致を確認、実測で数倍の高速化）。
+
+細かい格子の間隔は $\Delta k=\frac18\cdot\frac{2\pi}{\eta_0}$ とする。ただし $\ln k$ の積分なので、最も小さい $k$ のあたりでは
+この間隔が $k$ 自身と同じくらい大きくなる。そこで $k<50\,\Delta k$ では等比の間隔に替え、刻みを $k$ の2\%以下にする。
+この区切りを省くと、$\ell=2$ の $C_\ell$ が温度で1.7\%、偏光で2.4\%ずれる。
+
+\subsection{$x$ の格子とベッセル関数}
+$x$ は再結合の付近（$-7.8<x<-6.2$）に全体の半分の点を集め、$\Delta x\simeq2\times10^{-3}$ とする。
+$j_\ell(z)$ は $\Delta z=2\pi/20$ の表をあらかじめ作り、スプラインで読む。再結合よりずっと前の、源が最大値の
+$10^{-12}$ 倍を下回る部分は積分から外す。
+
+\subsection{$\ell$ の格子}
+$C_\ell$ は $\ell$ について滑らかなので、$\ell=2$〜10 はすべて、30 まで2おき、100 まで5おき、300 まで10おき、1500 まで25おきに
+計算し、3次スプラインでつなぐ。山の位置を探すときも必ずスプラインを通す。計算した $\ell$ の中から最大を選ぶと、
+第2ピークは 525 か 550 にしかならない。
 
 \begin{numreality}
-この分離を怠り粗グリッドで直接 $C_\ell=\int|\Theta_\ell|^2 dk/k$ を台形積分すると、
-$\ell$ ごとに位相がずれて中 $\ell$ にジッタが出る（$n_k$ を半減すると個々の $D_\ell$ が
-最大 $\sim37\%$ 変化）。粗解＋細 $k$ で滑らかな $C_\ell$ が得られる。
+粗い格子の $\Theta_\ell(k)$ をそのまま2乗して積分すると、$\ell$ ごとに違う位相で振動を拾い、$C_\ell$ が数十\%の
+でたらめな波を打つ。滑らかなはずのスペクトルがギザギザしたら、まず $k$ の刻みを疑うとよい。
 \end{numreality}
 
-\subsection{検証プロトコルと CLASS 比較}
-特徴量（$z_{\rm eq},z_*,r_s,\chi_*,\theta_*,k_D$）は第\ref{ch:ch01_introduction}--\ref{ch:ch09_damping}章の
-目標値に一致する。設定A（lensing なし・reio off・massless $\nu$）で CLASS と
-比較すると、$D_\ell^{TT}$ は
-\begin{itemize}
-  \item \textbf{全 $\ell\le1500$ で $<1.5\%$ 一致}（中央値 $0.37\%$、$\ell\le1000$ で最大 $1.43\%$）；
-  \item 第一ピーク高さが $<1\%$ 一致 $\Rightarrow$ \textbf{規格化 $\mathcal R_{\rm ini}=1$ の検証}（第\ref{ch:ch11_cl}章）；
-  \item 減衰尾も一致する。これは E モード偏光を実装し四重極源を $\Pi$ とした効果で、
-  Silk 減衰係数が標準の $16/15$ となるため（偏光無視なら $8/9$ で $\ell=1500$ に $+13\%$ の
-  過剰が出る；第\ref{ch:ch09_damping}章・付録E）。$EE/TE$ もピークの $1.4\%$ 以内で一致する。
-\end{itemize}
-収束は $\ell_{\max}\in\{6,8,12\}$, $n_k$, \texttt{rtol} を振って確認し、$1\%$ 以内に
-収まる最小設定を既定値に採る。
+\section{検証}
+\label{sec:class}
+\subsection{CLASSとの比較}
+CLASS は、多くの研究で使われる公開コードである。\code{cmbcore} と同じ仮定（レンズなし、再電離なし、質量のない $\nu$、
+ヘリウムは CLASS の下限 $Y_p=0.01$）で計算し、比べる。
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+量 & \code{cmbcore} & CLASS & \\
+\midrule
+$z_*$ & \val{z-star} & \val{class-z-star} & \\
+$r_s(x_*)$ [Mpc] & \val{r-s-star-Mpc} & \val{class-r-s-Mpc} & \\
+$100\,\theta_*$ & \val{theta-star-100} & \val{class-theta-star-100} & \\
+$H_2/H_1$ & \val{H2-over-H1} & \val{class-H2-over-H1} & \\
+$H_3/H_1$ & \val{H3-over-H1} & \val{class-H3-over-H1} & \\
+\midrule
+$C_\ell^{TT}$ の差 & 最大 \pct{class-TT-max}\% & 中央値 \pct{class-TT-median}\% & 全 $\ell\le1500$ \\
+$C_\ell^{TE}$ の差 & 最大 \pct{class-TE-max-l30}\% & & $\ell\ge30$, $\sqrt{C^{TT}C^{EE}}$ 比 \\
+$C_\ell^{EE}$ の差 & 最大 \pct{class-EE-max-l30}\% & 中央値 \pct{class-EE-median}\% & $\ell\ge30$ \\
+$C_\ell^{EE}$ の差 & 最大 \pct{class-EE-max}\% & & 全 $\ell$（最大は $\ell=2$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\cmbfig{NB8_01_class_difference}{同じ仮定での CLASS との相対差。$TT$ は目標の許容帯（$\ell\le1000$ で 3\%、全体で 5\%）の中に
+十分に収まる。$EE$ は低い $\ell$ だけで大きくずれる。}
+
+\paragraph{低い $\ell$ の $EE$ のずれ}
+再電離のない宇宙では、$\ell<30$ の $EE$ は再結合のあとに残った電子の散乱だけが作る。\code{cmbcore} の3準位模型は、
+CLASS の多準位の計算に比べて残留電離度が $z=700,\ 500,\ 100$ で \pct{xe-class-z700}, \pct{xe-class-z500}, \pct{xe-class-z100}\% 大きい。散乱が多いぶん $EE$ も大きくなる。
+信号そのものは $10^{-5}\muKK$ しかなく、現実の宇宙では再電離のバンプ（$10^{-2}\muKK$）に埋もれるので、実用上の問題はない。
+
+\cmbfig{NB8_02_neglected_physics}{本書が省いた物理の大きさ。レンズ効果とヘリウムを入れた CLASS と、入れない計算の比。
+$\ell\lesssim500$ では3\%以下、$\ell=1500$ では15\%ほどになる。山の位置と高さの物理を理解するには十分だが、
+Planck のデータからパラメータを決めるには両方が必要である。}
+
+\subsection{収束試験}
+\label{sec:convergence}
+結果が数値の設定によらないことを、設定を1つずつ変えて確かめる。
+基準は $\ell_{\max}=8$、$n_k=150$、相対誤差 $10^{-8}$ である。
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+変えたもの & $C_\ell^{TT}$ の最大の変化 \\
+\midrule
+$\ell_{\max}=6$ & \pct{conv-lmax6}\% \\
+$\ell_{\max}=12$ & \pct{conv-lmax12}\% \\
+$n_k=200$ & \pct{conv-nk200}\% \\
+$n_k=250$ & \pct{conv-nk250}\% \\
+$n_k=400$ & \pct{conv-nk400}\% \\
+相対誤差 $10^{-6}$ & \pct{conv-rtol}\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\cmbfig{NB8_03_convergence}{収束試験。どの設定を変えても、目標の1\%よりずっと小さい変化しか起きない。
+いちばん効くのは階層の打ち切りである。}
+
+\begin{intuition}
+CLASS との一致と収束試験は、別のことを調べている。収束試験は「方程式を正しく\emph{解いた}か」、CLASS との比較は
+「正しい\emph{方程式}を解いたか」である。間違った方程式でも、収束試験は通ってしまう。
+\end{intuition}
+
+\section{計算量}
+\label{sec:cost}
+階層をそのまま $\ell=1500$ まで解くと、変数は約 3000 個で、本書の約100倍になる。$k$ の点も、源ではなく $\Theta_\ell$ の
+振動に合わせて数千必要になる。視線積分法は、変数の数と $k$ の数を同時に減らす。
+
+\cmbfig{NB8_04_timing}{計算時間の内訳。大半は摂動の積分と視線積分で、どちらも並列に計算できる。背景と再結合は1秒もかからない。}
+
+残った時間を縮めるのに効いたのは、行列の形 \eqref{eq:matrix_form} とヤコビ行列、$k$ と $\ell$ の並列化、源の小さい部分の切り捨てである。
+スライドで課題とされていた「計算時間の短縮」は、数コアの計算機で1つのスペクトルに1分以内、という形で達成された。
 
 \paragraph{まとめ}
-方程式系は (i) 背景・再結合の前計算、(ii) $k$ ごとの TC＋フル階層積分、
-(iii) ソース粗解＋細 $k$ 視線積分、(iv) $C_\ell$ 合成、という4段で実装され、
-CLASS との比較で主要部 $<3\%$、規格化 $<1\%$ の一致を得た。
+\begin{itemize}
+\item 硬い方程式は陰解法で、桁落ちは強結合の方程式で避ける。
+\item 源は粗い $k$ で解き、射影は細かい $k$ で計算する。
+\item CLASS と $TT$ で最大 \pct{class-TT-max}\% の差、数値の設定による変化はそれより小さい。
+\end{itemize}
 
 \paragraph{演習}
-(1) tight coupling を切らずに全域フル階層で解き、計算時間と精度を比較せよ。
-(2) NB8 で $n_k$ を振り、中 $\ell$ の収束を確認せよ。
-(3) 細 $k$ グリッド間隔を $2\times$ 粗くして $C_\ell$ のジッタが復活することを見よ。
+\begin{enumerate}
+\item $k_{\max}$ を $0.35$ から $0.15\Mpci$ に下げると、どの $\ell$ から誤差が1\%を超えるか。\eqref{eq:lk} から予想し、NB8 で確かめよ。
+\item CLASS の \code{YHe} を 0.01 から 0.245 に変えたときの高い $\ell$ の変化を、$k_D$ の変化から説明せよ。
+\item $\ell_{\max}^\nu$ だけを変えて収束を調べよ。最も影響を受けるのはどの $\ell$ か。
+\item $y'=-\lambda(y-\cos x)$、$\lambda=10^3$ を陽的・陰的 Euler 法で解くプログラムを書き、必要な刻みを比べよ。
+\end{enumerate}

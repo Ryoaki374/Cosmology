@@ -1,49 +1,116 @@
-% 付録E 偏光の最小限
-\section*{付録E\quad 偏光の最小限}
-\addcontentsline{toc}{section}{付録E\quad 偏光の最小限}
+% 付録E 偏光
+\chapter{偏光}
+\label{app:pol}
 
-\paragraph{Thomson 散乱の偏光依存性}
-Thomson 散乱の微分断面積は $\frac{d\sigma}{d\Omega}\propto|\hat\epsilon\cdot\hat\epsilon'|^2$ で
-偏光に依存する。入射輻射が\textbf{四重極異方性}を持つとき、散乱光は正味の直線偏光を
-獲得する。よって最終散乱面での光子四重極 $\Theta_2$ が CMB 偏光の源である。
-
-\paragraph{E/B モードと $\Pi$}
-天球上の直線偏光は、パリティ偶の $E$ モードと奇の $B$ モードに分解される。スカラー
-摂動は $E$ のみを生む（$B$ はテンソル/レンズ起源）。偏光を含めた散乱源は
+\section{四重極が偏光を作る}
+トムソン散乱の断面積は、入射光と散乱光の偏光ベクトル $\boldsymbol\epsilon',\boldsymbol\epsilon$ の内積の2乗に比例する。
 \begin{equation}
-  \Pi=\Theta_2+\Theta_{P0}+\Theta_{P2},
+  \frac{\dd\sigma}{\dd\Omega}=\frac{3\sigma_T}{8\pi}\,|\boldsymbol\epsilon\cdot\boldsymbol\epsilon'|^2 .
 \end{equation}
-で、$\Theta_{P}$ は偏光輝度の多重極。\textbf{本書は偏光を無視し $\Pi\to\Theta_2$ と
-置換}する（第\ref{ch:ch06_boltzmann}章, 第\ref{ch:ch10_los}章）。
+電子は入射光の電場の向きに揺さぶられ、その揺れを横から見たときに最も強く光る。散乱光を $z$ 方向に見るとする。
+$x$ 方向から来た偏りのない光は、$y$ 方向と $z$ 方向に電子を揺らす。$z$ 方向の揺れは見えないので、散乱光は $y$ 方向に偏光する。
+$y$ 方向から来た光は、$x$ 方向の偏光を作る。両方が同じ強さなら打ち消し合い、差があれば偏光が残る。つまり、
+\textbf{90度離れた方向で明るさが違う}こと、すなわち四重極が偏光の源である。単極子（等方）も双極子（向かい合わせで符号が逆）も
+偏光を作らない。
 
-\paragraph{再電離 EE バンプ}
-再電離期（$z_{\rm re}\sim8$）に再び散乱が起こると、地平線スケール
-$\ell\sim\sqrt{z_{\rm re}}$ 程度の低 $\ell$ に EE 偏光のバンプが生じ、振幅は
-$\propto\tau^2$。これが TT の $A_se^{-2\tau}$ 縮退（第\ref{ch:ch13_params}章）を破り、
-$\tau$ を独立に測る鍵となる。
+\section{方程式の導出}
+\subsection{変数}
+偏光は Stokes パラメータ $Q$（2つの直交する偏光の強さの差）と $U$（45度回した軸での差）で表す。
+波数 $\vk$ のスカラー型のゆらぎは $\vk$ のまわりに軸対称なので、$\vk$ と視線を含む面を基準に軸を取ると $U=0$ になる。
+面内の偏光と、面に垂直な偏光の温度ゆらぎを $\Theta_\parallel,\Theta_\perp$ とし、
+\begin{equation}
+  \Theta=\tfrac12(\Theta_\parallel+\Theta_\perp),\qquad\ThP=\tfrac12(\Theta_\perp-\Theta_\parallel)
+\end{equation}
+を使う。
 
-\paragraph{減衰尾系統と偏光実装（本版で実装済み）}
-偏光を無視すると光子四重極＝粘性の扱いが変わり、Silk 減衰係数（第\ref{ch:ch09_damping}章
-式\eqref{eq:kD}）が標準の $16/15$ ではなく $8/9$ に減って減衰が弱まり、減衰尾が高めに出る。
-\texttt{cmbcore} は\textbf{偏光階層 $\Theta^P_\ell$ を実装}し、温度の四重極衝突項を
-$\Pi=\Theta_2+\Theta^P_0+\Theta^P_2$ で置換、tight coupling の四重極閉包も偏光込み
-（$8/15$）に更新した。これにより標準の $16/15$ 減衰が実現し、CLASS 比較は
+\subsection{散乱された光}
+$\hk=\hat z$ とする。電子の静止系で、方向 $\hp'$（極角の余弦 $\mu'$、方位角 $\varphi'$）から来た光が作る電子の振動の2乗平均を求める。
+入射光の偏光ベクトルは、面内 $\boldsymbol\epsilon'_\parallel=(\mu'\cos\varphi',\mu'\sin\varphi',-\sqrt{1-\mu'^2})$ と、
+垂直 $\boldsymbol\epsilon'_\perp=(-\sin\varphi',\cos\varphi',0)$ である。$\varphi'$ で平均すると、
+\begin{equation}
+\begin{aligned}
+  \langle(\hat x\cdot\boldsymbol\epsilon'_\parallel)^2\rangle&=\tfrac12\mu'^2, &
+  \langle(\hat z\cdot\boldsymbol\epsilon'_\parallel)^2\rangle&=1-\mu'^2, &
+  \langle(\hat x\cdot\boldsymbol\epsilon'_\perp)^2\rangle&=\tfrac12, &
+  \langle(\hat z\cdot\boldsymbol\epsilon'_\perp)^2\rangle&=0 .
+\end{aligned}
+\end{equation}
+$x$ 方向と $z$ 方向の揺れの強さは
+\begin{equation}
+  J_x=\frac12\int_{-1}^1\frac{\dd\mu'}2\left[\mu'^2\Theta_\parallel+\Theta_\perp\right],\qquad
+  J_z=\int_{-1}^1\frac{\dd\mu'}2(1-\mu'^2)\,\Theta_\parallel .
+\end{equation}
+散乱光を方向 $\mu$ で見ると、垂直な偏光は $\hat x$（または $\hat y$）の揺れだけ、面内の偏光は $\mu^2J_x+(1-\mu^2)J_z$ を受け取る。
+全体の係数は、等方な光（$\Theta_\parallel=\Theta_\perp=1$、$J_x=J_z=\frac23$）が等方なまま出てくることから $\frac32$ と決まる。
+\begin{equation}
+  \Theta_\perp^{\rm out}=\tfrac32J_x,\qquad\Theta_\parallel^{\rm out}=\tfrac32\left[\mu^2J_x+(1-\mu^2)J_z\right].
+\end{equation}
 
-\begin{center}
-\begin{tabular}{lll}
-\hline
-範囲 & 偏光なし & 偏光あり（本版） \\
-\hline
-$\ell\le1000$ 最大 & 5.5\% & \textbf{1.4\%} \\
-$\ell\le1500$ 最大 & 12.9\% & \textbf{1.4\%} \\
-\hline
-\end{tabular}
-\end{center}
-と全 $\ell$ で $<1.5\%$ に改善し、$00$ §5 DoD を満たす。
+\subsection{$\Pi$ の由来}
+$\Theta_\parallel=\Theta-\ThP$、$\Theta_\perp=\Theta+\ThP$、$\mu'^2=\frac13(1+2P_2)$ を入れ、
+$\int\frac{\dd\mu}2\Theta=\Theta_0$、$\int\frac{\dd\mu}2P_2\Theta=-\Theta_2$（$\ThP$ も同じ）を使うと
+\begin{align}
+  J_x&=\tfrac12\left[\tfrac43\Theta_0-\tfrac23\Theta_2+\tfrac23\ThP_0+\tfrac23\ThP_2\right],\notag\\
+  J_z&=\tfrac23\left[\Theta_0+\Theta_2-\ThP_0-\ThP_2\right].\notag
+\end{align}
+偏光は差に比例するので
+\begin{equation}
+  J_x-J_z=-\left[\Theta_2-\ThP_0-\ThP_2\right].
+\end{equation}
+ここまでの $\ThP$ の符号は「垂直 $-$ 面内」と決めたが、本文の \eqref{eq:ThetaP_mu} は逆の符号（$\ThP\to-\ThP$）を使う。その規約では
+\begin{equation}
+  J_x-J_z=-\Pi,\qquad\Pi=\Theta_2+\ThP_0+\ThP_2 .
+  \label{eq:Pi_origin}
+\end{equation}
+本文の $\Pi$ が出た。$\Theta_2$ は明るさの四重極、残り2つはすでに偏光している光が散乱されるときの寄与である。
 
-\paragraph{E/B スペクトルの計算}
-E モードソース $\tilde S_E=\frac34\tilde g\,\Pi/(k\chi)^2$ と幾何因子
-$\sqrt{(\ell+2)!/(\ell-2)!}$ から $C_\ell^{EE},C_\ell^{TE}$ を計算する
-（\texttt{spectrum.cls\_all}）。CLASS（設定A, 偏光込み）との比較で EE/TE とも
-ピークの $1.4\%$ 以内で一致する（\texttt{scripts/make\_polarization.py}）。
-B モードはスカラー摂動からは生じない（テンソル/レンズ起源）。
+\subsection{温度と偏光の衝突項}
+本文の規約 $\ThP=\frac12(\Theta_\parallel-\Theta_\perp)$ で、散乱光は
+\begin{align}
+  \Theta^{\rm out}&=\tfrac34\left[(1+\mu^2)J_x+(1-\mu^2)J_z\right]=\Theta_0-\tfrac12P_2(\mu)\,\Pi,\\
+  \Theta^{P,\rm out}&=-\tfrac34(1-\mu^2)(J_x-J_z)=\tfrac34(1-\mu^2)\,\Pi=\tfrac12\left(1-P_2(\mu)\right)\Pi .
+\end{align}
+1行目は、$J_x=\frac23\Theta_0-\frac13\Pi$、$J_z=\frac23\Theta_0+\frac23\Pi$ を入れて整理した。
+散乱で失われる分 $-\Theta,\ -\ThP$ と、電子の運動によるドップラー項（偏光を作らない）を加えると、
+\eqref{eq:collision} と \eqref{eq:ThetaP_mu} になる。
+
+\section{$E$モードと$B$モード}
+\label{sec:EB}
+$Q,U$ は軸の取り方で変わる。$\hn$ のまわりに軸を角 $\psi$ 回すと $Q\pm\iu U\to\e^{\mp2\iu\psi}(Q\pm\iu U)$ となり、
+スピン2の量として振る舞う。そこで、スピンを2つ下げて（または上げて）ふつうの関数に直す。
+$\vk$ のまわりに軸対称な場合、その演算は $\mu$ の2階微分になる。
+\begin{equation}
+  \Theta^E(\mu)\propto\frac{\dd^2}{\dd\mu^2}\left[(1-\mu^2)\,\ThP(\mu)\right] .
+\end{equation}
+鏡に映して変わらない部分を $E$、符号が変わる部分を $B$ と呼ぶ。スカラー型のゆらぎでは $U=0$ なので $B$ は生じない。
+$B$ モードは重力波とレンズ効果だけが作る。
+
+\eqref{eq:ThetaP_los} の $\frac34(1-\mu^2)\,\e^{-\iu\mu z}$（$z=k\chi$）に上の演算を施す。$\mu\to\iu\partial_z$ と置き換えて
+$(1-\mu^2)^2\to(1+\partial_z^2)^2$ となるので、多重極は $(1+\partial_z^2)^2$ と $\partial_\mu^2\to-z^2$ を通じて
+\begin{equation}
+  (1+\partial_z^2)^2\left[z^2j_\ell(z)\right]=\frac{(\ell+2)!}{(\ell-2)!}\,\frac{j_\ell(z)}{z^2}
+  \label{eq:jl_identity}
+\end{equation}
+に比例する。この恒等式は \eqref{eq:bessel_eq} から次のように出る。$w=z^2j_\ell$ とおくと、\eqref{eq:bessel_eq} は
+$w''=\frac2zw'+\left[\frac{\ell(\ell+1)-2}{z^2}-1\right]w$ となる。よって
+$(1+\partial_z^2)w=\frac2zw'+\frac{(\ell-1)(\ell+2)}{z^2}w$。もう一度 $(1+\partial_z^2)$ を作用させ、同じ式で2階微分を消していくと、
+$w'$ の項は打ち消し合い、$\frac{(\ell-1)\ell(\ell+1)(\ell+2)}{z^4}w$ だけが残る。
+$E$ モードを規格化された球面調和関数で展開すると係数 $\sqrt{(\ell-2)!/(\ell+2)!}$ がつき、あわせて
+\begin{equation}
+  \Theta_\ell^E(k)=\sqrt{\frac{(\ell+2)!}{(\ell-2)!}}\int\gvis\,\frac{3\Pi}{4(k\chi)^2}\,j_\ell(k\chi)\,\dd x,
+\end{equation}
+\eqref{eq:los_E} となる。$1/(k\chi)^2$ は、偏光の向きが波面の傾きで決まることの幾何的な因子である。
+
+\section{大きさの見積もりと再電離}
+強結合の解 \eqref{eq:Pi_tc}, \eqref{eq:tc8_15} から $\Pi=-\frac43\frac{k}{\dot\tau}\Theta_1$。偏光は、散乱の合間に光子が
+運ばれる距離 $1/|\dot\tau|$ の間の速度の差に比例する。再結合の前は散乱が多すぎて四重極が育たず、後は散乱がないので偏光が作られない。
+偏光が生まれるのは再結合の間だけで、振幅は温度の数\%にとどまる。
+
+再電離の後にもう一度散乱が始まると、電子は再結合面を遠くから見ているので、大きな四重極を見る。これが $\ell<10$ の
+$EE$ のバンプ（\figref{NB6_07_ee_bump}）で、$\tau$ を決める唯一の手がかりになる。
+
+\begin{numreality}
+$\ThP$ の階層を入れると、入れない場合に比べて減衰の係数が $\frac89$ から $\frac{16}{15}$ に増える。
+入れない計算では、$\ell=1500$ の $TT$ が10\%以上大きくなり、CLASS と合わない。温度だけを知りたい場合でも、
+偏光は解かなければならない。
+\end{numreality}

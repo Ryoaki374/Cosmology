@@ -9,16 +9,18 @@ import pytest
 from cmbcore import (Params, PowerSpectrum, BackgroundCosmology,
                      Recombination, analytic)
 from cmbcore import constants as const
-from cmbcore.spectrum import k_grid
+from cmbcore.io import read_spectrum
+from cmbcore.spectrum import default_ells, k_grid
 
 FIGURES = Path(__file__).resolve().parent.parent / "figures"
 
 
 @pytest.fixture(scope="module")
 def fiducial():
-    """TT/EE/TE on the multipoles of the cached CLASS spectrum."""
-    ells, tt = np.loadtxt(FIGURES / "class_tt.csv", delimiter=",").T
-    ells = ells.astype(int)
+    """TT/EE/TE and the cached CLASS TT (setting A) on the same multipoles."""
+    ells = default_ells()
+    ref = read_spectrum("settingA_fiducial", "class")
+    tt = np.interp(ells, ref["ell"], ref["TT"])
     _, D = PowerSpectrum(Params.fiducial()).dls_all(
         ells=ells, ks_si=k_grid(nk=200) / const.Mpc)
     return ells, D, tt
@@ -27,13 +29,33 @@ def fiducial():
 def test_matches_cached_class(fiducial):
     """Setting A: 3 % for l <= 1000 and 5 % for l <= 1500 (§5.3).
 
-    The observed level is 1.4 %, so 2 % is asserted to catch regressions.
+    The observed level is 0.7 %, so 1 % is asserted to catch regressions.
     """
     ells, D, tt = fiducial
     rel = np.abs(D["TT"] / tt - 1.0)
     assert ells[-1] == 1500
-    assert rel.max() < 0.02
-    assert np.median(rel) < 0.01
+    assert rel.max() < 0.01
+    assert np.median(rel) < 0.005
+
+
+def test_spectrum_cache_is_current(fiducial):
+    """The tracked CSV files were written by the present code."""
+    ells, D, _ = fiducial
+    cached = read_spectrum("fiducial")
+    assert np.array_equal(cached["ell"], ells)
+    for key in ("TT", "EE"):
+        assert np.allclose(cached[key], D[key], rtol=1e-4)
+
+
+@pytest.mark.parametrize("mass", ["0.06", "0.12", "0.3", "0.6"])
+def test_massive_neutrinos_match_class(mass):
+    """Change of TT caused by one massive species, h fixed (cached runs)."""
+    mine = read_spectrum(f"mnu_{mass}")
+    base = read_spectrum("base150")
+    heavy = read_spectrum(f"mnu1_{mass}", "class")
+    light = read_spectrum("settingA_fiducial", "class")
+    ref = np.interp(mine["ell"], light["ell"], heavy["TT"] / light["TT"])
+    assert np.abs(mine["TT"] / base["TT"] - ref).max() < 2e-3
 
 
 def test_peak_positions(fiducial):
@@ -65,7 +87,7 @@ def test_acoustic_scale_and_callin_preset():
         assert lo < lA < hi
     p = Params.callin2006()
     assert (p.h, p.Omega_b, p.n_s, p.Sigma_mnu) == (0.7, 0.046, 1.0, 0.0)
-    assert p.Omega_m == pytest.approx(0.224)
+    assert p.Omega_c == pytest.approx(0.224)   # 'Omega_m' in Callin's notation
 
 
 def test_values_registry_is_current():

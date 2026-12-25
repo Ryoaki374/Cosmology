@@ -1,111 +1,273 @@
 % 第8章 強結合極限と音響振動
-\section{強結合極限と音響振動}
-\label{ch:ch08_acoustic}
+\chapter{強結合極限と音響振動}
+\label{ch:acoustic}
 
-\paragraph{この章で導くこと（入力→出力）}
-$|\tau'|\gg ck/\mathcal H,1$ の強結合極限で光子階層を $\Theta_0,\Theta_1$ に縮約し
-（入力）、強制振動子方程式と WKB 解を導いて（出力 S8.1--S8.3）音響振動を解析的に
-理解する。これがピーク構造（第\ref{ch:ch12_peaks}章）と数値実装の tight coupling
-（第\ref{ch:ch14_numerics}章）の基礎になる。
+\paragraph{この章の入力と出力}
+入力は第\ref{ch:boltzmann}章の光子・バリオンの方程式である。出力は、散乱が十分速いときに成り立つ振動子の方程式
+\eqref{eq:osc}、その解 \eqref{eq:wkb}、放射優勢期のポテンシャルの解析解 \eqref{eq:phi_rad} である。
+これで CMB の山と谷の由来が式で説明できる。最後に、数値計算で使う強結合の方程式を導く。
 
-\subsection{強結合展開}
-$|\tau'|\gg1$ では衝突項が支配するので、$1/\tau'$ で展開する。0次（$\tau'\to\infty$）では
-P2 の括弧 $[\Theta_1+v_b/3]=0$、すなわち $\Theta_1=-v_b/3$（光子とバリオンが共動）、
-かつ高次 $\Theta_{\ell\ge2}\to0$。1次補正は四重極方程式 P3（$\ell=2$）を準定常
-（$\Theta_2'\simeq0$, $\Theta_3\simeq0$）で解いて得る。$\ell=2$ の P3 は
+\section{強結合展開}
+\label{sec:tc_expansion}
+再結合の前は散乱が膨張よりも、またモードの振動よりもずっと速い（$|\tau'|\gg1,\ ck/\Hc$）。
+$1/\tau'$ を小さい量とみなして展開する。この扱いを\textbf{強結合近似}（tight coupling）\index{きようけつこう@強結合近似}と呼ぶ。
+
+\paragraph{0次}
+$\tau'\to\infty$ で \eqref{eq:P2} の左辺が有限に留まるには $\Theta_1+\frac13v_b=0$ でなければならない。
 \begin{equation}
-  0\simeq\frac{2ck}{5\mathcal H}\Theta_1+\tau'\Big[\Theta_2-\tfrac{1}{10}\Pi\Big],
-  \qquad \Pi=\Theta_2+\Theta^P_0+\Theta^P_2.
+  v_b=-3\Theta_1=v_\gamma .
+\end{equation}
+光子とバリオンは同じ速度で動く。同じ理由で \eqref{eq:P3} から $\Theta_{\ell\ge2}=0$ である。
+
+\paragraph{1次: 四重極}
+\eqref{eq:P3} の $\ell=2$ の式で、左辺と $\Theta_3$ は $1/\tau'$ の高次なので落とすと
+\begin{equation}
+  0=\frac{2ck}{5\Hc}\Theta_1+\tau'\left[\Theta_2-\tfrac1{10}\Pi\right].
   \label{eq:tc_quad}
 \end{equation}
-偏光を無視（$\Pi=\Theta_2$）すれば $\tfrac{9}{10}\Theta_2=-\tfrac{2ck}{5\mathcal H\tau'}\Theta_1$
-より
+$\Pi=\Theta_2+\ThP_0+\ThP_2$ を $\Theta_2$ で表すため、\eqref{eq:Pol0}, \eqref{eq:Poll} の散乱項を 0 とおくと
+$\ThP_0=\frac12\Pi$、$\ThP_2=\frac1{10}\Pi$。よって $\Pi=\Theta_2+\frac35\Pi$、すなわち
 \begin{equation}
-  \Theta_2^{\rm (no\ pol)}=-\frac{20}{45}\frac{ck}{\mathcal H\tau'}\Theta_1.
+  \Pi=\tfrac52\Theta_2,\qquad \ThP_0=\tfrac54\Theta_2,\qquad \ThP_2=\tfrac14\Theta_2 .
+  \label{eq:Pi_tc}
 \end{equation}
-偏光を含めると、$\Theta^P$ の準定常解 $\Theta^P_0\simeq\tfrac12\Pi$,
-$\Theta^P_2\simeq\tfrac1{10}\Pi$（式\eqref{eq:Pol0}--\eqref{eq:Poll}）から
-$\Theta^P_0+\Theta^P_2=\tfrac35\Pi$、よって $\Pi=\Theta_2+\tfrac35\Pi$ すなわち
-$\Pi=\tfrac52\Theta_2$。これを\eqref{eq:tc_quad} に戻すと
-$\big(\tfrac{9}{10}-\tfrac{1}{10}\cdot\tfrac32\big)\Theta_2=\tfrac34\Theta_2
-=-\tfrac{2ck}{5\mathcal H\tau'}\Theta_1$、ゆえに
+\eqref{eq:tc_quad} は $\Theta_2-\frac14\Theta_2=\frac34\Theta_2$ となって
 \begin{equation}
-  \boxed{\ \Theta_2=-\frac{8}{15}\frac{ck}{\mathcal H\tau'}\Theta_1\ }
+  \Theta_2=-\frac{8}{15}\,\frac{ck}{\Hc\tau'}\,\Theta_1 .
   \label{eq:tc8_15}
 \end{equation}
-となる。\textbf{本書・コードはこの偏光込みの $8/15$ を用いる}（より大きい四重極＝より
-強い粘性で、第\ref{ch:ch09_damping}章の減衰係数 $16/15$ に対応；偏光無視なら $4/9$ で
-$8/9$）。高次 $\Theta_{\ell\ge3}$ と $\Theta^P_\ell$ は漸化
-$\Theta_\ell=-\tfrac{\ell}{2\ell+1}\tfrac{ck}{\mathcal H\tau'}\Theta_{\ell-1}$ で代数閉包する。
+偏光を無視すると $\Pi=\Theta_2$ なので、係数は $\frac25\big/\frac9{10}=\frac49$ になる。偏光は四重極を $6/5$ 倍に、
+つまり流体の粘性を2割強くする。
 
-\subsection{光子バリオン流体の振動子方程式（導出契約 S8.1）}
-$\Theta_0,\Theta_1$ の2本を連立し $\Theta_1$ を消去すると、強制減衰振動子
+\paragraph{高次}
+$\ell\ge3$ では \eqref{eq:P3} の $\Theta_{\ell+1}$ が高次なので
+$\Theta_\ell=-\frac{\ell}{2\ell+1}\frac{ck}{\Hc\tau'}\Theta_{\ell-1}$。
+偏光の $\ThP_1$ は \eqref{eq:Poll} の $\ell=1$ で $\frac{ck}{3\Hc}(\ThP_0-2\ThP_2)+\tau'\ThP_1=0$ とし、
+\eqref{eq:Pi_tc} を入れて $\ThP_1=-\frac{ck}{4\Hc\tau'}\Theta_2$。\eqref{eq:ic_pol} がすべて出た。
+
+\section{光子バリオン流体の振動子方程式}
+\contract{S8.1}
+共形時間の微分 $\dot{}=\partial_\eta$ で書くほうが式が短い（$k$ と $\Hh=\Hc/c$ はどちらも 1/長さ）。
+\eqref{eq:P1}, \eqref{eq:P2}, \eqref{eq:M34} は
+\begin{align}
+  \dot\Theta_0&=-k\Theta_1-\dot\Phi,\label{eq:osc_a}\\
+  \dot\Theta_1&=\tfrac k3(\Theta_0-2\Theta_2+\Psi)+\dot\tau\left(\Theta_1+\tfrac13v_b\right),\label{eq:osc_b}\\
+  \dot v_b&=-\Hh v_b-k\Psi+\dot\tau R\,(3\Theta_1+v_b).\label{eq:osc_c}
+\end{align}
+\eqref{eq:osc_c} に $\frac13\Rs$（$\Rs=1/R$）を掛けると、散乱の項が \eqref{eq:osc_b} と同じ形になる。
 \begin{equation}
-  \Theta_0''+\frac{R}{1+R}\frac{\mathcal H'}{\mathcal H}\Theta_0'
-  +c_s^2\frac{c^2k^2}{\mathcal H^2}\Theta_0=F[\Phi,\Psi],\qquad
-  c_s^2=\frac{1}{3(1+R)},
+  \dot\tau\left(\Theta_1+\tfrac13v_b\right)=\tfrac13\Rs\left(\dot v_b+\Hh v_b+k\Psi\right).
+  \label{eq:slip_elim}
+\end{equation}
+右辺で 0次の $v_b=-3\Theta_1$ を使い、\eqref{eq:osc_b} に代入する（$\Theta_2$ も 0次では 0）。
+\begin{equation}
+  (1+\Rs)\dot\Theta_1=\tfrac k3\left[\Theta_0+(1+\Rs)\Psi\right]-\Rs\Hh\Theta_1 .
+  \label{eq:ideal1}
+\end{equation}
+$\Rs\propto a$ より $\dot\Rs=\Hh\Rs$ なので、最後の項は左辺にまとまって
+\begin{equation}
+  \frac{\partial}{\partial\eta}\big[(1+\Rs)\Theta_1\big]=\tfrac k3\left[\Theta_0+(1+\Rs)\Psi\right].
+\end{equation}
+\eqref{eq:osc_a} の $\Theta_1=-(\dot\Theta_0+\dot\Phi)/k$ を代入し、$Y\equiv\Theta_0+\Phi$ とおくと
+\begin{equation}
+  \ddot Y+\frac{\dot\Rs}{1+\Rs}\dot Y+k^2c_s^2\,Y=k^2c_s^2\big[\Phi-(1+\Rs)\Psi\big],\qquad
+  c_s^2=\frac{1}{3(1+\Rs)}
   \label{eq:osc}
 \end{equation}
-を得る。ここで $R\equiv\frac{3\rho_b}{4\rho_\gamma}$ はバリオン光子比、$c_s$ は音速。
+（$c_s$ は光速を単位とする）。外力のある減衰振動子である。
+第\ref{ch:recombination}章で先に使った音速 \eqref{eq:cs} が、ここで出てきた。
 
-\begin{numreality}
-\textbf{記号の注意}: 解析の $R=3\rho_b/4\rho_\gamma$ と、数値実装の結合係数
-$R_{\rm code}=4\Omega_{\gamma0}/(3\Omega_{b0}a)=1/R$ は\emph{逆数}である
-（`03` §2.3, 第\ref{ch:ch06_boltzmann}章）。本書では音速の文脈で $R_s\equiv R$、
-バリオン方程式の結合で $R_{\rm code}$ と区別して書く。
-\end{numreality}
-
-\subsection{WKB 解と音地平線（導出契約 S8.2）}
-$R$ がゆっくり変わるとして式\eqref{eq:osc} を WKB で解くと
+$x=\ln a$ の微分に直すには $\partial_\eta=\Hh\,\dd/\dd x$ を使う。
 \begin{equation}
-  \Theta_0(\eta)+\big(1+R\big)\Psi\simeq\big[\Theta_0(0)+(1+R)\Psi\big]\cos\!\big(kr_s\big),
-  \qquad r_s(\eta)=\int_0^\eta c_s\,d\eta',
+  \Theta_0''+\left[\frac{\Hc'}{\Hc}+\frac{\Rs}{1+\Rs}\right]\Theta_0'+\frac{c_s^2c^2k^2}{\Hc^2}\Theta_0
+  =-\Phi''-\left[\frac{\Hc'}{\Hc}+\frac{\Rs}{1+\Rs}\right]\Phi'-\frac{c^2k^2}{3\Hc^2}\Psi .
+  \label{eq:osc_x}
 \end{equation}
-となる。振動はゼロ点が $-(1+R)\Psi$ だけ下方シフトし（\textbf{バリオン荷重}）、
-圧縮側（奇数ピーク）が強められる（第\ref{ch:ch12_peaks}章の奇偶非対称）。
-音地平線 $r_s$ が音響スケール $\ell_A=\pi\chi_*/r_s^*$ を決める。
+$\Hc'/\Hc$ は変数変換から、$\Rs/(1+\Rs)$ はバリオンの運動量が $1/a$ で赤方偏移することから来る。
 
-\subsection{重力駆動とポテンシャル減衰（導出契約 S8.3）}
-放射優勢期に地平線進入したモードでは $\Phi$ が減衰し（放射優勢解
-$\Phi\propto j_1(y)/y,\ y=k\eta/\sqrt3$）、これが振動子\eqref{eq:osc} を共鳴的に駆動して
-振幅を増幅する（\textbf{radiation driving}）。初期振幅 $\sim0.5$ のモードがピーク付近で
-$\sim1.5$ に育つのはこの効果である。
+\begin{intuition}
+\eqref{eq:osc} はばねにつながれた重りの式である。光子の圧力がばね、光子とバリオンの慣性が重り、重力 $\Psi$ が重りを引く力になる。
+バリオンを加えると、圧力は変わらずに重さだけが $1+\Rs$ 倍になる。だから音速は遅くなり、
+重りは重力の向きへ余分に沈んだ位置を中心に振動する。
+\end{intuition}
 
-\subsection{tight coupling の数値積分（コード実装）}
-$|\tau'|$ が大きい再結合前は、$\Theta_1'$ と $v_b'$ がともに大きな $\tau'$ を含み数値的に
-硬い（stiff）。そこで $3\Theta_1+v_b$ の発展を解析的に整理する。M4 と P2 から
-$(3\Theta_1+v_b)'$ を作り、$\Theta_2$ を閉包\eqref{eq:tc8_15} で消すと、補助量
+\section{WKB解と音地平線}
+\contract{S8.2}
+\subsection{自由振動}
+\eqref{eq:osc} の独立変数を音地平線 $r_s=\int c_s\dd\eta$ に替える。$m\equiv\sqrt{1+\Rs}$ とすると $c_s=1/(\sqrt3\,m)$ で、
+左辺は $\frac{1}{m^2}\partial_\eta(m^2\dot Y)$ と書けるから、右辺を 0 とした式は
 \begin{equation}
-  q=\frac{-\big[(1-R)\tau'+(1+R)\tau''\big](3\Theta_1+v_b)
-    -\tfrac{ck}{\mathcal H}\Psi
-    +\big(1-\tfrac{\mathcal H'}{\mathcal H}\big)\tfrac{ck}{\mathcal H}(-\Theta_0+2\Theta_2)
-    -\tfrac{ck}{\mathcal H}\Theta_0'}
-    {(1+R)\tau'+\tfrac{\mathcal H'}{\mathcal H}-1},
+  \frac{\dd^2Y}{\dd r_s^2}+\frac1m\frac{\dd m}{\dd r_s}\frac{\dd Y}{\dd r_s}+k^2Y=0 .
+\end{equation}
+$Y=m^{-1/2}y$ とおくと1階微分が消えて
+\begin{equation}
+  \frac{\dd^2y}{\dd r_s^2}+\left[k^2-\frac{1}{m^{1/2}}\frac{\dd^2m^{1/2}}{\dd r_s^2}\right]y=0 .
+\end{equation}
+$\Rs$ は宇宙膨張の時間で変わるので、括弧の第2項は $1/\eta^2$ 程度しかない。地平線の中（$k\eta\gg1$）ではこれを落としてよく、
+$y=\cos kr_s,\ \sin kr_s$ が解になる。これが WKB 近似\index{WKBきんし@WKB近似}である。
+
+\subsection{外力を含む解}
+外力のある式は $\dfrac{\dd^2y}{\dd r_s^2}+k^2y=k^2m^{1/2}\left[\Phi-(1+\Rs)\Psi\right]$ となる。Green 関数
+$\frac1k\sin k(r_s-r_s')$ で積分し、$\dd r_s'=\dd\eta'/(\sqrt3\,m')$ と初期条件
+（$\eta\to0$ で $Y=Y_i$、$\dot Y=-k\Theta_1\to0$）を使うと
+\begin{equation}
+  Y(\eta)=\frac{1}{(1+\Rs)^{1/4}}\left\{Y_i\cos kr_s
+  +\frac{k}{\sqrt3}\int_0^\eta\frac{\Phi-(1+\Rs')\Psi}{(1+\Rs')^{1/4}}\,\sin\big[k(r_s-r_s')\big]\,\dd\eta'\right\}.
+  \label{eq:wkb}
+\end{equation}
+$'$ のついた量は時刻 $\eta'$ での値である。
+
+\subsection{バリオンによる中心のずれ}
+$\Phi,\Psi,\Rs$ が一定なら積分は $S(1-\cos kr_s)$、$S=\Phi-(1+\Rs)\Psi$ となる。$Y=\Theta_0+\Phi$ を戻すと
+\begin{equation}
+  \Theta_0+(1+\Rs)\Psi=\left[\Theta_0(0)+(1+\Rs)\Psi\right]\cos kr_s .
+  \label{eq:baryon_shift}
+\end{equation}
+振動の中心は $\Theta_0=-(1+\Rs)\Psi$ である。後で見るように（第\ref{ch:los}章）、観測される温度は $\Theta_0+\Psi$ なので、
+その中心は $-\Rs\Psi$ になる。重力井戸（$\Psi<0$）では正の側、つまり圧縮された側へずれる。
+物質優勢の初期条件 $\Theta_0(0)=-\frac23\Psi$（\S\ref{sec:sw}）を入れると
+\begin{equation}
+  \frac{\Theta_0+\Psi}{|\Psi|}=\Rs-\left(\Rs+\tfrac13\right)\cos kr_s\qquad(\Psi<0)
+  \label{eq:odd_even}
+\end{equation}
+となり、圧縮の極大（$kr_s=\pi,3\pi,\dots$）では $2\Rs+\frac13$、膨張の極大（$kr_s=2\pi,\dots$）では $-\frac13$ になる。
+バリオンが多いほど圧縮の側だけが強くなる。これが奇数番の山と偶数番の山の高さの違いを生む（第\ref{ch:peaks}章）。
+
+\cmbfig[0.95]{SCH_08_effective_potential}{振動の中心のずれ。流体は放物線の有効ポテンシャルの底のまわりを振動する。
+バリオンがないとき（左）は、$\Theta_0+\Psi$ の振動は 0 のまわりで対称である。バリオンがあると（右）底が $\Rs|\Psi|$ だけずれ、
+圧縮の極大と膨張の極大で $|\Theta_0+\Psi|$ の大きさが違ってくる。スペクトルは2乗を見るので、この違いが山の高さの違いになる。}
+
+\section{放射による駆動}
+\label{sec:driving}
+\contract{S8.3}
+\subsection{ポテンシャルの減衰}
+\eqref{eq:odd_even} はポテンシャルが一定のときの式だが、放射優勢期に地平線へ入るモードではポテンシャルが一定でない。
+異方性応力を無視し（$\Psi=-\Phi$）、$\delta P=\frac13c^2\delta\rho$ とする。
+\eqref{eq:Eii} の右辺に \eqref{eq:E00} を代入すると
+\begin{equation}
+  \ddot\Phi+3\Hh\dot\Phi+(2\dot{\Hh}+\Hh^2)\Phi=-\tfrac13\left[k^2\Phi+3\Hh\dot\Phi+3\Hh^2\Phi\right],
+\end{equation}
+放射優勢の $\Hh=1/\eta$、$\dot{\Hh}=-1/\eta^2$ では $\Phi$ の係数が打ち消し合って
+\begin{equation}
+  \ddot\Phi+\frac4\eta\dot\Phi+\frac{k^2}{3}\Phi=0 .
+\end{equation}
+$y\equiv k\eta/\sqrt3$、$\Phi=u/y$ とおくと
+\begin{equation}
+  \frac{\dd^2u}{\dd y^2}+\frac2y\frac{\dd u}{\dd y}+\left(1-\frac2{y^2}\right)u=0,
+\end{equation}
+$\ell=1$ の球ベッセル関数の方程式になる。$y\to0$ で有限な解は $u\propto j_1(y)$ で、初期値を $\Phi_i$ とすると
+\begin{equation}
+  \Phi=3\Phi_i\,\frac{j_1(y)}{y}=3\Phi_i\,\frac{\sin y-y\cos y}{y^3} .
+  \label{eq:phi_rad}
+\end{equation}
+地平線に入る（$y\gtrsim1$）と、振動しながら $1/y^2$ で消える。放射の圧力が、重力で集まろうとする流れを押し戻し、
+密度のゆらぎが育たないまま膨張で薄まるからである。
+
+\cmbfig{NB7_02_radiation_potential}{放射優勢期のポテンシャル。黒線は解析解 \eqref{eq:phi_rad}、破線はニュートリノを除いた数値解で、
+よく一致する。$N_{\rm eff}=3.046$ とすると（一点鎖線）、自由に流れるニュートリノの異方性応力が減衰の進み方を少し変える。}
+
+\subsection{振幅の増幅}
+\eqref{eq:E00} で $\delta\rho/\bar\rho=4\Theta_0$、$\frac{4\pi Ga^2}{c^2}\bar\rho=\frac32\Hh^2=\frac{3}{2\eta^2}$ とすると
+\begin{equation}
+  \Theta_0=\tfrac12\left[y^2\Phi+y\frac{\dd\Phi}{\dd y}+\Phi\right]
+  \;\longrightarrow\;
+  \begin{cases}
+    \frac12\Phi_i & (y\to0)\\[1mm]
+    -\frac32\Phi_i\cos y & (y\gg1).
+  \end{cases}
+  \label{eq:driving}
+\end{equation}
+振幅は $\frac12\Phi_i$ から $\frac32\Phi_i$ へ、ちょうど3倍になる。圧縮が進んで最も密になる頃に、押し戻す相手だった重力が消えるので、
+流体は強く跳ね返る。ブランコが戻り始めた瞬間に背中を押すのと同じで、\textbf{放射による駆動}（radiation driving）
+\index{くとう@放射による駆動}と呼ばれる。スライドに引用された図で、初期値 $0.5$ の $\Theta_0$ が $1.5$ 前後の振幅で振動するのは、
+この $\frac12\to\frac32$（$\Phi_i=1$ の規格化）である。
+
+観測量 $\Theta_0+\Psi$ で比べると、曲率ゆらぎ $\cR$ あたり、長い波長では $\frac13\Psi=-\frac15\cR$、
+駆動されたモードでは $\frac32\Phi_i=\cR$ で、5倍の差がある。等密度より前に地平線へ入った波長（$\ell\gtrsim\ell_{\rm eq}$）の
+山が高いのはこのためで、等密度の時刻すなわち $\Omega_{m0}h^2$ を山の高さから測れる理由でもある。
+
+\cmbfig{NB3_01_theta0}{$k=1000H_0/c$ の光子単極子 $\Theta_0$。$a\simeq10^{-5}$ で地平線に入るまで一定で、入った直後に
+\eqref{eq:driving} の通り増幅され、再結合（縦線）まで振動する。再結合後は光子が四方へ飛び去り、単極子は消える。
+Callin (2006) 系の標準計算の再現。}
+
+\section{数値解との比較}
+\cmbfig[0.8]{NB7_01_wkb}{WKB 解 \eqref{eq:wkb} と数値解。黒線は \code{cmbcore} の全方程式、破線は駆動の積分を入れた WKB 解、
+点線は駆動を落とした解。駆動を入れると、拡散が効き始める再結合直前まで数値解に重なる。駆動を落とすと
+振幅も位相も合わない。$k=0.1\Mpci$ で再結合の直前に破線のほうが大きいのは、WKB 解が次章の拡散減衰を含まないためである。}
+
+駆動を含む WKB 解と、散乱が無限に速いとした流体（\eqref{eq:osc_a} と \eqref{eq:ideal1}）の数値解との差は、振幅の3\%以内である。
+つまり光子の振動は、第\ref{ch:recombination}章の音地平線 $r_s$ を位相に持つ単純な振動として理解してよい。
+
+\cmbfig{NB3_02_delta_b}{同じモードのバリオン密度 $\delta_b$。再結合までは光子に引きずられて振動し、再結合の後は光子の圧力から
+解放され、CDM の作った井戸へ落ちて単調に成長する。Callin (2006) 系の標準計算の再現。}
+
+\cmbfig{NB3_03_synchronous}{$\Theta_0$（左軸）と $\delta_b$（右軸、目盛りは 3:1）、下段は電離度 $X_e$。強結合の間は
+$\dot\delta_b=3\dot\Theta_0$ なので2つの曲線は重なる。$X_e$ が下がって平均自由行程が波長に近づくと離れ始める。
+下段と見比べると、離れ始めるのは電離度がまだ高いうちである。Callin (2006) 系の標準計算の再現。}
+
+\cmbfig{NB3_05_delta_c}{CDM の密度ゆらぎの成長。丸は地平線に入る時刻。小スケールほど早く成長を始めるが、放射優勢の間は
+$\ln a$ でしか育たず、等密度の後に $\propto a$ で育つ。光子と結びつかない CDM が先に井戸を掘っておくので、
+再結合の後のバリオンはすぐに集まることができる。Callin (2006) 系の標準計算の再現。}
+
+\section{強結合の数値積分}
+\label{sec:tc}
+散乱が速い間に \eqref{eq:osc_b}, \eqref{eq:osc_c} をそのまま積分すると、大きな $\tau'$ とほとんど 0 の $3\Theta_1+v_b$ の積を
+計算することになり、時間の刻みが $1/|\tau'|$ に縛られ、桁落ちも起きる。そこで、小さい量 $s\equiv3\Theta_1+v_b$ の方程式を
+作り、$\tau's$ を消去する。以下 $\kappa\equiv ck/\Hc$、$'=\dd/\dd x$ とする。
+
+\eqref{eq:P2} の3倍と \eqref{eq:M34} を足すと
+\begin{equation}
+  s'=\kappa(\Theta_0-2\Theta_2)-v_b+(1+R)\,\tau's .
+  \label{eq:slip1}
+\end{equation}
+もう一度微分する。$\kappa'=-\kappa\Hc'/\Hc$、$R'=-R$ なので
+\begin{equation}
+  s''=-\kappa\frac{\Hc'}{\Hc}(\Theta_0-2\Theta_2)+\kappa(\Theta_0'-2\Theta_2')-v_b'
+  +\left[(1+R)\tau''-R\tau'\right]s+(1+R)\,\tau's' .
+\end{equation}
+$v_b'$ は \eqref{eq:M34} と、\eqref{eq:slip1} から得る $-v_b=s'-\kappa(\Theta_0-2\Theta_2)-(1+R)\tau's$ を使って
+$v_b'=s'-\kappa(\Theta_0-2\Theta_2)-\tau's-\kappa\Psi$ と書ける。代入して整理すると、ここまでは近似なしに
+\begin{equation}
+\begin{aligned}
+  \left[(1+R)\tau'-1\right]s'={}&s''+2\kappa\Theta_2'-\left[(1-R)\tau'+(1+R)\tau''\right]s-\kappa\Psi\\
+  &+\left(1-\frac{\Hc'}{\Hc}\right)\kappa(-\Theta_0+2\Theta_2)-\kappa\Theta_0' .
+\end{aligned}
+\end{equation}
+ここで近似を1つ使う。強結合では $s$ がゆっくり変わるので、共形時間の2階微分
+$\ddot s=\Hh^2\left(s''+\frac{\Hc'}{\Hc}s'\right)$ と小さい $\Theta_2'$ を 0 とおく。$s''=-\frac{\Hc'}{\Hc}s'$ を左辺へ移し、$q\equiv s'$ と書くと
+\begin{equation}
+  q=\frac{-\left[(1-R)\tau'+(1+R)\tau''\right](3\Theta_1+v_b)-\kappa\Psi
+  +\left(1-\frac{\Hc'}{\Hc}\right)\kappa(-\Theta_0+2\Theta_2)-\kappa\Theta_0'}
+  {(1+R)\tau'+\frac{\Hc'}{\Hc}-1} .
   \label{eq:tc_q}
 \end{equation}
-を用いて
+\eqref{eq:slip1} を $\tau's$ について解いて \eqref{eq:M34} に入れれば、$\tau'$ はもう現れない。
 \begin{equation}
-  v_b'=\frac{1}{1+R}\Big[-v_b-\tfrac{ck}{\mathcal H}\Psi
-    +R\big(q+\tfrac{ck}{\mathcal H}(-\Theta_0+2\Theta_2)-\tfrac{ck}{\mathcal H}\Psi\big)\Big],
-  \qquad \Theta_1'=\tfrac13(q-v_b'),
+  v_b'=\frac{1}{1+R}\left[-v_b-\kappa\Psi+R\left(q+\kappa(-\Theta_0+2\Theta_2)-\kappa\Psi\right)\right],
+  \qquad \Theta_1'=\tfrac13(q-v_b') .
   \label{eq:tc_vb}
 \end{equation}
-と書ける（Callin (70)--(72)、$R=R_{\rm code}$）。これにより $\tau'$ の大きな項が相殺し、
-$\Theta_0,\Theta_1,v_b$ を安定に積分できる。TC は $|\tau'|>10$ かつ
-$|\tau'|>10\,ck/\mathcal H$ かつ $X_e>0.99$ を満たす間採用し、破れた時点でフル階層
-\eqref{eq:P1}--\eqref{eq:Poll} へ状態をコピーして切替える。式\eqref{eq:tc_q}--\eqref{eq:tc_vb} は
-\texttt{cmbcore.perturbations.\_rhs\_tc} に文字単位で実装されている。
+$\Theta_2$ は \eqref{eq:tc8_15} で与え、$\Theta_0'$ には \eqref{eq:P1} を使う。Callin (2006) の (70)--(72) 式と同じ形である。
 
-\subsection{数値との突き合わせ}
-NB3/NB7 で WKB 解とフル数値解を重ね描きすると、tight coupling が成立する範囲
-（イオン化度と重ねて確認）で両者がよく一致し、切替点で解が連続（跳び $<1\%$）で
-あることを確かめられる。
+\begin{numreality}
+\code{perturbations.\_rhs\_tc} は \eqref{eq:tc_q}, \eqref{eq:tc_vb} を使い、
+\begin{equation*}
+  |\tau'|>10,\qquad |\tau'|>10\,\frac{ck}{\Hc},\qquad X_e>0.99
+\end{equation*}
+の間だけ強結合の方程式で解く。条件が破れたら \eqref{eq:tc8_15}, \eqref{eq:ic_pol} で高次の多重極を埋めて、全方程式へ切り替える。
+切り替えでの $\Theta_0,\Theta_1,v_b$ の跳びが 1\% 未満であることを NB3 で確かめている。
+\end{numreality}
 
 \paragraph{まとめ}
-強結合で振動子方程式\eqref{eq:osc} を導き、WKB 解からバリオン荷重と音地平線、
-radiation driving を解析的に理解した。
+強結合の極限で光子とバリオンは1つの流体になり、振動子の方程式 \eqref{eq:osc} に従う。位相は $kr_s$、
+中心はバリオンの重さで圧縮側へずれ、振幅は放射優勢期に入ったモードほど大きい。
 
 \paragraph{演習}
-(1) $\Theta_1=-v_b/3$ を0次強結合から示せ。
-(2) 式\eqref{eq:osc} のゼロ点シフト $-(1+R)\Psi$ を導け。
-(3) NB7 で WKB とフル数値の位相が合うことを確認せよ。
+\begin{enumerate}
+\item $\Rs$ が一定のとき \eqref{eq:osc} の振動のエネルギーに当たる保存量を書け。$\Rs$ がゆっくり増えると振幅が $(1+\Rs)^{-1/4}$ に
+比例することを、断熱不変量（エネルギー/振動数）の保存から説明せよ。
+\item NB7 で、\eqref{eq:wkb} の駆動項から $\Phi$ を落とし $\Psi$ だけを残すと、振幅はどう変わるか。理由も述べよ。
+\item NB3 で $\Omega_{b0}h^2$ を $0.02$ と $0.03$ にし、$\Theta_0+\Psi$ の振動の中心のずれを測って \eqref{eq:odd_even} と比べよ。
+\item 放射優勢で地平線に入ったモードの $\Theta_0+\Psi$ の最初の極大は、\eqref{eq:driving} によるとどの $y$ に来るか。
+\eqref{eq:phi_rad} を使って $y\gg1$ の近似と比べよ。
+\end{enumerate}

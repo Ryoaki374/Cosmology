@@ -1,37 +1,38 @@
-.PHONY: all test figures values params polarization class nbgen notebooks book clean
+.PHONY: all test spectra values figures nbgen notebooks book clean
 
 PY ?= python3
 
-all: test values params figures nbgen
-
-polarization:
-	$(PY) scripts/make_polarization.py
-
-class:
-	$(PY) scripts/make_class_comparison.py
+# Figures, numbers and notebooks from the tracked spectrum caches (minutes).
+all: test values figures notebooks
 
 test:
 	$(PY) -m pytest -q
 
+# Recompute missing spectra (cmbcore ~40 s each; CLASS runs need `classy`).
+# Add FORCE=--force after any change to the numerics in cmbcore.
+spectra:
+	$(PY) scripts/make_spectra.py $(FORCE)
+
+# figures/values.json -> textbook/values.tex
 values:
 	$(PY) scripts/make_values.py
 	$(PY) scripts/make_values_tex.py
-
-params:
-	$(PY) scripts/make_param_study.py
+	$(PY) scripts/make_notation.py
 
 figures:
 	$(PY) scripts/make_figures.py
 
+# notebooks/src/NB*.py -> notebooks/NB*.ipynb (without outputs)
 nbgen:
 	$(PY) scripts/make_notebooks.py
 
-notebooks:
-	jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
+notebooks: nbgen
+	jupyter nbconvert --to notebook --execute --inplace notebooks/NB*.ipynb
 
-book: figures
-	$(PY) scripts/make_values_tex.py
+book: values figures
 	cd textbook && lualatex -interaction=nonstopmode main.tex >/dev/null \
+	  && makeindex -q main \
+	  && lualatex -interaction=nonstopmode main.tex >/dev/null \
 	  && lualatex -interaction=nonstopmode main.tex >/dev/null \
 	  && echo "built textbook/main.pdf"
 

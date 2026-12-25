@@ -1,146 +1,301 @@
 % 第6章 ボルツマン方程式
-\section{ボルツマン方程式}
-\label{ch:ch06_boltzmann}
+\chapter{ボルツマン方程式}
+\label{ch:boltzmann}
 
-\paragraph{この章で導くこと（入力→出力）}
-一般のボルツマン方程式 $df/d\lambda=C[f]$（入力）から、(a) 光子の温度ゆらぎ階層、
-(b) CDM 無衝突流体、(c) バリオン流体（運動量交換）、(d) ニュートリノ無衝突階層、を
-全て導く（出力 S6.1--S6.5）。本章で \texttt{cmbcore} の発展方程式系（P, N, M）が
-すべて「導出済みの式」になる。本書の心臓部。
+\paragraph{この章の入力と出力}
+入力は計量 \eqref{eq:metric}、測地線方程式、トムソン散乱の断面積 \eqref{eq:thomson} である。
+出力は、光子・偏光・ニュートリノの多重極の階層と、CDM・バリオンの流体方程式の一式である。
+第\ref{ch:einstein}章の \eqref{eq:G1}, \eqref{eq:G2} と合わせると、\code{cmbcore} が解く方程式がすべてそろう。
 
-\subsection{Liouville 演算子（導出契約 S6.1）}
-光子の位相空間分布 $f(x^\mu,P^\mu)$ は無衝突なら測地線に沿って一定
-（$df/d\lambda=0$）。これを変数 $(\eta,x^i,p,\hat p^i)$ で書き下す。質量殻
-$P^\mu P_\mu=0$ と計量\eqref{eq:metric}（共形時間版 $ds^2=a^2[-(1+2\Psi)d\eta^2+
-(1+2\Phi)dx^2]$）から、固有運動量の大きさ $p$（局所慣性系で測ったエネルギー
-$E=pc$）と方向 $\hat p^i$ を定義すると、$P^0=\frac{p}{a}(1-\Psi)$、
-$P^i=\frac{p}{a}\hat p^i(1-\Phi)$。全微分は
+\cmbfig{SCH_06_network}{各成分の相互作用。光子とバリオン（電子）はトムソン散乱で直接つながる。陽子と電子はクーロン力で
+一体に動く。CDM、ニュートリノ、$\Lambda$ は重力（計量 $\Psi,\Phi$）を通じてのみ影響を及ぼし合う。
+計量は全成分から作られ、全成分を動かす。}
+
+\section{位相空間とLiouville演算子}
+\contract{S6.1}
+粒子の分布 $f(\eta,\vx,p,\hp)$ は、衝突がなければ粒子の軌道に沿って一定で、衝突があればその分だけ変わる。
 \begin{equation}
-  \frac{df}{d\eta}=\frac{\partial f}{\partial\eta}
-  +\frac{dx^i}{d\eta}\frac{\partial f}{\partial x^i}
-  +\frac{dp}{d\eta}\frac{\partial f}{\partial p}
-  +\frac{d\hat p^i}{d\eta}\frac{\partial f}{\partial\hat p^i},
+  \frac{\dd f}{\dd\eta}=\frac{\partial f}{\partial\eta}+\frac{\dd x^i}{\dd\eta}\frac{\partial f}{\partial x^i}
+  +\frac{\dd p}{\dd\eta}\frac{\partial f}{\partial p}+\frac{\dd\hat p^i}{\dd\eta}\frac{\partial f}{\partial\hat p^i}=C[f] .
+  \label{eq:boltzmann}
 \end{equation}
-で、$d\hat p^i/d\eta$ の項は1次で $\partial f/\partial\hat p^i$（背景等方）に掛かるので
-2次となり落ちる。測地線方程式 $dP^\mu/d\lambda+\Gamma^\mu_{\alpha\beta}P^\alpha P^\beta=0$
-の $\mu=0$ 成分を1次まで展開すると、運動量の変化率
+これが\textbf{ボルツマン方程式}\index{ほるつまんほうていしき@ボルツマン方程式}である。$p$ は、その場に静止した観測者が測る運動量の大きさ
+（$p^2\equiv g_{ij}P^iP^j$）、$\hp$ は向きを表す。最後の項は、背景の $f$ が向きによらないため
+$\partial f/\partial\hat p^i$ が1次、$\dd\hat p^i/\dd\eta$（重力で曲がる角度）も1次で、積は2次なので落とす。
+
+光子の4元運動量は、ヌル条件 $g_{00}(P^0)^2=-p^2$ と $p$ の定義から
 \begin{equation}
-  \frac{1}{p}\frac{dp}{d\eta}=-\mathcal H-\Phi'_{,\eta}-ik\mu\,\Psi
+  P^0=\frac pa(1-\Psi),\qquad P^i=\frac pa\,\hat p^i(1-\Phi),\qquad
+  \frac{\dd x^i}{\dd\eta}=\frac{P^i}{P^0}\simeq\hat p^i .
+\end{equation}
+最後の式は、1次の $\partial f/\partial x^i$ に掛かるので0次だけでよい。
+
+$\dd p/\dd\eta$ は測地線方程式 $\dd P^0/\dd\lambda=-\Gamma^0_{\alpha\beta}P^\alpha P^\beta$ から求める。
+$\dd/\dd\lambda=P^0\,\dd/\dd\eta$ なので、両辺を $P^0$ で割る。軌道に沿った微分は
+$\dd\Psi/\dd\eta=\dot\Psi+\hp\cdot\nabla\Psi$ だから、左辺は
+\begin{equation}
+  \frac{\dd}{\dd\eta}\left[\frac pa(1-\Psi)\right]
+  =\frac pa(1-\Psi)\left[\frac1p\frac{\dd p}{\dd\eta}-\Hh-\dot\Psi-\hp\cdot\nabla\Psi\right].
+\end{equation}
+右辺は \eqref{eq:christoffel} から
+\begin{align*}
+  \Gamma^0_{00}P^0&=\frac pa(1-\Psi)(\Hh+\dot\Psi),\qquad
+  2\Gamma^0_{0i}P^i=\frac pa\,2\,\hp\cdot\nabla\Psi,\\
+  \Gamma^0_{ij}\frac{P^iP^j}{P^0}&=\frac pa(1-2\Phi)(1+\Psi)\left[\Hh+2\Hh(\Phi-\Psi)+\dot\Phi\right]
+  =\frac pa\left[\Hh(1-\Psi)+\dot\Phi\right].
+\end{align*}
+これらの和に負号をつけて左辺と等置し、$\frac pa(1-\Psi)$ で割ると、$\dot\Psi$ と $\Hh$ が打ち消し合って
+\begin{equation}
+  \frac1p\frac{\dd p}{\dd\eta}=-\Hh-\dot\Phi-\hp\cdot\nabla\Psi .
   \label{eq:dpdeta}
 \end{equation}
-を得る（$-\mathcal H$ は宇宙膨張による赤方偏移、$-\Phi'_{,\eta}$ はポテンシャル時間変化、
-$-ik\mu\Psi$ は重力ポテンシャル勾配＝重力赤方偏移；Fourier 空間 $\partial_i\to ik_i$、
-$\mu=\hat k\cdot\hat p$）。背景 $-\mathcal H$ は黒体性を保ったまま温度を下げる
-（第\ref{ch:ch02_thermal}章）ので、ゆらぎは残り2項で駆動される。
-
-\subsection{輝度（温度ゆらぎ）関数と無衝突方程式}
-分布を背景プランク分布 $\bar f$ のまわりで温度ゆらぎ $\Theta$ として
-$f=\bar f\!\big(p/[1+\Theta(\eta,\mathbf x,\hat p)]\big)$ とパラメータ化する。
-$\bar f$ は $p/T$ のみの関数なので、$\Theta=\delta T/T$ は\emph{$p$ に依らない}方向場と
-なり、$p\,\partial_p\bar f=-T\,\partial_T\bar f$ を使うと $\delta f=-p\,\partial_p\bar f\,\Theta$。
-これを Liouville 方程式に代入し $p$ 依存を消すと、無衝突部分は
-\begin{equation}
-  \Theta'_{,\eta}+ick\mu\,\Theta=-\Phi'_{,\eta}-ick\mu\,\Psi,
-  \label{eq:collisionless}
-\end{equation}
-（$' _{,\eta}=\partial/\partial\eta$）。両辺を $\mathcal H$ で割り $x=\ln a$ 形にすれば、
-左辺第2項が階層間結合 $\frac{ck}{\mathcal H}\mu\Theta$、右辺が重力源 $-\Phi'-\frac{ck}{\mathcal H}\mu\Psi$ となる。
-
-\subsection{多重極展開と階層（導出契約 S6.3 前半）}
-$\mu$ の冪は Legendre 漸化 $\mu P_\ell=\frac{\ell+1}{2\ell+1}P_{\ell+1}+\frac{\ell}{2\ell+1}P_{\ell-1}$
-で隣接 $\ell$ を結ぶ。$\Theta=\sum_\ell(-i)^\ell(2\ell+1)P_\ell(\mu)\Theta_\ell$ を
-\eqref{eq:collisionless} に代入し $P_\ell$ の係数を比較すると、$\mu\Theta$ の項が
-$\Theta_{\ell\pm1}$ への結合を生み、衝突項（次小節）を加えて $x=\ln a$ 形で
-（`03` §3.1, P1--P4）:
-\begin{align}
-  \Theta_0' &= -\frac{ck}{\mathcal H}\Theta_1-\Phi', \label{eq:P1}\\
-  \Theta_1' &= \frac{ck}{3\mathcal H}\Theta_0-\frac{2ck}{3\mathcal H}\Theta_2
-  +\frac{ck}{3\mathcal H}\Psi+\tau'\Big[\Theta_1+\tfrac13 v_b\Big], \label{eq:P2}\\
-  \Theta_\ell' &= \frac{\ell\,ck}{(2\ell+1)\mathcal H}\Theta_{\ell-1}
-  -\frac{(\ell+1)ck}{(2\ell+1)\mathcal H}\Theta_{\ell+1}
-  +\tau'\Big[\Theta_\ell-\tfrac{1}{10}\Pi\,\delta_{\ell2}\Big],\quad(2\le\ell<\ell_{\max}), \label{eq:P3}
-\end{align}
-ここで $\Theta_0$ は温度ゆらぎ（密度）、$\Theta_1$ は双極子（速度 $v_\gamma=-3\Theta_1$）、
-$\Theta_2$ は四重極（粘性）。四重極の散乱源は\textbf{偏光込み}の
-$\Pi\equiv\Theta_2+\Theta^P_0+\Theta^P_2$（次小節）。階層は無限に続くので、最高次は
-打ち切り（Callin）
-\begin{equation}
-  \Theta_{\ell_{\max}}'=\frac{ck}{\mathcal H}\Theta_{\ell_{\max}-1}
-  -\frac{c\,(\ell_{\max}+1)}{\mathcal H\,\eta}\,\Theta_{\ell_{\max}}
-  +\tau'\Theta_{\ell_{\max}},
-  \label{eq:P4}
-\end{equation}
-で閉じる（$\eta$ は共形時間、$\ell_{\max}=8$；$-c(\ell+1)/(\mathcal H\eta)$ 項は
-自由ストリーミングの外向き流出を近似する）。
-
-\subsection{トムソン衝突項と偏光（導出契約 S6.3）}
-電子静止系での Thomson 散乱は単極へ等方化させ、四重極依存を残す。実験室系への
-ブースト1次で Doppler 項 $\mu v_b$ が出る。多重極展開すると衝突項は
-\begin{equation}
-  C[\Theta]=-\tau'\Big[\Theta_0-\Theta+\mu v_b-\tfrac{1}{2}P_2(\mu)\,\Pi\Big],
-\end{equation}
-（$\tau'=-cn_e\sigma_T/H<0$）。Thomson 散乱の偏光依存性により四重極源は温度四重極
-だけでなく\textbf{E モード偏光} $\Theta^P_\ell$ も含み、$\Pi=\Theta_2+\Theta^P_0+\Theta^P_2$。
-偏光は独立の階層
-\begin{align}
-  \Theta^{P\prime}_0 &= -\frac{ck}{\mathcal H}\Theta^P_1
-    +\tau'\Big[\Theta^P_0-\tfrac12\Pi\Big], \label{eq:Pol0}\\
-  \Theta^{P\prime}_\ell &= \frac{\ell\,ck}{(2\ell+1)\mathcal H}\Theta^P_{\ell-1}
-    -\frac{(\ell+1)ck}{(2\ell+1)\mathcal H}\Theta^P_{\ell+1}
-    +\tau'\Big[\Theta^P_\ell-\tfrac{1}{10}\Pi\,\delta_{\ell2}\Big], \label{eq:Poll}
-\end{align}
-に従う（打ち切りは\eqref{eq:P4} と同形、$\Theta\to\Theta^P$）。$\Pi$ が温度の四重極源に
-入ることで\textbf{減衰尾が正しく}なる：偏光込みの Silk 係数 $16/15$ が実現し、偏光無視
-（$\Pi\to\Theta_2$）の $8/9$ より強い減衰となって CLASS と一致する（第\ref{ch:ch09_damping}章・
-付録E）。\eqref{eq:P1}--\eqref{eq:Poll} は \texttt{cmbcore.perturbations.\_rhs\_full} に文字単位で
-実装されている。
-
-\subsection{CDM とバリオン（導出契約 S6.4, S6.5）}
-CDM は衝突なしの非相対論流体で2本（M1, M2）。バリオンは電子・陽子をクーロン結合した
-単一流体とし、Thomson 散乱による光子との運動量交換項を持つ（M3, M4）:
-\begin{align}
-  \delta_c' &= \frac{ck}{\mathcal H}v_c-3\Phi', & v_c' &= -v_c-\frac{ck}{\mathcal H}\Psi, \\
-  \delta_b' &= \frac{ck}{\mathcal H}v_b-3\Phi', & v_b' &= -v_b-\frac{ck}{\mathcal H}\Psi
-  +\tau'R\,(3\Theta_1+v_b),
-\end{align}
-ここで結合係数 $R=\frac{4\Omega_{\gamma0}}{3\Omega_{b0}}e^{-x}$。運動量保存（作用反作用）
-から、バリオンが光子から受ける力は P2 の衝突項 $\tau'[\Theta_1+v_b/3]$ と符号が逆で、
-密度比 $\rho_\gamma/\rho_b\propto R$ 倍に増幅されて $\tau'R(3\Theta_1+v_b)$ となる。
 
 \begin{intuition}
-\textbf{なぜ CDM・バリオンは2本で閉じ、光子は閉じないのか}。非相対論的物質は圧力が
-無視でき、分布は密度（$\ell=0$）と速度（$\ell=1$）の2モーメントで尽きる——高次
-モーメント（圧力・粘性）が $\sim(v/c)^2$ で抑制されるからである。一方、光子は相対論的で
-圧力 $p=\rho/3$ を持ち、自由ストリーミングが各 $\ell$ から $\ell\pm1$ へ次々とパワーを
-運ぶ（式\eqref{eq:P3} の漸化）ため階層が閉じず、無限次まで（実際には $\ell_{\max}$ で
-打ち切って）追う必要がある。これが「音響振動（流体）」と「自由ストリーミング（減衰）」を
-分ける物理である。
+3つの項はそれぞれ、膨張による赤方偏移、空間の局所的な伸び縮み（$\dot\Phi>0$ は「そこだけ余分に膨張する」こと）、
+重力ポテンシャルの坂を登ることによるエネルギーの損失である。最後の2つが、CMB の温度ゆらぎを作る重力の効果になる。
 \end{intuition}
 
+\section{温度ゆらぎの方程式（衝突なし）}
+光子の分布を、方向ごとに温度が $T(1+\Theta)$ のプランク分布とする。
+\begin{equation}
+  f(\eta,\vx,p,\hp)=\bar f\!\left(\frac{p}{1+\Theta(\eta,\vx,\hp)}\right)\simeq\bar f(p)-p\frac{\partial\bar f}{\partial p}\,\Theta .
+  \label{eq:Theta_def}
+\end{equation}
+$\Theta$ が $p$ によらないと置けるのは、\eqref{eq:dpdeta} の右辺が $p$ によらず（重力はどの振動数も同じ割合でずらす）、
+トムソン散乱も振動数を変えないからである。
+
+\eqref{eq:boltzmann} の左辺に代入する。0次は $\partial_\eta\bar f-\Hh p\,\partial_p\bar f=0$（第\ref{ch:thermal}章の黒体の冷却）。
+$g\equiv-p\,\partial_p\bar f$ とおくと、$g$ も $pa$ だけの関数なので $\partial_\eta g-\Hh p\,\partial_pg=0$ を満たす。
+そこで1次の項は
+\begin{equation}
+  g\left[\dot\Theta+\hp\cdot\nabla\Theta\right]+\Theta\underbrace{\left[\partial_\eta g-\Hh p\,\partial_pg\right]}_{0}
+  +g\left[\dot\Phi+\hp\cdot\nabla\Psi\right]
+\end{equation}
+となり、共通因子 $g$ が外れる。Fourier 空間で $\hp\cdot\nabla\to\iu k\mu$（$\mu=\hk\cdot\hp$）として
+\begin{equation}
+  \dot\Theta+\iu k\mu\,\Theta=-\dot\Phi-\iu k\mu\,\Psi+C[\Theta] .
+  \label{eq:collisionless}
+\end{equation}
+
+\section{トムソン散乱の衝突項}
+\label{sec:collision}
+\contract{S6.2}
+\subsection{静止した電子}
+光子が共動距離 $\dd\eta$ 進む間に散乱される確率は $n_e\sigma_Ta\,\dd\eta=|\dot\tau|\dd\eta$ である（第\ref{ch:recombination}章）。
+散乱で方向 $\hp$ から出ていく光子と、別の方向 $\hp'$ から $\hp$ へ入ってくる光子を数える。
+\eqref{eq:thomson} を全断面積で割り、単位立体角あたり $\frac{1}{4\pi}$ を外した重みは $\frac34(1+\mu'^2)=1+\frac12P_2(\mu')$
+（$\mu'=\hp\cdot\hp'$）なので、偏光を無視すると
+\begin{equation}
+  C[\Theta]=|\dot\tau|\left[-\Theta(\hp)+\int\frac{\dd\Omega'}{4\pi}\left(1+\tfrac12P_2(\hp\cdot\hp')\right)\Theta(\hp')\right].
+\end{equation}
+第1の積分は単極子 $\Theta_0$ である。第2の積分では、加法定理により $\hp'$ の $\hk$ まわりの角度で平均すると
+$P_2(\hp\cdot\hp')\to P_2(\mu)P_2(\hk\cdot\hp')$ となり、\eqref{eq:multipole} から
+$\frac12\int P_2\Theta\,\dd\mu=-\Theta_2$ なので、$-\frac12P_2(\mu)\Theta_2$ を与える。
+
+\cmbfig[0.7]{SCH_06_thomson}{トムソン散乱の角度。$\hp'$ から来た光子が、速度 $\boldsymbol\beta_b$ で動く電子に散乱されて
+$\hp$ へ進む。$\mu=\hk\cdot\hp$ は波数ベクトルと進行方向のなす角の余弦である。}
+
+\subsection{動いている電子}
+電子（バリオン）が速度 $\boldsymbol\beta_b$ で動いているとする。電子の静止系で見た光子の運動量は
+$p_e=p(1-\hp\cdot\boldsymbol\beta_b)$ で、散乱は $p_e$ を変えない。$\hp'$ から来て $\hp$ へ出る光子は、実験室系で
+$p'(1-\hp'\cdot\boldsymbol\beta_b)=p(1-\hp\cdot\boldsymbol\beta_b)$ を満たすので、背景の分布に代入すると
+\begin{equation}
+  \bar f(p')\simeq\bar f(p)-p\,\partial_p\bar f\left[\hp\cdot\boldsymbol\beta_b-\hp'\cdot\boldsymbol\beta_b\right].
+\end{equation}
+$\hp'$ で平均すると、重み $1+\frac12P_2$ が前後対称なので $\hp'\cdot\boldsymbol\beta_b$ は消える。
+残りは $g\,\hp\cdot\boldsymbol\beta_b$、つまり $\Theta$ に $\hp\cdot\boldsymbol\beta_b=\iu\mu v_b$ を足したのと同じである
+（\eqref{eq:vdef}）。散乱された光子は電子の運動の向きに明るく見える。これが\textbf{ドップラー項}である。
+
+\subsection{偏光を含めた最終形}
+トムソン散乱は偏光にもよるため、四重極の源には偏光の成分も加わる（付録\ref{app:pol}）。
+3つの構造をまとめると
+\begin{equation}
+  C[\Theta]=-\dot\tau\left[\underbrace{\Theta_0-\Theta}_{\text{等方化}}+\underbrace{\iu\mu v_b}_{\text{ドップラー}}
+  \underbrace{-\tfrac12P_2(\mu)\,\Pi}_{\text{四重極}}\right],\qquad
+  \Pi\equiv\Theta_2+\ThP_0+\ThP_2 .
+  \label{eq:collision}
+\end{equation}
+偏光を無視する近似は $\Pi\to\Theta_2$ に当たる。この近似は光子の粘性を小さく見積もり、$\ell=1500$ の
+温度スペクトルを 10\% 以上大きくする。\code{cmbcore} は偏光を解く。
+
+\section{多重極展開と階層方程式}
+\contract{S6.3}
+\eqref{eq:collisionless} を $x=\ln a$ の微分に直す。$\dd/\dd\eta=\Hh\,\dd/\dd x$、$\Hh=\Hc/c$ なので、全体を $\Hh$ で割ると
+$k\to ck/\Hc$、$\dot\tau\to\tau'$ となる。
+\begin{equation}
+  \Theta'+\iu\mu\frac{ck}{\Hc}\Theta=-\Phi'-\iu\mu\frac{ck}{\Hc}\Psi
+  -\tau'\left[\Theta_0-\Theta+\iu\mu v_b-\tfrac12P_2\Pi\right].
+  \label{eq:Theta_x}
+\end{equation}
+両辺に $\frac{\iu^\ell}{2}P_\ell(\mu)$ を掛けて $\mu$ で積分する。左辺第2項には漸化式
+$(2\ell+1)\mu P_\ell=(\ell+1)P_{\ell+1}+\ell P_{\ell-1}$ を使う。
+\begin{equation}
+  \frac{\iu^\ell}{2}\int\iu\mu P_\ell\Theta\,\dd\mu
+  =\frac{\iu}{2\ell+1}\left[(\ell+1)\frac{\Theta_{\ell+1}}{\iu}+\ell\,\iu\,\Theta_{\ell-1}\right]
+  =\frac{(\ell+1)\Theta_{\ell+1}-\ell\,\Theta_{\ell-1}}{2\ell+1} .
+  \label{eq:streaming}
+\end{equation}
+重力と衝突の項は、$1=P_0$、$\mu=P_1$、$P_2$ しか含まないので $\ell\le2$ だけに現れる。
+$\frac{\iu}{2}\int P_1\,\iu\mu\,\dd\mu=-\frac13$、$\frac{\iu^2}{2}\int P_2^2\,\dd\mu=-\frac15$ から
+\begin{align}
+  \Theta_0'&=-\frac{ck}{\Hc}\Theta_1-\Phi',\label{eq:P1}\\
+  \Theta_1'&=\frac{ck}{3\Hc}\Theta_0-\frac{2ck}{3\Hc}\Theta_2+\frac{ck}{3\Hc}\Psi+\tau'\left[\Theta_1+\tfrac13v_b\right],\label{eq:P2}\\
+  \Theta_\ell'&=\frac{\ell\,ck}{(2\ell+1)\Hc}\Theta_{\ell-1}-\frac{(\ell+1)\,ck}{(2\ell+1)\Hc}\Theta_{\ell+1}
+  +\tau'\left[\Theta_\ell-\tfrac1{10}\Pi\,\delta_{\ell2}\right]\quad(\ell\ge2).\label{eq:P3}
+\end{align}
+\eqref{eq:P1} に衝突項がないのは、散乱が光子の数を変えないからである。
+
+\cmbfig[0.95]{SCH_06_multipoles}{低い多重極の意味。$\ell=0$ はその場の温度（密度）、$\ell=1$ は光子流体の速度
+（$v_\gamma=-3\Theta_1$）、$\ell=2$ は向きによる圧力の違い（異方性応力）である。散乱が頻繁な間は $\ell\ge2$ が消され、
+光子は密度と速度だけを持つ流体として振る舞う。}
+
+\cmbfig{NB3_06_multipoles}{$k=1000H_0/c$ のモードの $\Theta_0,\Theta_1,\Theta_2$。$\Theta_1$ は $\Theta_0$ と
+$1/4$ 周期ずれて振動する（速度が最大のとき密度は平均値を通る）。$\Theta_2$ は散乱に抑えられ、再結合（縦線）で初めて立ち上がる。
+Callin (2006) 系の標準計算の再現。}
+
+\subsection{階層の打ち切り}
+\eqref{eq:P3} は $\ell$ を $\ell+1$ に結びつけるので、どこかで閉じなければならない。散乱がないとき
+\eqref{eq:collisionless} の解は平面波の射影で、$\Theta_\ell\propto j_\ell(k\eta)$ となる（第\ref{ch:los}章）。
+球ベッセル関数の漸化式 $j_{\ell+1}(y)=\frac{2\ell+1}{y}j_\ell(y)-j_{\ell-1}(y)$ を、最後の $\ell=\ell_{\max}$ で
+$\Theta_{\ell+1}$ の代わりに使う。
+\begin{equation}
+  \dot\Theta_\ell=\frac{k}{2\ell+1}\left[\ell\,\Theta_{\ell-1}-(\ell+1)\left(\frac{2\ell+1}{k\eta}\Theta_\ell-\Theta_{\ell-1}\right)\right]
+  =k\,\Theta_{\ell-1}-\frac{\ell+1}{\eta}\Theta_\ell .
+\end{equation}
+散乱の項を加え、$x$ の微分に直すと
+\begin{equation}
+  \Theta_{\ell_{\max}}'=\frac{ck}{\Hc}\Theta_{\ell_{\max}-1}-\frac{c\,(\ell_{\max}+1)}{\Hc\,\eta(x)}\Theta_{\ell_{\max}}
+  +\tau'\Theta_{\ell_{\max}} .
+  \label{eq:P4}
+\end{equation}
+単に $\Theta_{\ell_{\max}+1}=0$ とすると、流れてきたゆらぎが端で反射して低い $\ell$ に戻る。\eqref{eq:P4} は端で外へ流し出す。
+
+\subsection{偏光の階層}
+散乱された光は、四重極があると直線偏光を持つ。スカラー型のゆらぎが作る偏光の強さ $\ThP$ は
+（導出は付録\ref{app:pol}）
+\begin{equation}
+  \Theta^{P\prime}+\iu\mu\frac{ck}{\Hc}\ThP=-\tau'\left[-\ThP+\tfrac12\big(1-P_2(\mu)\big)\Pi\right]
+  \label{eq:ThetaP_mu}
+\end{equation}
+に従う。重力は偏光を作らないので $\Psi,\Phi$ は現れない。同じ射影で
+\begin{align}
+  \Theta^{P\prime}_0&=-\frac{ck}{\Hc}\ThP_1+\tau'\left[\ThP_0-\tfrac12\Pi\right],\label{eq:Pol0}\\
+  \Theta^{P\prime}_\ell&=\frac{\ell\,ck}{(2\ell+1)\Hc}\ThP_{\ell-1}-\frac{(\ell+1)\,ck}{(2\ell+1)\Hc}\ThP_{\ell+1}
+  +\tau'\left[\ThP_\ell-\tfrac1{10}\Pi\,\delta_{\ell2}\right]\quad(\ell\ge1)\label{eq:Poll}
+\end{align}
+となり、打ち切りは \eqref{eq:P4} と同じ形である。
+
+\section{CDM}
+\contract{S6.4}
+CDM は衝突せず、速度が光速よりずっと小さい（$p\ll mc$）。質量のある粒子では $\dd x^i/\dd\eta=(pc/E)\hat p^i$ で、
+測地線は \eqref{eq:dpdeta} の代わりに
+\begin{equation}
+  \frac{\dd p}{\dd\eta}=-(\Hh+\dot\Phi)\,p-\frac Ec\,\hp\cdot\nabla\Psi
+  \label{eq:dpdeta_massive}
+\end{equation}
+となる（$P^0=E(1-\Psi)/(ac)$ として同じ計算をする。重力の項だけが $p\to E/c$ に変わる）。
+\eqref{eq:boltzmann} の0次と1次のモーメント（$n=\int f$、$n\beta^i=\int f\,(pc/E)\hat p^i$。$\int$ は運動量積分）を取る。
+
+\paragraph{0次}
+$\int p\,\partial_pf\,\dd^3p=-3n$（部分積分）なので
+\begin{equation}
+  \dot n+\partial_i(n\beta^i)+3(\Hh+\dot\Phi)n=0 .
+\end{equation}
+背景 $\dot{\bar n}=-3\Hh\bar n$ を引き、\eqref{eq:vdef} の $\partial_i\beta^i=-kv$ を使うと $\dot\delta_c=kv_c-3\dot\Phi$。
+
+\paragraph{1次}
+$pc/E\simeq p/mc$ を掛けて積分する。$\partial_i\int f\beta^i\beta^j$ は速度の2乗なので落とす。膨張の項は
+$-\Hh\int\frac{p^2}{mc}\hat p^j\partial_pf=4\Hh n\beta^j$、重力の項は
+$-\partial_i\Psi\int p\,\hat p^i\hat p^j\partial_pf=n\,\partial_j\Psi$ となり、
+\begin{equation}
+  \frac{\partial}{\partial\eta}(n\beta^j)+4\Hh n\beta^j+n\,\partial_j\Psi=0
+  \;\Longrightarrow\;\dot\beta^j+\Hh\beta^j+\partial_j\Psi=0 .
+\end{equation}
+$\boldsymbol\beta=\iu\hk v$ を入れて $x$ の微分に直すと
+\begin{equation}
+  \delta_c'=\frac{ck}{\Hc}v_c-3\Phi',\qquad v_c'=-v_c-\frac{ck}{\Hc}\Psi .
+  \label{eq:M12}
+\end{equation}
+
+\begin{intuition}
+なぜ CDM は2本で閉じ、光子は閉じないのか。どの粒子でも、$n$ 次のモーメントの変化は $n+1$ 次のモーメントの流れで決まる。
+CDM では次数が1つ上がるごとに $v/c\ll1$ が掛かるので、2次以降を捨ててよい。光子は $v=c$ なので、どの次数も同じ大きさになる。
+散乱が高い次数を消してくれる間だけ、光子も2本で閉じた流体になる。
+\end{intuition}
+
+\section{バリオン}
+\contract{S6.5}
+電子と陽子はクーロン散乱で強く結びつき、1つの流体として動く。重さは陽子が、散乱は電子が受け持つ。
+CDM の式 \eqref{eq:M12} に、光子から受け取る運動量を加える。
+
+光子の運動量密度は $\frac43\bar\rho_\gamma\,c\,\boldsymbol\beta_\gamma$（$\bar\rho+\bar P/c^2=\frac43\bar\rho_\gamma$、$v_\gamma=-3\Theta_1$）である。
+\eqref{eq:P2} の衝突項だけを取り出すと
+\begin{equation}
+  v_\gamma'\big|_{C}=-3\,\tau'\left[\Theta_1+\tfrac13v_b\right]=-\tau'(3\Theta_1+v_b) .
+\end{equation}
+散乱の前後で運動量の和は変わらないので、$\bar\rho_bv_b'|_C+\frac43\bar\rho_\gamma v_\gamma'|_C=0$。したがって
+\begin{equation}
+  v_b'\big|_C=\frac{4\bar\rho_\gamma}{3\bar\rho_b}\,\tau'(3\Theta_1+v_b)=\tau'R\,(3\Theta_1+v_b),\qquad
+  R\equiv\frac{4\Omega_{\gamma0}}{3\Omega_{b0}}\e^{-x} .
+  \label{eq:Rcoupling}
+\end{equation}
+散乱は光子の数もバリオンの数も変えないので、密度の式には何も加わらない。
+\begin{equation}
+  \delta_b'=\frac{ck}{\Hc}v_b-3\Phi',\qquad
+  v_b'=-v_b-\frac{ck}{\Hc}\Psi+\tau'R\,(3\Theta_1+v_b) .
+  \label{eq:M34}
+\end{equation}
+
 \begin{numreality}
-\textbf{記号の罠}: この結合係数 $R=4\Omega_{\gamma0}/(3\Omega_{b0})e^{-x}$ は、
-第\ref{ch:ch08_acoustic}章の音速で使うバリオン光子比 $R_s=3\rho_b/4\rho_\gamma$ の
-\emph{逆数}である。\texttt{cmbcore} では \texttt{R\_coupling} と \texttt{Rs\_baryon\_photon}
-で区別する（`03` §2.3）。
+\eqref{eq:Rcoupling} の $R$ は、第\ref{ch:recombination}章の $\Rs=3\rho_b/4\rho_\gamma$ の\emph{逆数}である（$R=1/\Rs$）。
+光子の側から見れば「バリオンの重さ」$\Rs$ が、バリオンの側から見れば「光子に押される強さ」$R$ が自然に現れる。
+コードでは \code{\_Rs} と \code{\_R\_coupling} で区別する。
 \end{numreality}
 
-\subsection{ニュートリノ}
-質量ゼロニュートリノは光子と同形だが\emph{衝突項がない}（$\tau'\to0$）。階層 N1--N4 は
-P1--P4 で $\Theta\to\mathcal N$、衝突項を落とした形で、$\ell_{\max}^\nu=10$ まで追う。
-自由ストリーミングのみで進むため、地平線進入後は速やかに高次へパワーが流れ
-（位相混合で）減衰する——これが放射優勢期のポテンシャル減衰（第\ref{ch:ch08_acoustic}章の
-radiation driving）に寄与する。質量ありニュートリノは共動エネルギー
-$\varepsilon=\sqrt{(qc)^2+(amc^2)^2}$ が運動量 $q$ に依存するため、各 $q$ ごとに階層を
-持つ（$q$ グリッド）。本書は\textbf{背景}を厳密に実装し（第\ref{ch:ch13_params}章,
-\texttt{massive\_nu.py}）、摂動レベルの $q$ グリッド階層（$P(k)$ 抑制；TT への寄与は小）は
-第2版の拡張とする。
+\section{ニュートリノ}
+質量のないニュートリノは光子と同じ速さで進み、衝突しない。\eqref{eq:P1}--\eqref{eq:P4} で $\tau'\to0$、$\Theta\to\cN$ とすればよい。
+\begin{equation}
+\begin{aligned}
+  \cN_0'&=-\frac{ck}{\Hc}\cN_1-\Phi',\qquad
+  \cN_1'=\frac{ck}{3\Hc}\left(\cN_0-2\cN_2+\Psi\right),\\
+  \cN_\ell'&=\frac{ck}{(2\ell+1)\Hc}\left[\ell\,\cN_{\ell-1}-(\ell+1)\cN_{\ell+1}\right],\qquad
+  \cN_{\ell_{\max}^\nu}'=\frac{ck}{\Hc}\cN_{\ell_{\max}^\nu-1}-\frac{c(\ell_{\max}^\nu+1)}{\Hc\,\eta}\cN_{\ell_{\max}^\nu} .
+\end{aligned}
+\label{eq:N}
+\end{equation}
+散乱がないので、地平線に入るとすぐに高い多重極へ流れ出す（自由流 free streaming\index{しゆうりゆう@自由流}）。
+このとき作る四重極 $\cN_2$ が、\eqref{eq:G2} を通じて $\Phi$ と $\Psi$ の差を生む。
+
+質量があると、速さが運動量によって違うため、\eqref{eq:Theta_def} のように $p$ を消すことができない。
+運動量ごとに階層を1組ずつ解くことになる。方程式は \S\ref{sec:mnu} で導く。
+
+\section{方程式の一覧}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+変数 & 式 & コード \\
+\midrule
+$\Phi,\ \Psi$ & \eqref{eq:G1}, \eqref{eq:G2} & \code{\_Phi\_prime}, \code{\_Psi} \\
+$\Theta_\ell$（$\ell_{\max}=8$） & \eqref{eq:P1}--\eqref{eq:P4} & \code{\_rhs\_full} \\
+$\ThP_\ell$（$\ell_{\max}=8$） & \eqref{eq:Pol0}, \eqref{eq:Poll} & 同上 \\
+$\cN_\ell$（$\ell_{\max}^\nu=10$） & \eqref{eq:N} & 同上 \\
+$\delta_c,v_c$ & \eqref{eq:M12} & 同上 \\
+$\delta_b,v_b$ & \eqref{eq:M34} & 同上 \\
+$\cN_\ell(x_q)$（$\sum m_\nu>0$ のとき） & \eqref{eq:mnu_hier} & \code{\_massive\_rhs} \\
+\bottomrule
+\end{tabular}
+\end{center}
+質量のないニュートリノの場合、変数は 34 個である。どの式も変数について線形なので、全体は $\mathbf y'=\mathbf A(x;k)\,\mathbf y$ と書ける。
+この形を数値計算で使う（第\ref{ch:numerics}章）。
 
 \paragraph{まとめ}
-$df/d\lambda=C[f]$ から光子階層\eqref{eq:P1}--\eqref{eq:P3}、CDM・バリオン流体、
-ニュートリノ階層を導いた。$R$ と $R_s$ の逆数関係を明示した。これらが
-\texttt{cmbcore} の状態ベクトルの発展則そのものである。
+測地線から重力の効果 \eqref{eq:dpdeta} を、散乱の幾何から衝突項 \eqref{eq:collision} を導き、
+多重極展開で常微分方程式の組に直した。次章では、この組の初期値を決める。
 
 \paragraph{演習}
-(1) P2 の Doppler 項 $\tfrac13 v_b$ をブースト1次から導け。
-(2) 運動量保存から M4 の $\tau'R(3\Theta_1+v_b)$ の符号・係数を確認せよ。
-(3) NB3 で $\Theta_\ell$ の階層が高次へエネルギーを運ぶ様子を見よ。
+\begin{enumerate}
+\item \eqref{eq:streaming} を $\ell=1$ で具体的に確かめよ。
+\item 衝突項だけを考えたとき、$\bar\rho_bv_b-4\bar\rho_\gamma\Theta_1$ が保存することを \eqref{eq:P2} と \eqref{eq:M34} から示せ。
+\item NB3 で光子の打ち切りを $\ell_{\max}=4$ に下げ、$\Theta_0$ が再結合の前と後でどれだけ変わるか調べよ。差が後で大きいのはなぜか。
+\item 等方散乱（重み 1）だったとすると、\eqref{eq:P3} の $\frac1{10}\Pi$ はどうなるか。
+\end{enumerate}

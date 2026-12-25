@@ -193,3 +193,32 @@ def test_matter_growth(setup):
     solver, _, _, _ = setup
     res = solver.solve(0.05 / const.Mpc)
     assert abs(res["delta_c"](0.0)) > 100 * abs(res["delta_c"](-15))
+
+
+def test_massive_neutrinos_reduce_to_massless(setup):
+    """A 1e-5 eV species, evolved momentum by momentum, acts as a massless one."""
+    solver, _, _, _ = setup
+    p = Params(Sigma_mnu=1e-5)
+    bg = BackgroundCosmology(p)
+    light = PerturbationSolver(bg, Recombination(bg, p), p)
+    k = 0.05 / const.Mpc
+    x = np.linspace(-17, 0, 300)
+    a, b = solver.solve(k), light.solve(k)
+    for name in ("Theta0", "Phi", "delta_c"):
+        ref = a[name](x)
+        assert np.abs(b[name](x) - ref).max() < 1e-4 * np.abs(ref).max()
+
+
+def test_massive_matrix_form_matches_reference():
+    """The linear-system RHS and Jacobian agree with the written-out equations."""
+    p = Params(Sigma_mnu=0.3)
+    bg = BackgroundCosmology(p)
+    solver = PerturbationSolver(bg, Recombination(bg, p), p)
+    k = 0.05 / const.Mpc
+    rhs, jac = solver._full_system(k)
+    y = np.random.default_rng(1).standard_normal(solver._idx()["n_full"])
+    for x in (-15.0, -7.0, -1.0):
+        ref = solver._rhs_full(x, y, k)
+        scale = np.abs(ref).max()
+        assert np.abs(rhs(x, y) - ref).max() < 1e-9 * scale
+        assert np.abs(jac(x, y) @ y - ref).max() < 1e-9 * scale

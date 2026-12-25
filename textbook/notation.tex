@@ -1,0 +1,49 @@
+% AUTO-GENERATED from textbook/notation.yaml by scripts/make_notation.py.
+\noindent
+添字 0 は今日、$*$ は最終散乱の時刻の値を表す。$'$ は $x=\ln a$ による微分、$\dot{}$ は共形時間 $\eta$ による微分である
+（第\ref{ch:background}・\ref{ch:thermal}章の $\dot a,\dot\rho$ だけは宇宙時間 $t$ による微分）。Fourier 変換は $\e^{+\iu\vk\cdot\vx}$。
+\begin{center}
+\small
+\begin{longtable}{lp{0.40\linewidth}lll}
+\toprule
+記号 & 意味 & 単位 & コード & 定義 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{5}{l}{\textbf{背景}} \\
+$a,\ x=\ln a$ & スケール因子（今日 1）と独立変数 & -- & \code{x} & \eqref{eq:flrw} \\
+$\Hc=aH$ & 共形ハッブル率 & 1/s & \code{bg.Hp} & \eqref{eq:Hp} \\
+$\Hh=\Hc/c$ & $(\dd a/\dd\eta)/a$ & 1/m & -- & \S\ref{sec:tc_expansion} \\
+$\eta$ & 共形時間（$\dd\eta=c\,\dd t/a$、長さ） & m & \code{bg.eta} & \eqref{eq:eta} \\
+$\chi=\eta_0-\eta$ & 共動距離 & m & \code{bg.comoving_distance} & \eqref{eq:chi} \\
+$\Omega_{i0}$ & 今日の密度パラメータ（$i=\gamma,\nu,b,c,m,r,\Lambda,k$） & -- & \code{Params} & \eqref{eq:friedmann} \\
+$f_\nu$ & $\Omega_{\nu0}/(\Omega_{\gamma0}+\Omega_{\nu0})$。\S\ref{sec:mnu} だけは $\Omega_{\nu0}/\Omega_{m0}$ & -- & \code{p.f_nu} & \eqref{eq:sh_phi} \\
+\multicolumn{5}{l}{\textbf{熱史}} \\
+$X_e$ & 自由電子の割合 $n_e/n_{\rm H}$ & -- & \code{rec.Xe} & \eqref{eq:saha} \\
+$\tau,\ \tau'$ & トムソン散乱の光学的厚みと $\dd\tau/\dd x<0$ & -- & \code{rec.tau, rec.dtau} & \eqref{eq:tau} \\
+$\gvis=-\tau'\e^{-\tau}$ & 可視度関数 & -- & \code{rec.g_tilde} & \eqref{eq:gtilde} \\
+$\Rs$ & バリオン・光子比 $3\rho_b/4\rho_\gamma$ & -- & \code{rec._Rs} & \eqref{eq:cs} \\
+$c_s,\ r_s$ & 音速と音地平線（第\ref{ch:acoustic}章以降の $c_s$ は光速単位） & m/s, m & \code{rec.r_s} & \eqref{eq:rs} \\
+$x_*,\ z_*$ & 最終散乱の時刻（$\tau=1$） & -- & \code{rec.x_star} & \eqref{eq:tau} \\
+\multicolumn{5}{l}{\textbf{摂動}} \\
+$\Psi,\ \Phi$ & Newtonian ゲージの計量摂動（時間成分、空間成分） & -- & \code{Psi, Phi} & \eqref{eq:metric} \\
+$\delta_c,\ \delta_b$ & CDM とバリオンの密度コントラスト & -- & \code{delta_c, delta_b} & \eqref{eq:M12} \\
+$v_c,\ v_b$ & 速度（光速単位、$\boldsymbol\beta=\iu\hk v$） & -- & \code{v_c, v_b} & \eqref{eq:vdef} \\
+$\Theta_\ell$ & 光子の温度の多重極 & -- & \code{Theta0, Theta1, ...} & \eqref{eq:multipole} \\
+$\ThP_\ell$ & 偏光の多重極 & -- & \code{ThetaP0, ...} & \eqref{eq:Pol0} \\
+$\cN_\ell$ & ニュートリノの多重極 & -- & \code{N0, N1, ...} & \eqref{eq:N} \\
+$\Pi$ & 散乱の源になる四重極 $\Theta_2+\ThP_0+\ThP_2$ & -- & \code{Pi} & \eqref{eq:collision} \\
+$R$ & バリオンの結合係数 $1/\Rs$ & -- & \code{_R_coupling} & \eqref{eq:Rcoupling} \\
+$\mu$ & $\hk\cdot\hp$（$\hp$ は光子の進む向き） & -- & -- & \eqref{eq:multipole} \\
+\multicolumn{5}{l}{\textbf{スペクトル}} \\
+$\cR$ & 共動曲率ゆらぎ & -- & \code{_R_ini} & \eqref{eq:R} \\
+$\cP_\cR=A_s(k/k_{\rm p})^{n_s-1}$ & 原始スペクトル（$k_{\rm p}=0.05\Mpci$） & -- & \code{ps.P_R} & \eqref{eq:PR} \\
+$\tilde S$ & 視線積分の源 & -- & \code{ps._source} & \eqref{eq:source} \\
+$C_\ell,\ \mathcal D_\ell$ & 角度パワースペクトルと $\ell(\ell+1)C_\ell/2\pi$ & --, $\mu$K$^2$ & \code{cls, dls} & \eqref{eq:cl} \\
+$\theta_*=r_s/\chi_*$ & 音地平線の見込み角 & rad & \code{analytic.theta_star} & \eqref{eq:theta_star} \\
+$\ell_A=\pi/\theta_*$ & 音響スケールの多重極 & -- & \code{analytic.acoustic_scale} & \eqref{eq:peak_pos} \\
+$\phi_m$ & 山の位置のずれ & -- & \code{analytic.peak_shifts} & \eqref{eq:doran} \\
+$k_D,\ \ell_D$ & Silk 減衰の波数と $k_D\chi_*$ & 1/m, -- & \code{analytic.damping_wavenumber} & \eqref{eq:kD} \\
+\end{longtable}
+\end{center}

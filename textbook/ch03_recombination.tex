@@ -1,176 +1,243 @@
 % 第3章 再結合とCMBの誕生
-\section{再結合とCMBの誕生}
-\label{ch:ch03_recombination}
+\chapter{再結合とCMBの誕生}
+\label{ch:recombination}
 
-\paragraph{この章で導くこと（入力→出力）}
-平衡統計力学（入力）から電離度 $X_e(a)$ を Saha 方程式で求め、平衡が破れる領域で
-Peebles の速度方程式（出力 S3.1, S3.2）に切り替える。これを用いて光学的厚み
-$\tau(\eta)$ と可視度関数 $\tilde g(\eta)$ を定義し（出力 S3.3）、最終散乱面を
-「散乱確率分布のピーク」として数式で確立する。本章で本書の縦糸 $\tau,\tilde g$ が
-完成し、第\ref{ch:ch10_los}章の視線積分の重みになる。
+\paragraph{この章の入力と出力}
+入力は背景の膨張 $H(x)$ と平衡統計力学である。出力は、自由電子の割合 $X_e(x)$、光学的厚み $\tau(x)$、
+可視度関数 $\gvis(x)$、音地平線 $r_s(x)$ の4つ。光子が最後に散乱された時刻の確率分布 $\gvis$ が、
+第\ref{ch:los}章で視線積分の重みになる。
 
-\subsection{水素再結合の素過程}
-$T\sim 0.3$~eV まで冷えると陽子と電子が結合して中性水素を作る。基底状態への直接
-再結合は $13.6$~eV のイオン化光子を放出し、それが別の原子を再電離するため正味の
-再結合に寄与しない。実効的な再結合は (i) $2s\to1s$ の二光子崩壊
-（$\Lambda_{2s\to1s}=8.227~\mathrm{s^{-1}}$）と (ii) Ly$\alpha$ 光子の宇宙膨張に
-よる赤方偏移脱出、の二経路で進む。この二経路が Peebles 係数 $C_r$（\S3.3）に入る。
+\section{水素再結合の素過程}
+\index{さいけつこう@再結合}
+温度が下がると、陽子と電子が結合して中性水素になる。ただし、基底状態へ直接落ちる再結合は役に立たない。
+そのとき出る $13.6$~eV 以上の光子が、すぐ隣の水素を電離するからである。
+実際には、まず励起状態（主に $n=2$）へ捕まり、そこから基底状態へ落ちる。
+\begin{itemize}
+\item $2p\to1s$: Ly$\alpha$ 光子（$10.2$~eV）を出す。この光子は共鳴線なので、別の水素にすぐ吸収されて
+$n=2$ へ戻す。膨張による赤方偏移で共鳴線から外れた分だけが、正味の再結合になる。
+\item $2s\to1s$: 1光子では禁止されていて、光子を2個出す。率は $\Lambda_{2s\to1s}=8.227\ \mathrm{s^{-1}}$ と遅いが、
+2個の光子はどちらも水素を励起できないので、必ず正味の再結合になる。
+\end{itemize}
+この2つの細い出口が、再結合の速さを決める。
 
-\subsection{Saha 方程式（導出契約 S3.1）}
-化学平衡 $e^-+p\leftrightarrow H+\gamma$ では化学ポテンシャルが
-$\mu_e+\mu_p=\mu_H$（光子は $\mu_\gamma=0$）を満たす。非相対論的な熱平衡数密度は
+\section{Sahaの式}
+\contract{S3.1}
+まず、反応 $e^-+p\leftrightarrow\mathrm H+\gamma$ が平衡にあるとして $X_e$ を求める。光子の化学ポテンシャルは 0 なので
+$\mu_e+\mu_p=\mu_{\rm H}$ である。3つの粒子に \eqref{eq:n_nr} を使い、$n_en_p/n_{\rm H}$ を作ると、$\mu$ は打ち消し合い、
+静止質量の差は束縛エネルギー $\epsilon_0=(m_e+m_p-m_{\rm H})c^2=13.606$~eV になる。
 \begin{equation}
-  n_i=g_i\left(\frac{m_ik_BT_b}{2\pi\hbar^2}\right)^{3/2}
-  \exp\!\frac{\mu_i-m_ic^2}{k_BT_b},
-  \label{eq:ni}
+  \frac{n_en_p}{n_{\rm H}}=\frac{g_eg_p}{g_{\rm H}}
+  \left(\frac{m_em_p}{m_{\rm H}}\frac{\kB T_b}{2\pi\hbar^2}\right)^{3/2}\e^{-\epsilon_0/\kB T_b}.
 \end{equation}
-である（$g_i$ は内部自由度）。$n_e n_p/n_H$ を作ると指数部の化学ポテンシャルは
-$\mu_e+\mu_p-\mu_H=0$ で消え、質量部は $m_e+m_p-m_H=\epsilon_0/c^2$（結合エネルギー
-$\epsilon_0=13.606$~eV）を残すので
+スピンの自由度は $g_e=g_p=2$、$g_{\rm H}=4$ なので比は 1、また $m_p\simeq m_{\rm H}$ である。
+電離度を $X_e\equiv n_e/n_b$ と定める。ヘリウムを無視すると（$Y_p=0$）、電荷の中性 $n_e=n_p$ と
+バリオン数 $n_b=n_p+n_{\rm H}$ から $n_en_p/n_{\rm H}=n_bX_e^2/(1-X_e)$ となり、\textbf{Sahaの式}
+\index{Sahaのしき@Sahaの式}
 \begin{equation}
-  \frac{n_en_p}{n_H}=\frac{g_eg_p}{g_H}
-  \left(\frac{m_em_p}{m_H}\frac{k_BT_b}{2\pi\hbar^2}\right)^{3/2}
-  e^{-\epsilon_0/k_BT_b}.
-  \label{eq:saha_raw}
-\end{equation}
-ここで $g_e=g_p=2,\ g_H=4$ で $g_eg_p/g_H=1$、また $m_p\simeq m_H$ ゆえ
-$m_em_p/m_H\simeq m_e$。電荷中性 $n_e=n_p$ と全水素 $n_H^{\rm tot}=n_p+n_H$
-（$=n_b$, $Y_p=0$）を使い電離度 $X_e\equiv n_e/n_b$ を定義すると、$n_e=X_en_b$、
-$n_p=X_en_b$、$n_H=(1-X_e)n_b$ なので $n_en_p/n_H=X_e^2 n_b/(1-X_e)$。これを
-\eqref{eq:saha_raw} に入れて整理すると
-\begin{equation}
-  \frac{X_e^2}{1-X_e}=\frac{1}{n_b}\left(\frac{m_ek_BT_b}{2\pi\hbar^2}\right)^{3/2}
-  e^{-\epsilon_0/k_BT_b}\equiv y,
+  \frac{X_e^2}{1-X_e}=\frac{1}{n_b}\left(\frac{m_e\kB T_b}{2\pi\hbar^2}\right)^{3/2}\e^{-\epsilon_0/\kB T_b}\equiv y,
+  \qquad
+  n_b=\frac{\Omega_{b0}\rho_{\rm cr,0}}{m_{\rm H}}a^{-3}
   \label{eq:saha}
 \end{equation}
-を得る。バリオン（=水素）数密度は背景から
-$n_b=n_H^{\rm tot}=\dfrac{3H_0^2\Omega_{b0}}{8\pi G\,m_H}a^{-3}$（$Y_p=0$）。
+を得る。
+
+\subsection{なぜ $13.6$ eV よりずっと冷えるまで待つのか}
+光子の数密度は \eqref{eq:bose_int} から $n_\gamma=(2\zeta(3)/\pi^2)(\kB T/\hbar c)^3$ である。
+バリオンと光子の比を $\eta_b\equiv n_b/n_\gamma$ とすると、
+\begin{equation}
+  \eta_b=\val{eta-b},\qquad
+  y=\frac{\sqrt\pi}{4\sqrt2\,\zeta(3)}\,\frac{1}{\eta_b}\left(\frac{m_ec^2}{\kB T}\right)^{3/2}\e^{-\epsilon_0/\kB T} .
+\end{equation}
+$X_e=1/2$ となるのは $y=1/2$ のときである。$1/\eta_b\sim10^9$ と $(m_ec^2/\kB T)^{3/2}\sim10^9$ がどちらも大きいので、
+指数因子は $\e^{-\epsilon_0/\kB T}\sim10^{-18}$ まで小さくならなければならない。つまり
+\begin{equation}
+  \frac{\epsilon_0}{\kB T}\simeq\ln10^{18}\simeq41,\qquad \kB T\simeq\frac{13.6\ \mathrm{eV}}{41}\simeq0.33\ \mathrm{eV}.
+\end{equation}
+光子がバリオンより圧倒的に多いため、プランク分布の高エネルギーの裾だけで水素を電離し続けられる。
 
 \begin{numreality}
-式\eqref{eq:saha} は2次方程式 $X_e^2+yX_e-y=0$ で、正根は $X_e=\tfrac{-y+\sqrt{y^2+4y}}{2}$。
-$y\gg1$ で $1-X_e$ の桁落ちが起きるため、\texttt{cmbcore.recombination.\_saha\_Xe} は
-等価な安定形 $X_e=2/(1+\sqrt{1+4/y})$ で解く。$T_b=T_\gamma=T_{\rm CMB}/a$ を用いる。
+\eqref{eq:saha} は2次方程式 $X_e^2+yX_e-y=0$ である。解の公式 $X_e=(-y+\sqrt{y^2+4y})/2$ は、$y\gg1$ のとき
+大きな数の引き算になって桁を失う。分子を有理化した
+\begin{equation}
+  X_e=\frac{2}{1+\sqrt{1+4/y}}
+\end{equation}
+を使う（\code{recombination.\_saha\_Xe}）。温度は $T_b=T_\gamma=T_{\rm CMB}/a$ とする。
 \end{numreality}
 
-\subsection{Peebles 方程式（導出契約 S3.2）}
-Saha は\emph{平衡}を仮定するが、再結合率が膨張率に追いつかなくなると平衡が破れる
-（$X_e\lesssim0.99$）。三準位原子（連続・$n=2$・基底）で実効再結合を扱うと、電離度は
-速度方程式
+\section{Peeblesの方程式}
+\contract{S3.2}
+平衡が保たれるのは、反応が膨張より速い間だけである。$n=2$ から基底状態へ落ちる出口が細いため、水素の再結合は
+$X_e\simeq0.99$ のころから平衡に遅れる。連続状態、$n=2$、$n=1$ の3準位で速度を追うと
+（導出は付録\ref{app:peebles}）、\textbf{Peeblesの方程式}\index{Peeblesのほうていしき@Peeblesの方程式}
 \begin{equation}
-  \frac{dX_e}{dx}=\frac{C_r(T_b)}{H}\Big[\beta(T_b)(1-X_e)-n_H\alpha^{(2)}(T_b)X_e^2\Big]
+  \frac{\dd X_e}{\dd x}=\frac{C_r(T_b)}{H}\Big[\beta(T_b)(1-X_e)-n_{\rm H}\,\alpha^{(2)}(T_b)\,X_e^2\Big]
   \label{eq:peebles}
 \end{equation}
-に従う（$x=\ln a$、$dt=dx/H$ で時間微分を $x$ 微分に直した）。右辺第2項
-$n_H\alpha^{(2)}X_e^2$ は再結合（$\propto n_en_p$）、第1項 $\beta(1-X_e)$ は光イオン化で、
-両者の競合が正味の電離度変化を決める。各係数は（\texttt{cmbcore.recombination} と
-文字単位一致）
+になる。第2項は再結合で、電子と陽子の出会いの数 $\propto X_e^2$ に比例する。第1項は光による電離である。係数は
 \begin{align}
-  \alpha^{(2)}&=\frac{8}{\sqrt{3\pi}}\,\sigma_Tc\,
-    \sqrt{\frac{\epsilon_0}{k_BT_b}}\;\phi_2(T_b), &
-  \phi_2&=0.448\,\ln\!\frac{\epsilon_0}{k_BT_b}, \label{eq:alpha2}\\
-  \beta&=\alpha^{(2)}\left(\frac{m_ek_BT_b}{2\pi\hbar^2}\right)^{3/2}
-    e^{-\epsilon_0/k_BT_b}, &
-  \beta^{(2)}&=\beta\,e^{3\epsilon_0/4k_BT_b}, \label{eq:beta}
+  \alpha^{(2)}&=\frac{8}{\sqrt{3\pi}}\,\sigma_Tc\,\sqrt{\frac{\epsilon_0}{\kB T_b}}\;\phi_2(T_b),
+  &\phi_2&=0.448\,\ln\frac{\epsilon_0}{\kB T_b},\label{eq:alpha2}\\
+  \beta&=\alpha^{(2)}\left(\frac{m_e\kB T_b}{2\pi\hbar^2}\right)^{3/2}\e^{-\epsilon_0/\kB T_b},
+  &\beta^{(2)}&=\beta\,\e^{3\epsilon_0/4\kB T_b},\label{eq:beta}\\
+  \Lambda_\alpha&=\frac{H\,(3\epsilon_0)^3}{(8\pi)^2(\hbar c)^3\,n_{1s}},
+  &n_{1s}&=(1-X_e)\,n_{\rm H},\label{eq:Lalpha}\\
+  C_r&=\frac{\Lambda_{2s\to1s}+\Lambda_\alpha}{\Lambda_{2s\to1s}+\Lambda_\alpha+\beta^{(2)}} .\label{eq:Cr}
 \end{align}
-であり、$\beta$ は $\alpha^{(2)}$ に Saha 因子（式\eqref{eq:ni} 型）を掛けた詳細釣り合い
-関係、$\beta^{(2)}$ は $n=2$ からの光イオン化率（$\beta$ を基底→$n=2$ のエネルギー差
-$\tfrac34\epsilon_0$ で補正）である。律速因子 $C_r$ は「$n=2$ から基底へ実際に落ちる
-割合」で、二光子崩壊 $\Lambda_{2s\to1s}=8.227~\mathrm{s^{-1}}$ と Ly$\alpha$ 脱出
-$\Lambda_\alpha$ が光イオン化 $\beta^{(2)}$ と競合し
+それぞれの意味は次の通りである。
+\begin{description}
+\item[$\alpha^{(2)}$] $n\ge2$ への再結合係数（case B）。基底状態への直接再結合は数えない。
+\item[$\beta$] 詳細釣り合いから決まる電離率。$\dd X_e/\dd x=0$ とおくと \eqref{eq:saha} に戻るように
+決まっていることは、\eqref{eq:beta} の第1式を代入すれば分かる。
+\item[$\beta^{(2)}$] $n=2$ から光で電離される率。$n=2$ の束縛エネルギーは $\epsilon_0/4$ なので、
+$\e^{-\epsilon_0/\kB T_b}$ を $\e^{-\epsilon_0/4\kB T_b}$ に直す因子がつく。
+\item[$\Lambda_\alpha$] Ly$\alpha$ 光子が赤方偏移で共鳴線から逃げる率。基底状態の水素が多いほど遅い。
+\item[$C_r$] $n=2$ の原子が、電離される前に基底状態へ落ちる確率。
+\end{description}
+$C_r\ll1$ の間は、出口の細さが再結合を律速する。温度が下がると $\beta^{(2)}$ が指数的に減り、$C_r\to1$ となる。
+その後は電子と陽子の出会いそのものが足りなくなる。
+
+\subsection{残留電離度}
+再結合の終わりには $\beta$ が無視でき、$\dd X_e/\dd x\simeq-(n_{\rm H}\alpha^{(2)}/H)X_e^2$ である。
+$n_{\rm H}\alpha^{(2)}X_e\simeq H$ となると、膨張の間に相手に出会えず凍結する（freeze-out）。物質優勢では
+$H\propto\sqrt{\Omega_{m0}h^2}\,a^{-3/2}$ だから
 \begin{equation}
-  C_r=\frac{\Lambda_{2s\to1s}+\Lambda_\alpha}{\Lambda_{2s\to1s}+\Lambda_\alpha+\beta^{(2)}},
-  \qquad
-  \Lambda_\alpha=H\,\frac{(3\epsilon_0)^3}{(8\pi)^2(\hbar c)^3\,n_{1s}},
-  \quad n_{1s}=(1-X_e)n_H,
-  \label{eq:Cr}
+  X_e^{\rm res}\sim\frac{H}{n_{\rm H}\alpha^{(2)}}\propto\frac{\sqrt{\Omega_{m0}h^2}}{\Omega_{b0}h^2} .
+  \label{eq:freezeout}
 \end{equation}
-で与えられる。$C_r\to1$（脱出が速い）で再結合律速、$C_r\ll1$ で光イオン化が平衡を
-保つ。完全導出（Sobolev 近似）は付録D。
+
+\cmbfig{NB2_01_xe}{自由電子の割合 $X_e(z)$。実線は Saha の式から始めて Peebles の方程式へ切り替えた解、
+破線は平衡を仮定し続けた Saha の式。平衡解は $X_e$ が半分になってすぐに落ちるが、実際の再結合は遅れ、
+今日まで $X_e\simeq\val{Xe-residual}$ の電子が残る。縦線は $\tau=1$ の $z_*=\val{z-star}$ で、
+そこでは $X_e$ がすでに \val{Xe-star} まで下がっている。}
+
+\cmbfig{NB2_05_freezeout}{バリオン量を変えたときの電離度（$\Omega_{m0}h^2$ は固定）。
+バリオンが多いほど電子は相手に出会いやすく、凍結する値が下がる。残留値は \eqref{eq:freezeout} の予想通り、
+ほぼ $1/\Omega_{b0}h^2$ に比例する。}
 
 \begin{numreality}
-$\beta^{(2)}=\alpha^{(2)}(m_ek_BT_b/2\pi\hbar^2)^{3/2}e^{-\epsilon_0/4k_BT_b}$ と
-\emph{解析合成形}で実装し、$e^{-\epsilon_0/k_BT_b}$ のアンダーフローと
-$e^{3\epsilon_0/4k_BT_b}$ のオーバーフローの相殺を避ける。Saha が $X_e=0.99$ を切る点で
-\eqref{eq:peebles} に切替える。
+$\beta^{(2)}$ を \eqref{eq:beta} の通りに計算すると、アンダーフローする $\e^{-\epsilon_0/\kB T_b}$ に
+オーバーフローする $\e^{3\epsilon_0/4\kB T_b}$ を掛けることになる。\code{recombination.\_peebles\_rhs} は、
+指数をまとめた $\alpha^{(2)}(m_e\kB T_b/2\pi\hbar^2)^{3/2}\e^{-\epsilon_0/4\kB T_b}$ を使う。
+Saha の解が $X_e=0.99$ を切った点を初期値にして \eqref{eq:peebles} を積分する。
+この3準位模型の $X_e$ は、多準位を扱う計算に比べて再結合の主要部で \pct{xe-class-main}\% 以内、$z\le700$ の残留値で \pct{xe-class-z700}〜\pct{xe-class-z100}\% 大きい。
+その影響は \S\ref{sec:class} で調べる。
 \end{numreality}
 
-\subsection{光学的厚みと可視度関数（導出契約 S3.3）}
-Thomson 散乱の光学的厚みは観測者（$x=0$）からさかのぼって
+\section{光学的厚みと可視度関数}
+\contract{S3.3}
+光子が共動距離 $\dd\eta$ 進む間に散乱される確率は $n_e\sigma_Ta\,\dd\eta$ である。
+時刻 $x$ から今日までの\textbf{光学的厚み}（optical depth）\index{こうかくてきあつみ@光学的厚み}を
 \begin{equation}
-  \tau'\equiv\frac{d\tau}{dx}=-\frac{c\,n_e\sigma_T}{H},\quad n_e=X_en_H,\qquad
-  \tau(x)=\int_x^{0}\frac{c\,n_e\sigma_T}{H}\,dx',
+  \tau(x)=\int_\eta^{\eta_0}n_e\sigma_Ta\,\dd\eta'=\int_x^0\frac{c\,n_e\sigma_T}{H}\dd x',
+  \qquad \tau'=-\frac{c\,n_e\sigma_T}{H}<0
+  \label{eq:tau}
 \end{equation}
-可視度関数は $\tilde g(x)\equiv-\tau'e^{-\tau}$ で定義される。$\tilde g$ は
-「光子が最後に散乱された時刻の確率密度」であり、規格化
+とする（$a\,\dd\eta=c\,\dd t=c\,\dd x/H$）。時刻 $x$ にいた光子が、今日まで一度も散乱されない確率 $P(x)$ は、
+$P(x+\dd x)$ との関係 $P(x)=(1-|\tau'|\dd x)\,P(x+\dd x)$ から $P'=|\tau'|P$、すなわち
 \begin{equation}
-  \int_{-\infty}^{0}\tilde g\,dx=\int_0^{\infty}e^{-\tau}\,d\tau
-  =\big[-e^{-\tau}\big]_0^\infty=1,
+  P(x)=\e^{-\tau(x)} .
 \end{equation}
-を満たす（$\tau(0)=0,\ \tau(-\infty)=\infty$）。この $\tilde g$ が第\ref{ch:ch10_los}章の
-視線積分でソース関数の重みになる。
+したがって、最後の散乱が $(x,x+\dd x)$ で起こる確率は「そこで散乱され、その後は散乱されない」確率で、
+\begin{equation}
+  |\tau'|\dd x\times\e^{-\tau}\equiv\gvis(x)\,\dd x,\qquad \gvis(x)=-\tau'\e^{-\tau} .
+  \label{eq:gtilde}
+\end{equation}
+$\gvis$ を\textbf{可視度関数}（visibility function）\index{かしとかんすう@可視度関数}と呼ぶ。
+$\gvis=(\e^{-\tau})'$ なので、規格化は積分するまでもない。
+\begin{equation}
+  \int_{-\infty}^0\gvis\,\dd x=\Big[\e^{-\tau}\Big]_{-\infty}^{0}=1-0=1 .
+\end{equation}
 
-\subsection{音速と音地平線}
-再結合前の光子バリオン流体の音速は、バリオン光子比
-$R_s\equiv\dfrac{3\rho_b}{4\rho_\gamma}=\dfrac{3\Omega_{b0}}{4\Omega_{\gamma0}}\,a$ を用いて
+$\tau$ の2階微分は、\eqref{eq:tau} の $n_e\propto X_ea^{-3}$ と $H=\Hc/a$ から $\tau'\propto X_ea^{-2}/\Hc$ なので、
+対数微分して
 \begin{equation}
-  c_s=c\sqrt{\frac{1}{3(1+R_s)}}
-  \label{eq:cs}
+  \tau''=\tau'\left(\frac{X_e'}{X_e}-2-\frac{\Hc'}{\Hc}\right)
+  \label{eq:ddtau}
 \end{equation}
-（第\ref{ch:ch08_acoustic}章で導出）。共動音地平線はこれを共形時間で積分した
-\begin{equation}
-  r_s(x)=\int_0^{t}\frac{c_s\,dt'}{a}=\int_{-\infty}^{x}\frac{c_s}{\mathcal H}\,dx'
-  =\int_{-\infty}^{x}\sqrt{\frac{1}{3(1+R_s)}}\,\frac{c}{\mathcal H}\,dx',
-  \label{eq:rs}
-\end{equation}
-であり（\texttt{cmbcore.recombination.\_solve\_sound\_horizon}）、最終散乱面での値
-$r_s(x_*)\approx144$~Mpc が音響ピークの角度スケール $\theta_*=r_s(x_*)/\chi(x_*)$ を
-決める（第\ref{ch:ch11_cl}, \ref{ch:ch12_peaks}章）。
+となる。強結合の方程式（\S\ref{sec:tc}）でこの量を使う。
 
-\begin{numreality}
-\textbf{記号の注意}: ここで音速に現れる $R_s=3\rho_b/4\rho_\gamma$ は、第\ref{ch:ch06_boltzmann}章の
-バリオン方程式の結合係数 $R=4\Omega_{\gamma0}/(3\Omega_{b0})e^{-x}=1/R_s$ と\emph{逆数}。
-コードでは \texttt{Rs\_baryon\_photon} と \texttt{R\_coupling} で区別する。
-\end{numreality}
+\cmbfig{NB2_02_tau}{光学的厚み $\tau$ とその微分。再結合の前は $\tau\gg1$ で、光子は次々に散乱される。
+$X_e$ が落ちると $\tau$ は1桁の膨張もしないうちに何桁も下がり、$\tau=1$ を切ったところ（縦線）で宇宙は透明になる。
+$|\tau'|$ と $|\tau''|$ は摂動の方程式の係数になる。}
 
-\subsection{数値結果}
-\texttt{cmbcore} の fiducial 計算では、Saha と Peebles は $X_e\sim0.9$ までほぼ一致し、
-その後 Peebles 解が緩やかな freeze-out を与える。$\tau(x_*)=1$ で定義する最終散乱は
+\cmbfig[0.98]{NB2_03_visibility}{可視度関数 $\gvis$。左は $x$ の関数、右は赤方偏移で見た再結合の付近。
+最大は $z=\val{z-visibility-peak}$ にあり、$\tau=1$ の $z_*$ とほぼ一致する。色をつけた範囲が半値全幅
+\val{FWHM-z} で、ガウス関数とみなした標準偏差は \val{delta-z-visibility} である。文献の「最終散乱面の厚み
+$\Delta z\simeq80$」は標準偏差のほうを指す。}
+
+最終散乱の時刻 $x_*$ を $\tau(x_*)=1$ で定義すると、
 \begin{equation}
-  z_*\approx 1082,\qquad \tilde g\ \text{の半値幅}\ \Delta z\approx 80,
+  z_*=\val{z-star},\qquad \sigma_z=\val{delta-z-visibility},\qquad T_*=\val{T-star-K}\ \mathrm K .
 \end{equation}
-であり（図 F2.1--F2.3）、最終散乱が有限の「厚み」を持つことが第\ref{ch:ch09_damping}章の
-拡散減衰と第\ref{ch:ch10_los}章の積分のぼかしに効く。
 
 \begin{intuition}
-$\tilde g$ が鋭いピークを持つので、CMB は実質的に「ひとつの面（最終散乱面）」の
-スナップショットとみなせる。だが幅 $\Delta z\approx80$ のぼかしがあるため、面より
-小さい角度スケール（高 $\ell$）の情報は平均化されて失われる。
+$\gvis$ は鋭い山を1つだけ持つ。私たちが見る CMB の光は、ほぼ同じ時刻、ほぼ同じ距離から来ていて、
+球殻の内側の写真のように見える。これを\textbf{最終散乱面}（last scattering surface）
+\index{さいしゆうさんらんめん@最終散乱面}と呼ぶ。ただし球殻には厚みがある。
+厚みより短い波長のゆらぎは、視線方向に平均されて薄まる（第\ref{ch:damping}章）。
 \end{intuition}
 
-\subsection{再電離の予告と平均自由行程}
-$z_{\rm re}\sim8$ で銀河・クェーサーが宇宙を再電離し $X_e\to1$ に戻る。これは
-$\tau$ に $\tau_{\rm re}\approx0.05$ を上乗せし、第\ref{ch:ch13_params}章で扱う
-$e^{-2\tau}$ 抑制を生む（\texttt{cmbcore} の tanh 再電離フックで再現）。再結合後は
-$n_e$ が激減し光子平均自由行程 $\lambda_{\rm mfp}=1/(n_e\sigma_T a)$ が発散的に伸びる。
-これが「脱結合」＝光子が自由伝播を始める瞬間の定義である。
+\section{平均自由行程と脱結合}
+光子が散乱されずに進む固有距離は $\lambda_{\rm mfp}=1/(n_e\sigma_T)$ で、ハッブル距離 $c/H$ との比は
+\begin{equation}
+  \frac{\lambda_{\rm mfp}}{c/H}=\frac{H}{c\,n_e\sigma_T}=\frac{1}{|\tau'|} .
+\end{equation}
+この比が 1 を超えると、光子は宇宙が膨張する間に一度も散乱されない。これが光子の脱結合である。
 
-\begin{figure}[ht]\centering
-  \includegraphics[width=0.49\linewidth]{recomb_Xe.png}\hfill
-  \includegraphics[width=0.49\linewidth]{recomb_visibility.png}
-  \caption{左: 電離度 $X_e(z)$（Saha 単独 vs Saha+Peebles、\texttt{cmbcore}, NB2）。
-  右: 光学的厚み $\tau$ と可視度関数 $\tilde g(x)$。$\tilde g$ のピークが最終散乱面
-  ($z_*\approx1082$) を、その幅 $\Delta z\approx80$ が散乱面の厚みを与える。}
-  \label{fig:recomb}
-\end{figure}
+\cmbfig{NB2_04_mfp}{光子の平均自由行程とハッブル距離の比 $1/|\tau'|$。再結合の前は比が小さく、光子はその場に閉じ込められている。
+$x_*$ の付近で比が一気に 1 を超え、以後の光子はほとんど散乱されずに直進する。}
 
-\paragraph{まとめ・チェックリスト}
+\section{音速と音地平線}
+再結合前の光子とバリオンは1つの流体として動く。その音速は、第\ref{ch:acoustic}章で導くように
+\begin{equation}
+  c_s=\frac{c}{\sqrt{3(1+\Rs)}},\qquad
+  \Rs\equiv\frac{3\rho_b}{4\rho_\gamma}=\frac{3\Omega_{b0}}{4\Omega_{\gamma0}}\,a
+  \label{eq:cs}
+\end{equation}
+である。$\Rs$ を\textbf{バリオン・光子比}（baryon loading）\index{はりおんこうしひ@バリオン・光子比}と呼び、
+$x_*$ では $\Rs=\val{R-s-star}$、$c_s=\val{c-s-star-over-c}\,c$ になる。
+宇宙の始まりから音が進んだ共動距離が\textbf{音地平線}（sound horizon）\index{おんちへいせん@音地平線}
+\begin{equation}
+  r_s(x)=\int_0^t\frac{c_s\,\dd t'}{a}=\int_{-\infty}^x\frac{1}{\sqrt{3(1+\Rs)}}\frac{c}{\Hc}\,\dd x'
+  \label{eq:rs}
+\end{equation}
+で、$r_s(x_*)=\val{r-s-star-Mpc}\Mpc$ である。これが CMB の山の間隔を決める物差しになる。
+
+\begin{numreality}
+音地平線の積分（\code{recombination.\_solve\_sound\_horizon}）は表の始まり $x=-12$ から行う。
+それ以前に音が進んだ距離は 0 ではなく、$\Rs\ll1$ なので $r_s=\eta/\sqrt{3(1+\Rs)}$ とみなして初期値に入れる。
+これを忘れると $r_s(x_*)$ が $\val{rs-start-Mpc}\Mpc$（\pct{rs-start-fraction}\%）短くなり、山の位置の予言がそのままずれる。
+
+ここでの $\Rs$ と、第\ref{ch:boltzmann}章のバリオンの式に出る結合係数 $R=4\Omega_{\gamma0}/(3\Omega_{b0}a)$ は
+\emph{逆数}の関係にある。コードでは \code{\_Rs} と \code{\_R\_coupling} と名前を分けている。
+\end{numreality}
+
+\section{再電離の予告}
+\label{sec:reion_preview}
+$z_{\rm re}\sim7$〜$8$ になると、最初の星や銀河の紫外線が水素を再び電離する。
+\code{cmbcore} は、Peebles の解に
+\begin{equation}
+  X_e^{\rm re}(z)=\frac12\left[1+\tanh\frac{(1+z_{\rm re})^{3/2}-(1+z)^{3/2}}{\Delta_y}\right],\qquad
+  \Delta_y=(1+z_{\rm re})^{3/2}-(1+z_{\rm re}-\Delta z)^{3/2}
+  \label{eq:tanh}
+\end{equation}
+（$\Delta z=0.5$）を足して表す。電子の密度は再結合期より $10^6$ 倍も薄いので、光学的厚みは 0.05 程度にとどまる。
+それでも $\gvis$ には第2の小さな山ができ、$C_\ell$ を $\e^{-2\tau}$ 倍にする（第\ref{ch:params}章）。
+
+\cmbfig{NB2_06_reionization}{$z_{\rm re}=8$ の再電離を入れた可視度関数（縦軸は対数）。右の低い山が再電離による
+2度目の散乱で、その面積 $1-\e^{-\tau}$ は、今日届く光子のうち再電離期に散乱されたものの割合である。}
+
+\paragraph{まとめ}
 \begin{itemize}
-  \item Saha\eqref{eq:saha} → Peebles\eqref{eq:peebles} の切替で $X_e(x)$ を得た。
-  \item $\tau,\tilde g$ を定義し $\int\tilde g\,dx=1$ を示した。
-  \item 数値: $z_*\approx1082$, $\Delta z\approx80$（\texttt{values.json} 由来）。
+\item Saha の式 \eqref{eq:saha} から Peebles の方程式 \eqref{eq:peebles} へ切り替えて $X_e(x)$ を得た。
+\item $\tau$ と $\gvis$ を定義し、$\gvis$ が最後の散乱の確率密度であることを示した。
+\item $z_*=\val{z-star}$、$r_s(x_*)=\val{r-s-star-Mpc}\Mpc$ を得た。
 \end{itemize}
 
 \paragraph{演習}
-(1) Saha 式から $z_*$ の $\Omega_bh^2$ 依存を概算せよ。
-(2) $\int\tilde g\,dx=1$ を境界条件から示せ。
-(3) NB2 で $\Omega_b$ を変え freeze-out 電離度 $X_e(\text{今})$ の依存を調べよ。
+\begin{enumerate}
+\item $2s\to1s$ の2光子崩壊がなかったとすると、再結合は早まるか遅れるか。\eqref{eq:Cr} から予想し、NB2 で確かめよ。
+\item $T_b$ を一律に 5\% 高く見積もると、$z_*$ は何\%動くか。\eqref{eq:saha} の指数の形から予想せよ。
+\item \eqref{eq:freezeout} の $\Omega_{m0}h^2$ 依存を、NB2 で $\Omega_{b0}h^2$ を固定して確かめよ。
+\item バリオンを 2 倍にすると、$y$ の式から再結合の温度はどれだけ変わるか。対数の範囲で答えよ。
+\end{enumerate}

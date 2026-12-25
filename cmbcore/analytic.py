@@ -100,6 +100,25 @@ def spectrum_peaks(ells, Dl, lmin: int = 120, lmax: int | None = None):
     return fine[idx], D[idx]
 
 
+#: Names of the entries returned by :func:`spectrum_features`.
+FEATURES = ("l1", "H1", "H2/H1", "H3/H1", "D1400/H1")
+
+
+def spectrum_features(ells, Dl) -> np.ndarray:
+    """The five numbers in :data:`FEATURES` that chapter 13 tracks.
+
+    First-peak position (parabola through the top, so better than one unit in
+    ell) and height, relative heights of peaks 2 and 3, and the damping tail at
+    ell = 1400 relative to the first peak.
+    """
+    L = np.arange(2, int(ells[-1]) + 1)
+    D = CubicSpline(ells, Dl)(L)
+    lp, h = spectrum_peaks(L, D)
+    a, b, c = D[lp[0] - 3:lp[0]]                      # l1 - 1, l1, l1 + 1
+    l1 = lp[0] + 0.5 * (a - c) / (a - 2.0 * b + c)
+    return np.array([l1, h[0], h[1] / h[0], h[2] / h[0], D[1398] / h[0]])
+
+
 def visibility_width(rec: Recombination) -> float:
     """Gaussian-equivalent width :math:`\\Delta z={\\rm FWHM}/2.355` of g(z).
 
