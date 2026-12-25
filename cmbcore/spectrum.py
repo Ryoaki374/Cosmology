@@ -267,8 +267,9 @@ class PowerSpectrum:
         init_args = (self.p, self.solver.lmax, self.solver.lmax_nu, x_los)
         with Pool(processes=nproc, initializer=_init_worker,
                   initargs=init_args) as pool:
-            results = pool.map(_source_one_k, list(ks_si),
-                               chunksize=max(1, nk // (nproc * 4)))
+            # High-k modes cost several times more than low-k ones, so hand the
+            # modes out one at a time to keep the workers evenly loaded.
+            results = pool.map(_source_one_k, list(ks_si), chunksize=1)
         return ks_si, x_los, np.array(results)
 
     def sources_TE(self, ks_si, x_los=None, verbose=False, nproc=None):
@@ -297,8 +298,7 @@ class PowerSpectrum:
         init_args = (self.p, self.solver.lmax, self.solver.lmax_nu, x_los)
         with Pool(processes=nproc, initializer=_init_worker,
                   initargs=init_args) as pool:
-            res = pool.map(_sources_TE_one_k, list(ks_si),
-                           chunksize=max(1, nk // (nproc * 4)))
+            res = pool.map(_sources_TE_one_k, list(ks_si), chunksize=1)
         res = np.array(res)  # (nk, 2, n_x)
         return ks_si, x_los, res[:, 0, :], res[:, 1, :]
 
@@ -318,9 +318,15 @@ class PowerSpectrum:
         """
         ells = np.asarray(ells)
         eta0 = self.bg.eta0
-        chi = eta0 - self.bg.eta(x_los)          # comoving distance [m]
         if k_fine is None:
             k_fine = self._fine_k_grid(ks_si)
+        # Long before recombination the source vanishes like e^{-tau}; dropping
+        # the leading points where it is below 1e-12 of its maximum changes
+        # nothing and saves about a third of the work.
+        amp = np.abs(S).max(axis=0)
+        first = max(int(np.argmax(amp > 1e-12 * amp.max())) - 1, 0)
+        x_los, S = x_los[first:], S[:, first:]
+        chi = eta0 - self.bg.eta(x_los)          # comoving distance [m]
 
         # Spline the (smooth-in-k) source onto the fine grid, in ln k.
         lnk = np.log(ks_si)

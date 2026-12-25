@@ -126,8 +126,9 @@ class Recombination:
         return (1.0 + f_He) / 2.0 * (1.0 + np.tanh(arg))
 
     def Xe(self, x):
-        """Free-electron fraction :math:`X_e(x)`."""
-        return np.exp(self.Xe_spline(np.asarray(x, dtype=float)))
+        """Free-electron fraction :math:`X_e(x)` (fully ionized before the table)."""
+        x = np.maximum(np.asarray(x, dtype=float), self.x[0])
+        return np.exp(self.Xe_spline(x))
 
     def n_e(self, x):
         """Free-electron number density [1/m^3]."""
@@ -165,8 +166,17 @@ class Recombination:
         return -const.c * self.n_e(x) * const.sigma_T / self.bg.H(x)
 
     def ddtau(self, x):
-        """:math:`\\tau''` from the spline of :math:`\\tau`."""
-        return self.tau_spline(np.asarray(x, dtype=float), 2)
+        """:math:`\\tau''=\\tau'\\,(X_e'/X_e-2-\\mathcal{H}'/\\mathcal{H})` (analytic).
+
+        Follows from :math:`\\tau'\\propto X_e a^{-3}/H=X_e a^{-2}/\\mathcal{H}`.
+        Unlike the second derivative of the :math:`\\tau` spline it stays valid
+        before the start of the recombination table, where the tight-coupling
+        equations also need it.
+        """
+        x = np.asarray(x, dtype=float)
+        dlnXe = np.where(x > self.x[0],
+                         self.Xe_spline(np.maximum(x, self.x[0]), 1), 0.0)
+        return self.dtau(x) * (dlnXe - 2.0 - self.bg.dHp(x) / self.bg.Hp(x))
 
     def g_tilde(self, x):
         """Visibility function :math:`\\tilde g(x)=-\\tau'e^{-\\tau}`."""
@@ -208,8 +218,12 @@ class Recombination:
             cs_over_c = np.sqrt(1.0 / (3.0 * (1.0 + Rs)))
             return [cs_over_c * const.c / float(self.bg.Hp(xx))]
 
+        # Sound horizon already accumulated at the first grid point: there
+        # R_s << 1 and c_s is constant, so r_s(x0) = (c_s/c) eta(x0). Starting
+        # from zero instead would lose ~1.6 Mpc (1.1% of r_s at x_*).
+        rs0 = float(self.bg.eta(x[0])) / np.sqrt(3.0 * (1.0 + self._Rs(x[0])))
         sol = solve_ivp(
-            rhs, (x[0], x[-1]), [0.0], t_eval=x,
+            rhs, (x[0], x[-1]), [rs0], t_eval=x,
             method="LSODA", rtol=1e-8, atol=1e-12,
         )
         self.rs_spline = CubicSpline(x, sol.y[0])

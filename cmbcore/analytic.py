@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from scipy.interpolate import CubicSpline
+from scipy.signal import find_peaks
+
 from . import constants as const
 from .background import BackgroundCosmology
 from .recombination import Recombination
@@ -60,3 +63,31 @@ def theta_star(bg: BackgroundCosmology, rec: Recombination) -> float:
     rs = float(rec.r_s(x_star))
     chi = float(bg.comoving_distance(x_star))
     return 100.0 * rs / chi
+
+
+def spectrum_peaks(ells, Dl, lmin: int = 120, lmax: int | None = None):
+    """Acoustic peaks ``(ell_m, D_m)`` of a sampled spectrum.
+
+    ``D_ell`` is computed on a sparse multipole list (steps of 25 at high ell)
+    and is smooth, so it is spline-interpolated to every integer ell first
+    (``03`` §4.3). Linear interpolation would return the nearest *sample*
+    instead of the peak. ``lmin`` keeps the Sachs-Wolfe/ISW rise out.
+    """
+    ells = np.asarray(ells, dtype=float)
+    fine = np.arange(lmin, int(lmax or ells[-1]))
+    D = CubicSpline(ells, Dl)(fine)
+    idx, _ = find_peaks(D, prominence=0.05 * D.max(), distance=120)
+    return fine[idx], D[idx]
+
+
+def visibility_width(rec: Recombination) -> float:
+    """Gaussian-equivalent width :math:`\\Delta z={\\rm FWHM}/2.355` of g(z).
+
+    The often quoted "width of the last-scattering surface" 80 is this standard
+    deviation; the full width at half maximum is about 195.
+    """
+    x = np.linspace(-7.8, -6.2, 40001)
+    g = rec.g_tilde(x)
+    above = x[g > 0.5 * g.max()]
+    fwhm = np.exp(-above[0]) - np.exp(-above[-1])
+    return float(fwhm / (2.0 * np.sqrt(2.0 * np.log(2.0))))

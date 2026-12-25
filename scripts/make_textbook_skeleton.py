@@ -6,6 +6,9 @@ appendices A-F from 01_textbook_spec.md: each has the chapter goal, the section
 headings, derivation-contract placeholders, and a summary/exercise stub. Prose
 and full derivations are the remaining WP5 work; the structure here lets `main.tex`
 build the complete table of contents.
+
+The chapters have since been written, so this script never overwrites an
+existing file: it only fills in files that are missing.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -144,20 +147,27 @@ APP_TMPL = """% 付録{letter} {title}（WP5 skeleton）
 """
 
 
+def _write_new(path: Path, text: str) -> None:
+    """Write ``text`` only if ``path`` does not exist (never clobber prose)."""
+    if path.exists():
+        print("kept ", path.name, "(already exists)")
+        return
+    path.write_text(text)
+    print("wrote", path.name)
+
+
 def main():
     inputs = []
     for i, (label, title, goal, secs, contracts) in enumerate(CHAPTERS, start=3):
         body = "".join(SEC_TMPL.format(title=t, label=s) for s, t in secs)
         text = CH_TMPL.format(n=i, title=title, label=label, goal=goal,
                               sections=body, contracts=contracts)
-        (TB / f"{label}.tex").write_text(text)
+        _write_new(TB / f"{label}.tex", text)
         inputs.append(label)
-        print("wrote", label)
     for fname, letter, title, desc in APPENDICES:
-        (TB / f"{fname}.tex").write_text(
-            APP_TMPL.format(letter=letter, title=title, desc=desc))
+        _write_new(TB / f"{fname}.tex",
+                   APP_TMPL.format(letter=letter, title=title, desc=desc))
         inputs.append(fname)
-        print("wrote", fname)
     print("\nadd to main.tex:")
     for label, *_ in CHAPTERS:
         print(f"\\input{{{label}}}")

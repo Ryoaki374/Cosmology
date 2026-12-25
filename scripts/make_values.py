@@ -45,6 +45,7 @@ def main(nk: int = 200) -> None:
         "theta_star_100": analytic.theta_star(bg, rec),
         "visibility_norm": rec.visibility_norm(),
         "l_acoustic": analytic.acoustic_scale(bg, rec),
+        "delta_z_visibility": analytic.visibility_width(rec),
         "k_D_star_invMpc": analytic.silk_scale(bg, rec) * const.Mpc,
     }
 
@@ -56,25 +57,13 @@ def main(nk: int = 200) -> None:
     ells, Dl = ps.dls(ks_si=ks, verbose=True)
     save_cls(OUT / "cls_fiducial.npz", ells, Dl)
 
-    # Acoustic-peak finding via linear interpolation (avoids cubic-spline
-    # overshoot between sparsely sampled high-l points), restricted to l >= 120
-    # with a prominence cut so the SW/ISW rise is not mistaken for a peak.
-    from scipy.signal import find_peaks
-    lfine = np.arange(120, int(ells[-1]))
-    Dfine = np.interp(lfine, ells, Dl)
-    idx, _ = find_peaks(Dfine, prominence=0.10 * Dfine.max(), distance=120)
-    peaks = lfine[idx]
-    sp = lambda L: float(np.interp(L, ells, Dl))
-    if len(peaks) >= 1:
-        values["l1_peak"] = int(peaks[0])
-        values["Dl_peak1_uK2"] = float(sp(peaks[0]))
-    if len(peaks) >= 2:
-        values["l2_peak"] = int(peaks[1])
-        values["l2_over_l1"] = float(peaks[1] / peaks[0])
-        values["Dl_peak2_uK2"] = float(sp(peaks[1]))
-    if len(peaks) >= 3:
-        values["l3_peak"] = int(peaks[2])
-        values["Dl_peak3_uK2"] = float(sp(peaks[2]))
+    lp, Dp = analytic.spectrum_peaks(ells, Dl)
+    for m, (l, D) in enumerate(zip(lp[:3], Dp[:3]), start=1):
+        values[f"l{m}_peak"] = int(l)
+        values[f"Dl_peak{m}_uK2"] = float(D)
+    values["l2_over_l1"] = float(lp[1] / lp[0])
+    values["H2_over_H1"] = float(Dp[1] / Dp[0])
+    values["H3_over_H1"] = float(Dp[2] / Dp[0])
 
     dump_values(OUT / "values.json", values)
     print(f"Wrote {OUT / 'values.json'}")

@@ -1,8 +1,9 @@
 """Linear perturbations / Boltzmann hierarchy (``03_numerics_spec.md`` §3).
 
-Scalar perturbations, conformal-Newtonian gauge, temperature only (no
-polarization). For each wavenumber ``k`` the system is integrated in a
-tight-coupling phase followed by the full hierarchy, from ``x_start`` to ``x=0``.
+Scalar perturbations in the conformal-Newtonian gauge, with the photon
+temperature and E-mode polarization hierarchies and massless neutrinos. For each
+wavenumber ``k`` the system is integrated in a tight-coupling phase followed by
+the full hierarchy, from ``x_start`` to ``x=0``.
 """
 
 from __future__ import annotations
@@ -36,7 +37,8 @@ class PerturbationSolver:
 
     def __init__(self, bg: BackgroundCosmology, rec: Recombination,
                  params: Params, lmax: int = 8, lmax_nu: int = 10,
-                 x_start: float = -18.0, n_x: int = 2000) -> None:
+                 x_start: float = -18.0, n_x: int = 2000,
+                 rtol: float = 1e-8, atol: float = 1e-10) -> None:
         self.bg = bg
         self.rec = rec
         self.p = params
@@ -44,6 +46,9 @@ class PerturbationSolver:
         self.lmax_nu = lmax_nu
         self.x_start = x_start
         self.n_x = n_x
+        self.rtol = rtol
+        self.atol = atol
+        self._coef_table = None  # built on first use by _coefficients()
 
     # --- variable layout -------------------------------------------------------
     # Full system state vector:
@@ -215,6 +220,153 @@ class PerturbationSolver:
         dy[i["Phi"]] = Phip
         return dy
 
+    # --- the same RHS in matrix form (used for integration) -------------------
+    # The system is linear, y' = A(x; k) y, and every x-dependence enters through
+    # the ten k-independent functions of _coefficient_functions(). Writing
+    # A = sum_j c_j(x) M_j(k) with constant matrices M_j replaces the per-term
+    # Python arithmetic of _rhs_full by one matrix product, and gives LSODA the
+    # exact Jacobian A. _rhs_full stays as the readable reference; the two are
+    # compared in tests/test_perturbations.py.
+    _N_COEF = 10
+
+    def _coefficient_functions(self, x):
+        """The ``x``-dependent coefficients c_j(x), shape ``(len(x), 10)``."""
+        Hp = self.bg.Hp(x)
+        dtau = self.rec.dtau(x)
+        cH = const.c / Hp
+        h2 = (self.p.H0 / Hp) ** 2
+        return np.stack([
+            np.ones_like(x),                # 0: constant terms
+            cH,                             # 1: c/Hp
+            cH ** 2,                        # 2: (c/Hp)^2
+            dtau,                           # 3: tau'
+            dtau * self._R_coupling(x),     # 4: tau' R
+            cH / self.bg.eta(x),            # 5: c/(Hp eta)
+            h2 * np.exp(-x),                # 6: matter source of (G1)
+            h2 * np.exp(-2.0 * x),          # 7: radiation source of (G1)
+            np.exp(-2.0 * x),               # 8: anisotropic stress in (G2)
+            cH * np.exp(-2.0 * x),          # 9: (c/Hp) times 8
+        ], axis=-1)
+
+    def _coefficients(self):
+        """Cubic-spline table of c_j(x) on a uniform grid: ``(x0, 1/dx, C)``."""
+        if self._coef_table is None:
+            xs = np.linspace(self.x_start, 0.0, 24001)
+            C = CubicSpline(xs, self._coefficient_functions(xs)).c
+            # (interval, power, j), powers in descending order.
+            C = np.ascontiguousarray(np.transpose(C, (1, 0, 2)))
+            self._coef_table = (xs[0], 1.0 / (xs[1] - xs[0]), C)
+        return self._coef_table
+
+    def _system_matrices(self, k):
+        """Constant matrices M_j(k), shape ``(10, n, n)``, of y' = sum c_j M_j y."""
+        p = self.p
+        i = self._idx()
+        n = i["n_full"]
+        L, Ln = self.lmax, self.lmax_nu
+        T, P, Nu = i["Theta"], i["ThetaP"], i["N"]
+        dc, vc, db, vb, ph = (i["delta_c"], i["v_c"], i["delta_b"], i["v_b"],
+                              i["Phi"])
+        M = np.zeros((self._N_COEF, n, n))
+        ck = k  # c is already inside c_1, c_2, c_5, c_9
+
+        # Psi = -Phi - K e^{-2x} (Omega_gamma Theta_2 + Omega_nu N_2).
+        K = 12.0 * p.H0 ** 2 / (const.c ** 2 * k ** 2)
+        aniso = np.zeros(n)
+        aniso[T + 2] = -K * p.Omega_gamma
+        aniso[Nu + 2] = -K * p.Omega_nu
+
+        def add_ckH_Psi(row, w):
+            """Add w (ck/Hp) Psi to equation ``row``."""
+            M[1, row, ph] -= w * ck
+            M[9, row] += w * ck * aniso
+
+        def add_Phip(row, w):
+            """Add w Phi' (equation G1) to equation ``row``."""
+            M[0, row, ph] -= w
+            M[8, row] += w * aniso
+            M[2, row, ph] -= w * k ** 2 / 3.0
+            M[6, row, dc] += w * 0.5 * p.Omega_c
+            M[6, row, db] += w * 0.5 * p.Omega_b
+            M[7, row, T] += w * 2.0 * p.Omega_gamma
+            M[7, row, Nu] += w * 2.0 * p.Omega_nu
+
+        def add_streaming(base, lmax):
+            """Free streaming of a hierarchy, including the truncation row."""
+            M[1, base, base + 1] -= ck
+            for l in range(1, lmax):
+                M[1, base + l, base + l - 1] += l * ck / (2.0 * l + 1.0)
+                M[1, base + l, base + l + 1] -= (l + 1.0) * ck / (2.0 * l + 1.0)
+            M[1, base + lmax, base + lmax - 1] += ck
+            M[5, base + lmax, base + lmax] -= lmax + 1.0
+
+        def add_Pi(row, w):
+            """Add w tau' Pi, Pi = Theta_2 + ThetaP_0 + ThetaP_2."""
+            for col in (T + 2, P, P + 2):
+                M[3, row, col] += w
+
+        # Matter (M1-M4) and Phi (G1).
+        for d, v in ((dc, vc), (db, vb)):
+            M[1, d, v] += ck
+            add_Phip(d, -3.0)
+            M[0, v, v] -= 1.0
+            add_ckH_Psi(v, -1.0)
+        M[4, vb, T + 1] += 3.0
+        M[4, vb, vb] += 1.0
+        add_Phip(ph, 1.0)
+
+        # Photon temperature (P1-P4).
+        add_streaming(T, L)
+        add_Phip(T, -1.0)
+        add_ckH_Psi(T + 1, 1.0 / 3.0)
+        M[3, T + 1, vb] += 1.0 / 3.0
+        for l in range(1, L + 1):
+            M[3, T + l, T + l] += 1.0
+        add_Pi(T + 2, -0.1)
+
+        # E-mode polarization.
+        add_streaming(P, L)
+        for l in range(L + 1):
+            M[3, P + l, P + l] += 1.0
+        add_Pi(P, -0.5)
+        add_Pi(P + 2, -0.1)
+
+        # Neutrinos (N1-N4).
+        add_streaming(Nu, Ln)
+        add_Phip(Nu, -1.0)
+        add_ckH_Psi(Nu + 1, 1.0 / 3.0)
+        return M
+
+    def _full_system(self, k):
+        """Return ``(rhs, jac)`` of the full hierarchy in matrix form."""
+        x0, inv_dx, C = self._coefficients()
+        n_int = len(C)
+        dx = 1.0 / inv_dx
+        M = self._system_matrices(k)
+        m, n, _ = M.shape
+        # Only the non-zero rows are multiplied (this also keeps the product
+        # below OpenBLAS's threading threshold inside the k-parallel workers).
+        M_rows = M.reshape(m * n, n)
+        rows = np.flatnonzero(np.any(M_rows != 0.0, axis=1))
+        M_rows = np.ascontiguousarray(M_rows[rows])
+        M_flat = np.ascontiguousarray(M.reshape(m, n * n))
+
+        def coef(x):
+            j = min(max(int((x - x0) * inv_dx), 0), n_int - 1)
+            s = x - x0 - j * dx
+            c3, c2, c1, c0 = C[j]
+            return ((c3 * s + c2) * s + c1) * s + c0
+
+        def rhs(x, y):
+            My = np.zeros(m * n)
+            My[rows] = M_rows @ y
+            return coef(x) @ My.reshape(m, n)
+
+        def jac(x, y):
+            return (coef(x) @ M_flat).reshape(n, n)
+
+        return rhs, jac
+
     # --- tight-coupling RHS ----------------------------------------------------
     # TC state: [delta_c, v_c, delta_b, v_b, Phi, Theta0, Theta1, N_0..N_lmax_nu]
     def _tc_idx(self):
@@ -361,7 +513,7 @@ class PerturbationSolver:
             sol = solve_ivp(
                 lambda xx, yy: self._rhs_tc(xx, yy, k),
                 (xt[0], xt[-1]), y0_tc, t_eval=xt,
-                method="LSODA", rtol=1e-8, atol=1e-10,
+                method="LSODA", rtol=self.rtol, atol=self.atol,
             )
             self._collect_tc(cols, x_chunks, sol.t, sol.y, k)
             y0_full = self._tc_to_full(xt[-1], sol.y[:, -1], k)
@@ -373,10 +525,10 @@ class PerturbationSolver:
         xf = x_grid[x_grid > x_full_start]
         if len(xf) >= 1:
             xf = np.concatenate(([x_full_start], xf))
+            rhs, jac = self._full_system(k)
             sol = solve_ivp(
-                lambda xx, yy: self._rhs_full(xx, yy, k),
-                (xf[0], xf[-1]), y0_full, t_eval=xf,
-                method="LSODA", rtol=1e-8, atol=1e-10,
+                rhs, (xf[0], xf[-1]), y0_full, t_eval=xf,
+                method="LSODA", jac=jac, rtol=self.rtol, atol=self.atol,
             )
             sl = slice(1, None) if have_tc else slice(None)
             self._collect_full(cols, x_chunks, sol.t[sl], sol.y[:, sl], k)

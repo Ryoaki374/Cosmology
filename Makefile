@@ -25,7 +25,6 @@ figures:
 
 nbgen:
 	$(PY) scripts/make_notebooks.py
-	$(PY) scripts/make_textbook_skeleton.py
 
 notebooks:
 	jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
