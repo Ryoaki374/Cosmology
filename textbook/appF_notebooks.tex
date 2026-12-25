@@ -25,12 +25,12 @@ NB8 validation\_class & 第\ref{ch:numerics}章 & CLASS との比較、収束試
 \paragraph{動かし方}
 Python 3.11 以上で、リポジトリの最上位から
 \begin{verbatim}
-pip install -e .
+pip install -e ".[dev]"
 make figures      # 全ノートブックの図を figures/ に作る
 make notebooks    # 全ノートブックを実行して .ipynb に保存する
 make book         # この本を組版する
 \end{verbatim}
-とする。時間のかかるスペクトルは計算済みの CSV（\code{figures/cmbcore\_cache/}, \code{figures/class\_cache/}）を読むので、
+とする。時間のかかるスペクトルは計算済みの CSV（\code{notebooks/data/cmbcore\_cache/}, \code{notebooks/data/class\_cache/}）を読むので、
 どのノートブックも数分で終わる。スペクトル自体を計算し直すときは
 \begin{verbatim}
 python scripts/make_spectra.py fiducial --force
